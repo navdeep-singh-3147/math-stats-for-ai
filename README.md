@@ -50,12 +50,13 @@ src/          page sources in Markdown
 code/         the Python programs shown on the pages
 pages/        built pages served by the site, plus question and search data
 build.py      builds src/ into pages/ and inserts each program's real output
+flow.py       draws the flow diagrams, sizing each box to its text
 ```
 
 To change a page, edit its file in `src/`, then rebuild:
 
 ```bash
-pip install markdown
+pip install markdown pillow
 python3 build.py
 ```
 

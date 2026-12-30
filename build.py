@@ -6,7 +6,7 @@ Usage: python3 build.py
 Outputs are cached in .runcache.json; delete it to run every program again.
 """
 import re,sys,json,html,subprocess,hashlib,pathlib,markdown
-from concurrent.futures import ThreadPoolExecutor
+from flow import flow
 ROOT=pathlib.Path(__file__).parent; OUT=ROOT/'pages'; RUN=ROOT/'code'
 MATH=[];BANK=[];WARN=[];HEADS={}
 esc=lambda s:html.escape(s,quote=False)
@@ -18,40 +18,6 @@ def run(code,name):
     r=subprocess.run([sys.executable,'-W','ignore',str(f)],capture_output=True,text=True,timeout=280,cwd=RUN)
     if r.returncode:raise SystemExit(f'{name} failed:\n{r.stderr[-1500:]}')
     RC[k]=r.stdout.rstrip();return RC[k]
-def flow(body,cap,page,n):
-    N={};E=[];H=0
-    for l in body.strip().splitlines():
-        l=l.strip()
-        if not l:continue
-        if l[:2]=='n ':
-            a,t,s,d=(l[2:].split('|')+['','',''])[:4];i,c,x,y,w,h=a.split();x,y,w,h=map(int,(x,y,w,h))
-            N[i]=(c,x,y,w,h,t.strip(),[q.strip() for q in s.split(';') if q.strip()],d.strip());H=max(H,y+h)
-            if len(t.strip())*7.3>w-8:WARN.append(f'{page}: title wide "{t.strip()}" {w}')
-            for q in N[i][6]:
-                if len(q)*5.9>w-6:WARN.append(f'{page}: sub wide "{q}" {w}')
-            if 26+16*len(N[i][6])>h+2:WARN.append(f'{page}: tall "{t.strip()}"')
-        else:
-            k,a,b,*lab=l.split(' ',3);E.append((k,a,b,lab[0] if lab else ''))
-    m=f'mk{re.sub("[^a-z]","",page)}{n}';o=[f'<svg viewBox="0 0 760 {H+12}" role="img" aria-label="{html.escape(cap)}"><defs><marker id="{m}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>']
-    for k,a,b,lab in E:
-        _,x1,y1,w1,h1,*_r=N[a];_,x2,y2,w2,h2,*_r=N[b]
-        lo,hi=max(x1,x2),min(x1+w1,x2+w2);lv,hv=max(y1,y2),min(y1+h1,y2+h2)
-        if hi-lo>16:
-            X=(lo+hi)/2;p=(X,y1+h1,X,y2-2) if y2>y1 else (X,y1,X,y2+h2+2)
-        elif hv-lv>12:
-            Y=(lv+hv)/2;p=(x1+w1,Y,x2-2,Y) if x2>x1 else (x1,Y,x2+w2+2,Y)
-        elif x2-x1-w1>18 or x1-x2-w2>18:
-            p=(x1+w1,y1+h1/2,x2-2,y2+h2/2) if x2>x1 else (x1,y1+h1/2,x2+w2+2,y2+h2/2)
-        else:
-            p=((x1+w1/2),(y1+h1 if y2>y1 else y1),x2+w2/2,(y2-2 if y2>y1 else y2+h2+2))
-        o.append(f'<path class="ln{" dash" if k=="d" else ""}" d="M{p[0]:g} {p[1]:g}L{p[2]:g} {p[3]:g}" marker-end="url(#{m})"/>')
-        if lab:
-            mx,my=(p[0]+p[2])/2,(p[1]+p[3])/2;vert=abs(p[0]-p[2])<30;sl=p[3]-p[1];mx+=0 if vert or abs(sl)<20 else (16 if sl>0 else -14)
-            o.append(f'<text class="sm" x="{mx+(7 if vert else 0):g}" y="{my+(4 if vert else -6):g}" text-anchor="{"start" if vert else "middle"}">{esc(lab)}</text>')
-    for i,(c,x,y,w,h,t,s,d) in N.items():
-        tot=16+15*len(s);ty=y+(h-tot)/2+12.5
-        o.append(f'<g data-t="{html.escape(t)}" data-d="{html.escape(d)}"><rect class="{c}" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/><text class="h" x="{x+w/2:g}" y="{ty:g}" text-anchor="middle">{esc(t)}</text>'+''.join(f'<text class="sm" x="{x+w/2:g}" y="{ty+16+15*j:g}" text-anchor="middle">{esc(q)}</text>' for j,q in enumerate(s))+'</g>')
-    return '<figure class="ix">'+''.join(o)+f'</svg><figcaption>{esc(cap)}</figcaption></figure>'
 class Page:
     def __init__(s,pid):s.id=pid;s.st=[];s.nf=0
     def keep(s,h,block=False):
@@ -80,7 +46,7 @@ class Page:
         t=re.sub(r'^```(\w+)([^\n]*)\n(.*?)^```\s*$',fence,t,flags=re.S|re.M)
         def block(m):
             k,arg,b=m[1],m[2].strip(),m[3]
-            if k=='flow':s.nf+=1;return s.keep(flow(b,arg,s.id,s.nf),True)
+            if k=='flow':s.nf+=1;return s.keep(flow(b,arg,s.id,s.nf,WARN),True)
             if k=='sim':
                 i,tt,sm=(arg.split('|')+[''])[:3] if '|' in arg else (arg,'','')
                 return s.keep(f'<div class="w"><header>{esc(tt.strip())}<small>{esc(sm.strip())}</small></header><div class="wb" id="{i.strip()}"></div></div>',True)

@@ -79,7 +79,7 @@ n b b 205 15 160 64 | Metric | primary + guardrails | Name one primary metric, a
 n c a 395 15 160 64 | Design | experiment if possible | Randomise if you can. If you cannot, say which causal method replaces it and what it assumes.
 n d t 585 15 160 64 | Analyse | size, test, interval | Give the effect with an interval, not only a p-value.
 n e r 585 115 160 64 | Stress-test | bias, segments, time | What could make this wrong? Sample ratio mismatch, novelty, peeking, Simpson's paradox.
-n f t 300 115 210 64 | Decide | ship, iterate or stop | Commit to a recommendation and say what evidence would change your mind.
+n f t 395 115 160 64 | Decide | ship, iterate or stop | Commit to a recommendation and say what evidence would change your mind.
 e a b
 e b c
 e c d
