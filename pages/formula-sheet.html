@@ -1,0 +1,346 @@
+<header class="ph">
+<div class="eb">Practice · 2 of 3</div><h1>Formula sheet</h1>
+<p class="lead">Everything worth memorising, on one page, with the condition that makes each formula valid. If you cannot say when a formula fails, go back to its page.</p>
+<div class="meta"><span>One page</span></div></header>
+<h2>Probability</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Idea</th>
+<th>Formula</th>
+<th>Valid when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complement</td>
+<td><span class="tex">P(\text{at least one}) = 1 - P(\text{none})</span></td>
+<td>always</td>
+</tr>
+<tr>
+<td>Union</td>
+<td><span class="tex">P(A \cup B) = P(A) + P(B) - P(AB)</span></td>
+<td>always</td>
+</tr>
+<tr>
+<td>Product</td>
+<td><span class="tex">P(AB) = P(A)P(B \mid A)</span></td>
+<td>always; <span class="tex">P(A)P(B)</span> only if independent</td>
+</tr>
+<tr>
+<td>Total probability</td>
+<td><span class="tex">P(A) = \sum_i P(A \mid B_i)P(B_i)</span></td>
+<td>the <span class="tex">B_i</span> cover everything, without overlap</td>
+</tr>
+<tr>
+<td>Bayes</td>
+<td><span class="tex">P(H \mid E) = \frac{P(E \mid H)P(H)}{P(E)}</span></td>
+<td><span class="tex">P(E) &gt; 0</span></td>
+</tr>
+<tr>
+<td>Bayes in odds</td>
+<td>new odds = old odds × likelihood ratio</td>
+<td>multiply several ratios only if independent given <span class="tex">H</span></td>
+</tr>
+<tr>
+<td>Collisions</td>
+<td><span class="tex">P \approx 1 - e^{-k^2/2n}</span>, 50% at <span class="tex">1.18\sqrt n</span></td>
+<td><span class="tex">k</span> much smaller than <span class="tex">n</span></td>
+</tr>
+</tbody>
+</table>
+<h2>Expectation and variance</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Idea</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linearity</td>
+<td><span class="tex">E[X+Y] = E[X] + E[Y]</span>, even if dependent</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td><span class="tex">E[X^2] - E[X]^2</span></td>
+</tr>
+<tr>
+<td>Variance of a sum</td>
+<td><span class="tex">\mathrm{Var}(X) + \mathrm{Var}(Y) + 2\mathrm{Cov}(X,Y)</span></td>
+</tr>
+<tr>
+<td>Correlated average</td>
+<td><span class="tex">\frac{\sigma^2}{n}(1 + (n-1)\rho)</span></td>
+</tr>
+<tr>
+<td>Tower rule</td>
+<td><span class="tex">E[X] = E[E[X \mid Y]]</span></td>
+</tr>
+<tr>
+<td>Total variance</td>
+<td><span class="tex">E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])</span></td>
+</tr>
+<tr>
+<td>Tail sum, for counts</td>
+<td><span class="tex">E[N] = \sum_{n \ge 0} P(N &gt; n)</span></td>
+</tr>
+<tr>
+<td>Jensen</td>
+<td><span class="tex">E[g(X)] \ge g(E[X])</span> for <span class="tex">g</span> curving upward</td>
+</tr>
+</tbody>
+</table>
+<h2>Distributions</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Name</th>
+<th>Mean</th>
+<th>Variance</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bernoulli<span class="tex">(p)</span></td>
+<td><span class="tex">p</span></td>
+<td><span class="tex">p(1-p)</span></td>
+<td>largest at ½</td>
+</tr>
+<tr>
+<td>Binomial<span class="tex">(n,p)</span></td>
+<td><span class="tex">np</span></td>
+<td><span class="tex">np(1-p)</span></td>
+<td>independent trials, same <span class="tex">p</span></td>
+</tr>
+<tr>
+<td>Geometric<span class="tex">(p)</span></td>
+<td><span class="tex">1/p</span></td>
+<td><span class="tex">(1-p)/p^2</span></td>
+<td>no memory</td>
+</tr>
+<tr>
+<td>Poisson<span class="tex">(\lambda)</span></td>
+<td><span class="tex">\lambda</span></td>
+<td><span class="tex">\lambda</span></td>
+<td><span class="tex">P(0) = e^{-\lambda}</span></td>
+</tr>
+<tr>
+<td>Exponential<span class="tex">(\lambda)</span></td>
+<td><span class="tex">1/\lambda</span></td>
+<td><span class="tex">1/\lambda^2</span></td>
+<td><span class="tex">P(T &gt; t) = e^{-\lambda t}</span></td>
+</tr>
+<tr>
+<td>Uniform<span class="tex">(a,b)</span></td>
+<td><span class="tex">\frac{a+b}{2}</span></td>
+<td><span class="tex">\frac{(b-a)^2}{12}</span></td>
+<td><span class="tex">k</span>-th of <span class="tex">n</span> on 0 to 1: <span class="tex">\frac{k}{n+1}</span></td>
+</tr>
+<tr>
+<td>Normal<span class="tex">(\mu,\sigma^2)</span></td>
+<td><span class="tex">\mu</span></td>
+<td><span class="tex">\sigma^2</span></td>
+<td>68, 95, 99.7</td>
+</tr>
+<tr>
+<td>Lognormal<span class="tex">(\mu,\sigma^2)</span></td>
+<td><span class="tex">e^{\mu+\sigma^2/2}</span></td>
+<td><span class="tex">(e^{\sigma^2}-1)e^{2\mu+\sigma^2}</span></td>
+<td>median <span class="tex">e^\mu</span></td>
+</tr>
+<tr>
+<td>Beta<span class="tex">(a,b)</span></td>
+<td><span class="tex">\frac{a}{a+b}</span></td>
+<td><span class="tex">\frac{ab}{(a+b)^2(a+b+1)}</span></td>
+<td>update: add successes and failures</td>
+</tr>
+</tbody>
+</table>
+<p><strong>z-values:</strong> 1.28 (90%), 1.645 (95% one-sided), 1.96 (95% two-sided), 2.576 (99% two-sided), 0.84 (80% power).</p>
+<h2>Answers worth knowing</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flips to see HH; HT; HHH</td>
+<td>6; 4; 14</td>
+</tr>
+<tr>
+<td>Rolls to see all six faces</td>
+<td>14.7</td>
+</tr>
+<tr>
+<td>People who get their own hat back</td>
+<td>1 on average; none with chance <span class="tex">1/e</span></td>
+</tr>
+<tr>
+<td>Highest of 3 dice</td>
+<td>4.96</td>
+</tr>
+<tr>
+<td>Uniforms to exceed a sum of 1</td>
+<td><span class="tex">e</span></td>
+</tr>
+<tr>
+<td>Best-candidate problem</td>
+<td>skip 37%, succeed 37%</td>
+</tr>
+<tr>
+<td>Fair ruin from <span class="tex">i</span>, target <span class="tex">N</span></td>
+<td>reach with chance <span class="tex">i/N</span>, takes <span class="tex">i(N-i)</span> steps</td>
+</tr>
+<tr>
+<td>Drift toward ruin, never caught</td>
+<td><span class="tex">q/p</span> per step when <span class="tex">p &gt; q</span></td>
+</tr>
+<tr>
+<td>Fair odds of the maximum of two normals</td>
+<td>mean <span class="tex">1/\sqrt\pi = 0.56</span></td>
+</tr>
+</tbody>
+</table>
+<h2>Inference</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Idea</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard error</td>
+<td><span class="tex">s/\sqrt n</span>; proportion <span class="tex">\sqrt{p(1-p)/n}</span></td>
+</tr>
+<tr>
+<td>Difference</td>
+<td><span class="tex">\sqrt{SE_1^2 + SE_2^2}</span>, for independent groups</td>
+</tr>
+<tr>
+<td>Sample size per arm</td>
+<td><span class="tex">16\sigma^2/\delta^2</span> (5% two-sided, 80% power)</td>
+</tr>
+<tr>
+<td>Zero events seen</td>
+<td>95% upper limit <span class="tex">\approx 3/n</span></td>
+</tr>
+<tr>
+<td>Any false alarm in <span class="tex">m</span> tests</td>
+<td><span class="tex">1 - (1-\alpha)^m</span>; Bonferroni <span class="tex">\alpha/m</span></td>
+</tr>
+<tr>
+<td>BH</td>
+<td>largest <span class="tex">k</span> with <span class="tex">p_{(k)} \le kq/m</span></td>
+</tr>
+<tr>
+<td>Delta method</td>
+<td><span class="tex">SE(g(\bar X)) \approx \lvert g'(\mu)\rvert\,SE(\bar X)</span></td>
+</tr>
+<tr>
+<td>Combining estimates</td>
+<td>weights <span class="tex">1/SE_i^2</span>; variance <span class="tex">1/\sum(1/SE_i^2)</span></td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>bias² + variance</td>
+</tr>
+</tbody>
+</table>
+<h2>Regression and experiments</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Idea</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slope</td>
+<td><span class="tex">\mathrm{Cov}(x,y)/\mathrm{Var}(x) = r s_y/s_x</span></td>
+</tr>
+<tr>
+<td>Omitted variable bias</td>
+<td>effect of <span class="tex">z</span> on <span class="tex">y</span> × slope of <span class="tex">z</span> on <span class="tex">x</span></td>
+</tr>
+<tr>
+<td>VIF</td>
+<td><span class="tex">1/(1-R_j^2)</span></td>
+</tr>
+<tr>
+<td>Logistic</td>
+<td>odds multiply by <span class="tex">e^\beta</span> per unit</td>
+</tr>
+<tr>
+<td>CUPED</td>
+<td><span class="tex">Y - \theta(X - \bar X)</span>, variance × <span class="tex">(1-\rho^2)</span></td>
+</tr>
+<tr>
+<td>Design effect</td>
+<td><span class="tex">1 + (m-1)\,\mathrm{ICC}</span></td>
+</tr>
+<tr>
+<td>Effect on compliers</td>
+<td>intention-to-treat effect / share moved</td>
+</tr>
+<tr>
+<td>Difference in differences</td>
+<td>(treated change) − (control change)</td>
+</tr>
+</tbody>
+</table>
+<h2>Machine learning</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Idea</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision from rates</td>
+<td><span class="tex">\frac{\pi\,TPR}{\pi\,TPR + (1-\pi)FPR}</span> with prevalence <span class="tex">\pi</span></td>
+</tr>
+<tr>
+<td>AUC</td>
+<td><span class="tex">P(\text{positive scores above negative})</span></td>
+</tr>
+<tr>
+<td>Threshold by cost</td>
+<td><span class="tex">\frac{C_{FP}}{C_{FP}+C_{FN}}</span>, calibrated probabilities</td>
+</tr>
+<tr>
+<td>Cross-entropy</td>
+<td><span class="tex">H(p) + KL(p\|q)</span></td>
+</tr>
+<tr>
+<td>Kappa</td>
+<td><span class="tex">\frac{p_o - p_e}{1-p_e}</span></td>
+</tr>
+<tr>
+<td>Chain of steps</td>
+<td><span class="tex">p^k</span></td>
+</tr>
+<tr>
+<td>Kelly</td>
+<td><span class="tex">p - \frac{1-p}{b}</span></td>
+</tr>
+</tbody>
+</table>
+<h2>Quick mental checks</h2>
+<ul>
+<li><span class="tex">1/\sqrt n</span> is the margin of a poll near 50%.</li>
+<li><span class="tex">(1 - 1/n)^n \approx 0.37</span>.</li>
+<li><span class="tex">0.95^{10} \approx 0.60</span>, <span class="tex">0.99^{100} \approx 0.37</span>.</li>
+<li>Four times the data halves the error.</li>
+<li>Doubling time in periods: 72 divided by the percent growth.</li>
+</ul>

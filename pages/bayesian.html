@@ -1,0 +1,263 @@
+<header class="ph">
+<div class="eb">Statistics · 6 of 8</div><h1>Bayesian inference</h1>
+<p class="lead">Treat the unknown as uncertain, start with what you knew, and update with data. This page covers conjugate updates you can do by hand, how to choose a prior, Bayesian A/B decisions, hierarchical models, and how to answer "Bayesian or frequentist?" without starting a war.</p>
+<div class="meta"><span>2 runnable programs</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>A new ad has 2 clicks from 20 views, a rate of 10%. An old ad has 500 clicks from 10,000, a rate of 5%. Which do you show? Ranking by raw rate puts the lucky newcomer first. You know from history that ads rarely reach 10%. Bayesian inference is the method for using that knowledge in a controlled way.</p>
+<h2>The one formula</h2>
+<div class="texd">\underbrace{p(\theta \mid \text{data})}_{\text{posterior}} \;\propto\; \underbrace{p(\text{data} \mid \theta)}_{\text{likelihood}} \times \underbrace{p(\theta)}_{\text{prior}}</div>
+<ul>
+<li><strong>Prior</strong>: what you believe about the parameter before this data, written as a distribution.</li>
+<li><strong>Likelihood</strong>: how well each parameter value explains the data.</li>
+<li><strong>Posterior</strong>: your updated belief. Everything you report comes from it.</li>
+</ul>
+<p><span class="tex">\propto</span> means "proportional to": the constant only makes the total 1.</p>
+<h2>Conjugate pairs: updating by addition</h2>
+<p>A prior is <strong>conjugate</strong> when the posterior stays in the same family. Then an update is simple arithmetic.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Data</th>
+<th>Prior</th>
+<th>Posterior</th>
+<th>Read the prior as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">k</span> successes in <span class="tex">n</span></td>
+<td>Beta<span class="tex">(a, b)</span></td>
+<td>Beta<span class="tex">(a+k,\ b+n-k)</span></td>
+<td><span class="tex">a</span> earlier successes, <span class="tex">b</span> failures</td>
+</tr>
+<tr>
+<td><span class="tex">n</span> counts totalling <span class="tex">S</span></td>
+<td>Gamma<span class="tex">(\alpha, \beta)</span></td>
+<td>Gamma<span class="tex">(\alpha+S,\ \beta+n)</span></td>
+<td><span class="tex">\alpha</span> events in <span class="tex">\beta</span> periods</td>
+</tr>
+<tr>
+<td>Normal, known <span class="tex">\sigma^2</span></td>
+<td>Normal<span class="tex">(\mu_0, \tau^2)</span></td>
+<td>Normal, precision-weighted mean</td>
+<td>An earlier measurement</td>
+</tr>
+<tr>
+<td>Categories</td>
+<td>Dirichlet<span class="tex">(\alpha_i)</span></td>
+<td>Dirichlet<span class="tex">(\alpha_i + \text{count}_i)</span></td>
+<td>Earlier counts per category</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: the two ads"><code>History: ad click rates average 5%, and most lie between 2% and 9%.
+Beta(6, 114) has mean 5% and about that spread. It acts like 120 earlier views.
+
+New ad   6 + 2   = 8      114 + 18   = 132       mean 8/140       = 5.7%
+Old ad   6 + 500 = 506    114 + 9500 = 9614      mean 506/10120   = 5.0%
+
+The new ad's 10% has been pulled to 5.7%. It is slightly ahead, with great uncertainty,
+so it deserves more traffic, not a coronation.</code></pre>
+<p>The posterior mean is a weighted average of the prior mean and the data:</p>
+<div class="texd">\frac{a+k}{a+b+n} = \frac{a+b}{a+b+n}\cdot\underbrace{\frac{a}{a+b}}_{\text{prior mean}} + \frac{n}{a+b+n}\cdot\underbrace{\frac{k}{n}}_{\text{data}}</div>
+<p>As <span class="tex">n</span> grows, the data's weight goes to 1. With enough data, reasonable people with different priors end up agreeing.</p>
+<div class="w"><header>Simulator · Prior meets data<small>dashed: prior, green: posterior</small></header>
+<div class="wb" id="betaSim"></div></div>
+<h2>Choosing a prior</h2>
+<ol class="walk">
+<li><strong>Use history.</strong> Fit a Beta to past campaigns' rates. This is called empirical Bayes and is easy to defend.</li>
+<li><strong>If you have none, be weakly informative.</strong> Rule out nonsense (a 90% click rate) without deciding the answer.</li>
+<li><strong>Count its strength.</strong> Beta(6, 114) is worth 120 observations. Would you give your experience that much weight?</li>
+<li><strong>Check sensitivity.</strong> Redo the analysis with a wider and a sceptical prior. If the decision changes, say so, since the data is not settling the matter.</li>
+</ol>
+<div class="warn"><h4>"Flat" is not neutral</h4>
+<p>Beta(1, 1) says a 95% click rate is as plausible as 5%. It also depends on the scale: flat in <span class="tex">p</span> is not flat in the log odds. And a prior of exactly zero can never be updated, whatever the evidence.</p></div>
+<h2>Credible intervals</h2>
+<p>A 95% <strong>credible interval</strong> holds 95% of the posterior probability. Here the sentence everyone wants to say is correct: "given our model and prior, there is a 95% chance that the rate is in this range." The price is the phrase "given our prior".</p>
+<h2>A Bayesian A/B decision</h2>
+<p>Reporting only <span class="tex">P(B &gt; A)</span> hides how much you stand to lose. <strong>Expected loss</strong> answers "if I ship B and I am wrong, how much do I give up on average?"</p>
+<pre data-lang="python" data-file="bayes_ab.py"><code>import numpy as np
+rng = np.random.default_rng(6)
+D = 400_000
+
+def compare(kA, nA, kB, nB, a=6, b=114):
+    A = rng.beta(a + kA, b + nA - kA, D)
+    B = rng.beta(a + kB, b + nB - kB, D)
+    lift = B - A
+    return (np.mean(B &gt; A), np.percentile(lift, [2.5, 97.5]),
+            np.mean(np.maximum(A - B, 0)))              # expected loss if we ship B
+
+for label, args in {"early, 1,000 per arm": (50, 1000, 62, 1000),
+                    "later, 10,000 per arm": (500, 10_000, 570, 10_000)}.items():
+    pr, (lo, hi), loss = compare(*args)
+    print(f"{label:22} P(B &gt; A) = {pr:.3f}   lift {lo*100:+.2f} to {hi*100:+.2f} points   expected loss {loss*100:.3f} points")
+
+# Thompson sampling: three ads, traffic follows the evidence
+true = np.array([0.05, 0.045, 0.07]); win = np.full(3, 6.0); lose = np.full(3, 114.0); shown = np.zeros(3, int)
+for _ in range(20_000):
+    i = np.argmax(rng.beta(win, lose)); y = rng.random() &lt; true[i]
+    win[i] += y; lose[i] += 1 - y; shown[i] += 1
+print("Thompson sampling, views per ad:", shown, " clicks lost vs always best:", round(float((shown * (0.07 - true)).sum())))
+print("Equal split would have lost    :", round(20_000 * float((0.07 - true).mean())))</code></pre>
+<pre data-lang="text" data-file="output"><code>early, 1,000 per arm   P(B &gt; A) = 0.867   lift -0.82 to +2.98 points   expected loss 0.065 points
+later, 10,000 per arm  P(B &gt; A) = 0.985   lift +0.07 to +1.31 points   expected loss 0.002 points
+Thompson sampling, views per ad: [  406   387 19207]  clicks lost vs always best: 18
+Equal split would have lost    : 300</code></pre>
+<p>Decision rule: fix a threshold you do not mind losing, such as 0.01 points of conversion, and ship when expected loss falls below it.</p>
+<p><strong>Thompson sampling</strong>, in the last block, draws one plausible rate for each ad from its posterior and shows the ad whose draw is highest. Uncertain ads get tried, and bad ones fade out. It is a <strong>bandit</strong> method: it reduces the cost of learning, but gives less precise estimates of the losing options.</p>
+<div class="note"><h4>Does Bayesian analysis allow peeking?</h4>
+<p>The posterior remains a valid summary of belief whenever you look. But if you stop as soon as <span class="tex">P(B&gt;A) &gt; 95\%</span>, the <em>rate of false launches</em> over many experiments still rises above what you would guess. If your organisation cares about that rate, simulate your stopping rule and tune it. Saying "Bayesian tests are immune to peeking" loses marks.</p></div>
+<h2>Hierarchical models: borrowing strength</h2>
+<p>You have conversion rates for 200 stores, some with 30 visitors and some with 30,000.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Assumes</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No pooling</td>
+<td>Stores tell you nothing about each other</td>
+<td>Small stores look like the best and the worst</td>
+</tr>
+<tr>
+<td>Complete pooling</td>
+<td>All stores are the same</td>
+<td>Real differences are lost</td>
+</tr>
+<tr>
+<td><strong>Partial pooling</strong></td>
+<td>Store rates come from a common distribution, which you learn</td>
+<td>Small stores are pulled toward the average, large ones hardly move</td>
+</tr>
+</tbody>
+</table>
+<p>This is <strong>shrinkage</strong>, and it is the principled answer to ranking stores, sellers or doctors by a rate. It also reduces the false "winners" in multiple comparisons.</p>
+<h2>When there is no formula: MCMC</h2>
+<p>For most models the posterior has no neat form. <strong>MCMC</strong> builds a random walk that visits each parameter value in proportion to its posterior probability. The histogram of visits is the answer. Tools such as PyMC and Stan do this. Check three things: several chains agree (<span class="tex">\hat R</span> below about 1.01), the effective sample size is in the hundreds or more, and data simulated from the fitted model resembles the real data (a <strong>posterior predictive check</strong>). A working sampler is on the <a href="#monte-carlo">Simulation</a> page. <strong>Variational inference</strong> is the faster approximation, and tends to understate uncertainty.</p>
+<h2>Bayesian or frequentist?</h2>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Frequentist</th>
+<th>Bayesian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The unknown parameter is</td>
+<td>fixed</td>
+<td>described by a distribution</td>
+</tr>
+<tr>
+<td>Probability is</td>
+<td>long-run frequency</td>
+<td>degree of belief</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>p-value, confidence interval</td>
+<td>posterior, credible interval</td>
+</tr>
+<tr>
+<td>Outside knowledge</td>
+<td>in the design, informally</td>
+<td>in the prior, explicitly</td>
+</tr>
+<tr>
+<td>Strong when</td>
+<td>You need guaranteed error rates across many decisions</td>
+<td>Data is scarce, history is good, or you need the probability of outcomes</td>
+</tr>
+</tbody>
+</table>
+<div class="say"><h4>Say it in the interview: "are you Bayesian or frequentist?"</h4>
+<p>"I use whichever answers the question. For a large A/B platform with thousands of tests, frequentist methods give error rates we can promise. When data is thin and I have good history, such as ranking new ads or estimating 200 small stores, I use a Bayesian model because pooling helps a great deal. With lots of data and weak priors, the two give nearly the same numbers. The main thing I'd avoid is reading a p-value as if it were a posterior probability."</p></div>
+<h2>Going deeper</h2>
+<h3>Deriving the Beta-Binomial update</h3>
+<div class="texd">p(\theta \mid k) \propto \underbrace{\theta^k(1-\theta)^{n-k}}_{\text{likelihood}}\cdot\underbrace{\theta^{a-1}(1-\theta)^{b-1}}_{\text{prior}} = \theta^{a+k-1}(1-\theta)^{b+n-k-1}</div>
+<p>You recognise the shape of a Beta<span class="tex">(a+k,\, b+n-k)</span>, so the constant must be the Beta's constant. "Recognise the kernel" is the trick behind every conjugate derivation: ignore constants, collect powers, and name the distribution.</p>
+<h3>Learning the prior from the data (empirical Bayes)</h3>
+<ol class="walk">
+<li>Collect past rates from many similar units: 500 ads with at least 1,000 views each.</li>
+<li>Compute their mean <span class="tex">m</span> and variance <span class="tex">v</span>. Subtract the part of <span class="tex">v</span> that is only sampling noise, on average <span class="tex">m(1-m)/n</span>.</li>
+<li>Match to a Beta: <span class="tex">a + b = \frac{m(1-m)}{v} - 1</span>, then <span class="tex">a = m(a+b)</span> and <span class="tex">b = (1-m)(a+b)</span>.</li>
+</ol>
+<pre data-lang="text" data-file="Example"><code>Past ads: mean rate 5%, true spread (after removing noise) sd 2%.
+a + b = 0.05 x 0.95/0.0004 - 1 = 117.75      a = 5.9,  b = 111.9
+This is where the Beta(6, 114) used earlier on this page comes from.</code></pre>
+<h3>Partial pooling, in code</h3>
+<pre data-lang="python" data-file="shrink.py"><code>import numpy as np
+rng = np.random.default_rng(97)
+stores = 200; n = np.round(np.exp(rng.uniform(np.log(30), np.log(30_000), stores))).astype(int)
+truth = rng.beta(6, 114, stores); k = rng.binomial(n, truth); raw = k / n
+
+# fit the Beta prior from the observed stores, by maximum likelihood
+from scipy.optimize import minimize
+from scipy.special import betaln
+nll = lambda t: -np.sum(betaln(np.exp(t[0]) + k, np.exp(t[1]) + n - k) - betaln(*np.exp(t)))
+a, b = np.exp(minimize(nll, [1.0, 4.0], method="Nelder-Mead").x)
+pooled = (a + k) / (a + b + n)
+
+rmse = lambda e: np.sqrt(np.mean((e - truth) ** 2)) * 100
+print(f"learned prior: Beta({a:.1f}, {b:.0f})   truth: Beta(6, 114)")
+print(f"typical error, in points:  raw rates {rmse(raw):.2f}   one average for all {rmse(k.sum() / n.sum()):.2f}   partial pooling {rmse(pooled):.2f}")
+top = lambda e: np.argsort(-e)[:10]
+print("visitors in the 'top 10' stores, median:  raw", int(np.median(n[top(raw)])), "  pooled", int(np.median(n[top(pooled)])))
+print(f"true rate of the 'top 10', average:       raw {truth[top(raw)].mean():.1%}   pooled {truth[top(pooled)].mean():.1%}   best possible {np.sort(truth)[-10:].mean():.1%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>learned prior: Beta(7.0, 131)   truth: Beta(6, 114)
+typical error, in points:  raw rates 1.54   one average for all 1.78   partial pooling 0.91
+visitors in the 'top 10' stores, median:  raw 65   pooled 4192
+true rate of the 'top 10', average:       raw 7.4%   pooled 8.5%   best possible 9.1%</code></pre>
+<p>Partial pooling beats both extremes on error. The raw "top 10" is filled with small stores that were lucky.</p>
+<h3>The posterior predictive distribution</h3>
+<p>To forecast <em>new data</em>, average over your uncertainty about the parameter as well as the randomness of the data: <span class="tex">p(\tilde y \mid y) = \int p(\tilde y \mid \theta)\,p(\theta \mid y)\,d\theta</span>. In practice: draw <span class="tex">\theta</span> from the posterior, draw <span class="tex">\tilde y</span> given that <span class="tex">\theta</span>, and repeat.</p>
+<pre data-lang="text" data-file="Example: next week&#x27;s conversions, 1,000 visitors, posterior Beta(8, 132)"><code>Plug in the mean (5.7%):   57 ± 7.3                   only binomial noise
+Predictive:                57 ± 20.9                  adds uncertainty about the rate
+A stock plan built on the first would run short far more often than expected.</code></pre>
+<h3>The probability of being best, with three or more options</h3>
+<p><span class="tex">P(\text{best})</span> for each option is the share of posterior draws in which it wins. It can mislead: with ten nearly equal options, the best may show only 15%. That does not mean the choice matters. Look at <strong>expected loss</strong> instead. When every option's expected loss is tiny, stop testing and pick any.</p>
+<h3>Priors you will be asked about</h3>
+<ul>
+<li><strong>Jeffreys</strong>: Beta(½, ½) for a rate. It gives the same answer whatever scale you write the parameter in.</li>
+<li><strong>Horseshoe / spike-and-slab</strong>: most effects are near zero, a few are large. The Bayesian answer to lasso.</li>
+<li><strong>Half-normal</strong> for a group-level standard deviation. Avoid "vague" inverse-gamma priors there, which are surprisingly strong near zero.</li>
+</ul>
+<h2>Traps</h2>
+<ul>
+<li><strong>Double use of data.</strong> Building the prior from the same data you then analyse.</li>
+<li><strong>Reporting only the posterior mean.</strong> Its shape is the point.</li>
+<li><strong>Comparing posteriors by eye.</strong> Compute the difference draw by draw.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Bayesian" data-level="1"><summary><span>Your prior for a coin is Beta(2, 2). You see 7 heads in 10 flips. What is the posterior, its mean, and the chance of heads next?</span></summary>
+<div>
+<p>Beta(9, 5). The mean is <span class="tex">9/14 = 0.643</span>. The chance of heads on the next flip equals the posterior mean, 0.643. The raw rate, 0.7, has been pulled slightly toward 0.5.</p></div></details>
+<details class="qa" data-topic="Bayesian" data-level="2"><summary><span>The sun has risen <span class="tex">n</span> days in a row. With a uniform prior on the probability, what is the chance it rises tomorrow?</span></summary>
+<div>
+<p>Laplace's rule of succession: the posterior is Beta<span class="tex">(n+1, 1)</span>, with mean <span class="tex">\frac{n+1}{n+2}</span>. More usefully, a service with 30 failure-free days has an estimated daily failure rate of <span class="tex">1/32 \approx 3\%</span> under a flat prior, not zero.</p></div></details>
+<details class="qa" data-topic="Bayesian" data-level="2"><summary><span>A seller has 5 stars from 3 reviews, and another 4.7 from 400. How do you rank them?</span></summary>
+<div>
+<p>Shrink each toward the site average with a prior worth <span class="tex">m</span> reviews: <span class="tex">\frac{m \cdot 4.3 + \sum \text{ratings}}{m + n}</span>. With <span class="tex">m = 20</span>: the first gets <span class="tex">(86 + 15)/23 = 4.39</span> and the second <span class="tex">(86 + 1880)/420 = 4.68</span>. Choose <span class="tex">m</span> from how much true quality varies between sellers. Ranking by the lower end of an interval is an alternative that penalises uncertainty more.</p></div></details>
+<details class="qa" data-topic="Bayesian" data-level="3"><summary><span>Two normal measurements of the same quantity: prior N(10, 4), data mean 14 with variance 1. What is the posterior?</span></summary>
+<div>
+<p>Add precisions (one over variance): <span class="tex">\frac14 + 1 = 1.25</span>, so the variance is 0.8. Mean: <span class="tex">\frac{0.25 \times 10 + 1 \times 14}{1.25} = 13.2</span>. The more precise source gets more weight. This is one step of a Kalman filter.</p></div></details>
+<details class="qa" data-topic="Bayesian" data-level="3"><summary><span>What is a Bayes factor, and why can it disagree with a p-value?</span></summary>
+<div>
+<p>It is <span class="tex">P(\text{data} \mid H_1)/P(\text{data} \mid H_0)</span>, averaged over the prior for the effect under <span class="tex">H_1</span>. With a huge sample and <span class="tex">p = 0.04</span>, the observed effect is tiny. A vague <span class="tex">H_1</span> that expected large effects explains it worse than "exactly zero" does, so the Bayes factor can favour the null. This is Lindley's paradox. It shows that a fixed 5% threshold becomes weak evidence at very large <span class="tex">n</span>.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Posterior ∝ likelihood × prior. For rates: add successes to <span class="tex">a</span> and failures to <span class="tex">b</span>.</li>
+<li>A prior has a weight in observations. State it and test its influence.</li>
+<li>Decide with expected loss, not only the probability of being better.</li>
+<li>Partial pooling is the right way to compare many small groups.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Blitzstein and Hwang. <a href="http://probabilitybook.net">Introduction to Probability</a>. Chapter 8 develops the Beta-Binomial and Gamma-Poisson pairs.</li>
+<li>PyMC. <a href="https://www.pymc.io/">Documentation and example gallery</a>. Hierarchical models and A/B testing examples in Python.</li>
+</ol>

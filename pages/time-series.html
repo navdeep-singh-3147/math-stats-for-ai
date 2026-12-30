@@ -1,0 +1,222 @@
+<header class="ph">
+<div class="eb">Statistics · 8 of 8</div><h1>Time series and survival</h1>
+<p class="lead">Two topics where the usual "independent rows" rule fails. Time series values depend on yesterday, and survival data contains people whose story has not finished yet. Both appear in forecasting, churn and quant interviews.</p>
+<div class="meta"><span>3 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>Your weekly active users and the price of gold have a correlation of 0.8 over three years. Does it mean anything? Almost surely not. Two unrelated series that each wander will often look strongly related, and the standard p-value will agree with the illusion.</p>
+<h2>Autocorrelation and stationarity</h2>
+<ul>
+<li><strong>Autocorrelation</strong>: the correlation of a series with its own past. At lag 7, it compares each day with the same day last week.</li>
+<li><strong>Stationary</strong>: the mean, variance and autocorrelations do not change with time. Most methods need this, and most business series are not stationary.</li>
+<li><strong>Differencing</strong>: use the change from one period to the next. It turns a random walk into plain noise.</li>
+</ul>
+<pre data-lang="python" data-file="spurious.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(13)
+reps, T = 2000, 156                                         # 3 years of weekly data
+
+def false_alarm(make, diff=False):
+    hits, big = 0, 0
+    for _ in range(reps):
+        a, b = make(), make()
+        if diff: a, b = np.diff(a), np.diff(b)
+        r, p = stats.pearsonr(a, b); hits += p &lt; .05; big += abs(r) &gt; .5
+    return f"p &lt; 0.05 in {hits/reps:4.0%}   |r| &gt; 0.5 in {big/reps:4.0%}"
+
+walk = lambda: np.cumsum(rng.normal(size=T))
+print("independent noise           ", false_alarm(lambda: rng.normal(size=T)))
+print("independent random walks    ", false_alarm(walk))
+print("the same walks, differenced ", false_alarm(walk, diff=True))</code></pre>
+<pre data-lang="text" data-file="output"><code>independent noise            p &lt; 0.05 in   5%   |r| &gt; 0.5 in   0%
+independent random walks     p &lt; 0.05 in  81%   |r| &gt; 0.5 in  42%
+the same walks, differenced  p &lt; 0.05 in   5%   |r| &gt; 0.5 in   0%</code></pre>
+<p>Pairs of completely unrelated random walks "correlate significantly" most of the time. Differencing fixes it. This is called <strong>spurious regression</strong>. The exception is <strong>cointegration</strong>: two series that each wander but never drift far apart, such as spot and futures prices. Then the gap between them is stationary, and regression on levels is meaningful.</p>
+<h2>Models, by what they assume</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Model</th>
+<th>Idea</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive, seasonal naive</td>
+<td>Tomorrow is like today, or like the same day last week</td>
+<td>The baseline every forecast must beat</td>
+</tr>
+<tr>
+<td>Exponential smoothing</td>
+<td>Weighted average, recent counts more; can add trend and season</td>
+<td>Many short business series</td>
+</tr>
+<tr>
+<td>AR(<span class="tex">p</span>)</td>
+<td>Regress on the last <span class="tex">p</span> values</td>
+<td>Momentum, mean reversion</td>
+</tr>
+<tr>
+<td>MA(<span class="tex">q</span>)</td>
+<td>Depends on the last <span class="tex">q</span> shocks</td>
+<td>Short-lived disturbances</td>
+</tr>
+<tr>
+<td>ARIMA</td>
+<td>Difference, then AR and MA</td>
+<td>The classic general model</td>
+</tr>
+<tr>
+<td>GARCH</td>
+<td>The <em>variance</em> depends on recent variance</td>
+<td>Volatility in returns</td>
+</tr>
+<tr>
+<td>Gradient boosting on lags</td>
+<td>Learns from lags, calendar, promotions</td>
+<td>Many related series with covariates</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: AR(1) in plain numbers"><code>x(t) = 0.8 x(t-1) + noise with standard deviation 3
+Long-run standard deviation = 3 / sqrt(1 - 0.8²) = 5
+A shock of +10 is worth 8, then 6.4, then 5.1 ... Half-life = ln(0.5)/ln(0.8) = 3.1 periods
+With coefficient 1 it never fades: that is a random walk.</code></pre>
+<h3>Evaluating a forecast</h3>
+<p>Never shuffle time. Train on the past and test on the future, moving the split point forward several times (rolling-origin evaluation). Beware of features that would not have been known at the time. Report an error your users understand, and compare it with the seasonal naive forecast. MAPE explodes near zero and favours forecasts that are too low, so consider WAPE (total absolute error over total volume).</p>
+<div class="warn"><h4>Error bars on autocorrelated data</h4>
+<p>With lag-one autocorrelation <span class="tex">\rho</span>, the effective number of independent points is about <span class="tex">n\frac{1-\rho}{1+\rho}</span>. For <span class="tex">\rho = 0.8</span>, 365 days are worth about 41. Use Newey-West standard errors or a block bootstrap, which resamples whole stretches of time.</p></div>
+<h2>Survival analysis: when the story is not finished</h2>
+<p>You want the average customer lifetime. Many customers are still active. You know they lasted <em>at least</em> this long, but not how long they will last. This is <strong>censoring</strong>.</p>
+<pre data-lang="text" data-file="Example: the two wrong ways"><code>Five customers. Months observed: 3 (left), 5 (left), 8 (still here), 10 (left), 12 (still here)
+Drop those still here:        (3 + 5 + 10) / 3 = 6.0      ignores the loyal ones
+Treat them as having left:    (3+5+8+10+12) / 5 = 7.6     still too short
+With a constant churn rate:   total months / number who left = 38 / 3 = 12.7</code></pre>
+<p>The <strong>survival function</strong> <span class="tex">S(t)</span> is the chance of lasting beyond <span class="tex">t</span>. The <strong>hazard</strong> <span class="tex">h(t)</span> is the chance of leaving now, given survival until now. The <strong>Kaplan-Meier</strong> estimate multiplies the survival chance at each time someone leaves:</p>
+<div class="texd">\hat S(t) = \prod_{t_i \le t}\left(1 - \frac{d_i}{n_i}\right)</div>
+<p>Here <span class="tex">d_i</span> people leave at time <span class="tex">t_i</span>, out of <span class="tex">n_i</span> still being observed just before.</p>
+<pre data-lang="python" data-file="km.py"><code>import numpy as np
+T    = np.array([3, 5, 8, 10, 12])
+left = np.array([1, 1, 0, 1, 0])          # 1 = churned, 0 = still a customer (censored)
+
+S = 1.0
+print("month  at risk  left  survival")
+for t in np.unique(T[left == 1]):
+    n, d = np.sum(T &gt;= t), np.sum((T == t) &amp; (left == 1))
+    S *= 1 - d / n
+    print(f"{t:5} {n:8} {d:5} {S:9.2f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>month  at risk  left  survival
+    3        5     1      0.80
+    5        4     1      0.60
+   10        2     1      0.30</code></pre>
+<p>Censored customers count in "at risk" up to the moment we last saw them, then drop out silently. That uses what they tell us, and no more.</p>
+<ul>
+<li><strong>Log-rank test</strong> compares two survival curves.</li>
+<li><strong>Cox proportional hazards</strong> relates the hazard to covariates: <span class="tex">h(t \mid x) = h_0(t)e^{\beta x}</span>. A hazard ratio <span class="tex">e^\beta = 0.7</span> means 30% lower risk of leaving at any moment. It assumes this ratio is constant over time, so check it.</li>
+<li>Both assume <strong>censoring is uninformative</strong>: those we stop observing are not about to leave in unusual numbers.</li>
+</ul>
+<div class="say"><h4>Say it in the interview: "how would you estimate customer lifetime?"</h4>
+<p>"Averaging the lifetimes of customers who left is biased low, because the longest-lived are still active. This is censored data, so I'd use a Kaplan-Meier curve to see retention by month, including current customers for as long as we have observed them. Then I'd compare segments, and use a Cox model if I need drivers. For lifetime value I'd multiply the monthly survival by margin and discount it, and I'd be explicit about how I extrapolate beyond the oldest cohort, because that's where most of the uncertainty is."</p></div>
+<h2>Going deeper</h2>
+<h3>Where the AR(1) numbers come from</h3>
+<p>For <span class="tex">x_t = \phi x_{t-1} + \varepsilon_t</span> with <span class="tex">|\phi| &lt; 1</span>: taking variances, <span class="tex">V = \phi^2V + \sigma^2</span>, so <span class="tex">V = \sigma^2/(1-\phi^2)</span>. The correlation at lag <span class="tex">k</span> is <span class="tex">\phi^k</span>. The forecast <span class="tex">k</span> steps ahead is <span class="tex">\phi^k x_t</span>, and its error variance grows as <span class="tex">\sigma^2(1 + \phi^2 + \dots + \phi^{2(k-1)})</span> up to <span class="tex">V</span>. So for a stationary series, uncertainty <strong>levels off</strong>. For a random walk (<span class="tex">\phi = 1</span>), it grows without limit, like <span class="tex">\sqrt k</span>. Look at how a vendor's forecast band widens, and you can tell which one it assumes.</p>
+<h3>Reading autocorrelation plots</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Suggests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACF fades slowly, almost straight</td>
+<td>Not stationary: difference it</td>
+</tr>
+<tr>
+<td>ACF fades quickly, PACF stops at lag <span class="tex">p</span></td>
+<td>AR(<span class="tex">p</span>)</td>
+</tr>
+<tr>
+<td>ACF stops at lag <span class="tex">q</span>, PACF fades</td>
+<td>MA(<span class="tex">q</span>)</td>
+</tr>
+<tr>
+<td>Spikes at 7, 14, 21</td>
+<td>Weekly season</td>
+</tr>
+<tr>
+<td>After fitting: nothing outside the bands</td>
+<td>The model has captured the structure</td>
+</tr>
+<tr>
+<td>ACF of <em>squared</em> residuals not flat</td>
+<td>Changing volatility: GARCH</td>
+</tr>
+</tbody>
+</table>
+<h3>Does X help predict Y? Granger causality</h3>
+<p>Regress <span class="tex">Y</span> on its own past, then add the past of <span class="tex">X</span>. If the error falls significantly, <span class="tex">X</span> <strong>Granger-causes</strong> <span class="tex">Y</span>. The name oversells it: it means "helps to predict", not "causes". Umbrella sales may Granger-cause rain. A third series that leads both will also produce it.</p>
+<h3>Measuring an event's effect: interrupted time series</h3>
+<p>Fit a model on the period before, with predictors the event could not touch, and project it forward. The effect is actual minus projected.</p>
+<pre data-lang="python" data-file="its.py"><code>import numpy as np, statsmodels.api as sm
+rng = np.random.default_rng(103)
+T, t0 = 180, 120; t = np.arange(T)
+other = 100 + 0.1 * t + 10 * np.sin(2 * np.pi * t / 7) + np.convolve(rng.normal(0, 3, T + 6), np.ones(7) / 7, "valid") * 3
+y = 20 + 0.8 * other + rng.normal(0, 3, T); y[t0:] += 6                    # the event adds 6 a day
+naive = y[t0:].mean() - y[:t0].mean()
+fit = sm.OLS(y[:t0], sm.add_constant(other[:t0])).fit()
+gap = y[t0:] - fit.predict(sm.add_constant(other[t0:]))
+print(f"after minus before           {naive:5.1f}    (includes the trend)")
+print(f"after minus projection       {gap.mean():5.1f}    truth 6.0")
+fake = y[60:t0] - sm.OLS(y[:60], sm.add_constant(other[:60])).fit().predict(sm.add_constant(other[60:t0]))
+print(f"placebo date, day 60         {fake.mean():5.1f}    should be near 0")</code></pre>
+<pre data-lang="text" data-file="output"><code>after minus before            12.9    (includes the trend)
+after minus projection         6.3    truth 6.0
+placebo date, day 60          -0.1    should be near 0</code></pre>
+<h3>Survival: hazards, and how the curves connect</h3>
+<p>Everything follows from the hazard: <span class="tex">S(t) = \exp\left(-\int_0^t h(u)\,du\right)</span>. A constant hazard gives the exponential, a rising one means ageing, and a falling one means that survivors are increasingly loyal.</p>
+<p><strong>A trap: a falling hazard can be an illusion.</strong> Mix customers with constant 5% and constant 30% monthly churn. The second group leaves early, so the <em>overall</em> hazard falls although nobody's own risk changed.</p>
+<pre data-lang="text" data-file="Example: 1,000 customers, half at 5% and half at 30% monthly churn"><code>Month        Low-risk left   High-risk left    Overall churn that month
+  1              500              500                17.5%
+  3              451              245                13.8%
+  6              387               84                 9.5%
+ 12              284               10                 5.8%
+"Customers become loyal with time" is not supported. The mix changed.</code></pre>
+<p>This matters when you act. If individuals truly become more loyal, keeping someone for three months has lasting value. If it is only the mix, it does not.</p>
+<h3>Competing risks</h3>
+<p>A subscription can end because the user cancels or because the card fails. Treating card failures as censored assumes those users would have behaved like the rest. It also overstates the chance of cancelling, since the separate curves can add up to more than 100%. Use the <strong>cumulative incidence function</strong> to answer "what share will have cancelled by month 12?".</p>
+<h3>Backtest overfitting, with a number</h3>
+<p>If you try <span class="tex">N</span> worthless strategies over <span class="tex">Y</span> years, the best Sharpe ratio is about <span class="tex">\sqrt{2\ln N / Y}</span> by luck alone. For 200 strategies and 5 years that is <span class="tex">\sqrt{10.6/5} = 1.46</span>: a "good" strategy made of noise. Reporting <span class="tex">N</span> is part of reporting the result.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Random cross-validation on time series</strong>: it leaks the future.</li>
+<li><strong>Calling a drop on Sunday an anomaly.</strong> Compare with the same weekday.</li>
+<li><strong>Immortal time bias</strong>: "users who reached level 10 stay longer". They had to stay to reach it. Start the clock at the milestone for both groups.</li>
+<li><strong>Overfitting a trading signal.</strong> If you try 200 random signals over ten years, the best will look strong by luck. Report how many you tried.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Time series" data-level="1"><summary><span>Daily orders fell 12% from Sunday to Monday. Is something wrong?</span></summary>
+<div>
+<p>Compare with typical Monday-to-Sunday changes, not with yesterday. Work out the usual ratio from the last 8 weeks and its spread, check holidays, and see whether the drop is outside that range. A seasonal baseline turns a scary number into an ordinary one, or confirms it.</p></div></details>
+<details class="qa" data-topic="Time series" data-level="2"><summary><span>How do you test whether a series is a random walk?</span></summary>
+<div>
+<p>Use an augmented Dickey-Fuller test, whose null is a unit root (random walk). Rejecting it suggests stationarity. KPSS has the opposite null, so using both is informative. Low power is a known problem: slow mean reversion looks like a random walk in short data. Also look at the plot and the autocorrelation function.</p></div></details>
+<details class="qa" data-topic="Time series" data-level="2"><summary><span>Your churn model says users who contact support churn less. Why might this be an artefact?</span></summary>
+<div>
+<p>Users who stay longer have more time to contact support, which is immortal time bias. Treat contact as a time-varying covariate: compare those who contacted support by day 30 with those who had not, among users still active at day 30, and follow both from then on.</p></div></details>
+<details class="qa" data-topic="Time series" data-level="3"><summary><span>A strategy has a mean daily return of 0.05% and a daily standard deviation of 1%. What is its annual Sharpe ratio, and how long until you are confident it is not luck?</span></summary>
+<div>
+<p>Annual Sharpe: <span class="tex">\frac{0.05}{1}\sqrt{252} = 0.79</span> (ignoring the risk-free rate). The t-statistic after <span class="tex">Y</span> years is about <span class="tex">0.79\sqrt Y</span>, so reaching 2 needs <span class="tex">(2/0.79)^2 \approx 6.4</span> years. If this was the best of many strategies tried, the bar is higher.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Two trending series correlate for no reason. Difference first.</li>
+<li>Validate forward in time, against a seasonal naive baseline.</li>
+<li>Autocorrelation shrinks the effective sample size sharply.</li>
+<li>Unfinished cases are censored: never drop them, never treat them as finished.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Hyndman and Athanasopoulos. <a href="https://otexts.com/fpp3/">Forecasting: Principles and Practice, 3rd edition</a>. Free online text covering smoothing, ARIMA and forecast evaluation.</li>
+<li>lifelines. <a href="https://lifelines.readthedocs.io/">Documentation</a>. Kaplan-Meier, log-rank and Cox models in Python.</li>
+</ol>

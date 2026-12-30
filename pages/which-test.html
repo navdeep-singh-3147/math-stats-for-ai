@@ -1,0 +1,281 @@
+<header class="ph">
+<div class="eb">Statistics · 5 of 8</div><h1>Choosing the right test</h1>
+<p class="lead">Given a situation, name the test, its assumptions, and what you would do if they fail. One decision flow, one table, and a worked example for each test that interviews ask about.</p>
+<div class="meta"><span>2 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>"You have two groups and want to know if they differ. What test?" is a trap if you answer straight away. The interviewer wants three questions back: what type is the metric, are the groups independent or paired, and what is the independent unit?</p>
+<figure class="ix"><svg viewBox="0 0 760 304" role="img" aria-label="From the data to the test. Click a box for when to use it."><defs><marker id="mkwhichtest1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M135 155L183 42" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M135 132L183 132" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M135 170L183 170" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M135 155L183 252" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 27.5L398 27.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 56.5L398 56.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 98.5L398 98.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 127.5L398 127.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 169.5L398 169.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 198.5L398 198.5" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 182L398 240" marker-end="url(#mkwhichtest1)"/><path class="ln" d="M335 269.5L398 269.5" marker-end="url(#mkwhichtest1)"/><g data-t="Outcome" data-d="A number (revenue, time), a yes/no, a category, or time until an event."><rect class="bx" x="15" y="125" width="120" height="60" rx="10"/><text class="h" x="75" y="152" text-anchor="middle">Outcome</text><text class="sm" x="75" y="168" text-anchor="middle">what type?</text></g><g data-t="Number" data-d="Average order value, latency, score."><rect class="b" x="185" y="15" width="150" height="54" rx="10"/><text class="h" x="260" y="39" text-anchor="middle">Number</text><text class="sm" x="260" y="55" text-anchor="middle">2 groups</text></g><g data-t="Number" data-d="Several variants at once."><rect class="b" x="185" y="85" width="150" height="54" rx="10"/><text class="h" x="260" y="109" text-anchor="middle">Number</text><text class="sm" x="260" y="125" text-anchor="middle">3+ groups</text></g><g data-t="Yes/no, category" data-d="Conversion, plan chosen."><rect class="a" x="185" y="155" width="150" height="54" rx="10"/><text class="h" x="260" y="179" text-anchor="middle">Yes/no, category</text><text class="sm" x="260" y="195" text-anchor="middle">counts</text></g><g data-t="Time to event" data-d="Churn, conversion delay, with some users not finished yet."><rect class="r" x="185" y="225" width="150" height="54" rx="10"/><text class="h" x="260" y="249" text-anchor="middle">Time to event</text><text class="sm" x="260" y="265" text-anchor="middle">censoring</text></g><g data-t="Independent: Welch&#x27;s t-test" data-d="The default for two means. Does not assume equal variances, so prefer it over the classic Student version."><rect class="t" x="400" y="8" width="345" height="32" rx="10"/><text class="h" x="572.5" y="28.5" text-anchor="middle">Independent: Welch's t-test</text></g><g data-t="Paired: paired t-test" data-d="Same user before and after, or same test question for two models."><rect class="t" x="400" y="44" width="345" height="32" rx="10"/><text class="h" x="572.5" y="64.5" text-anchor="middle">Paired: paired t-test</text></g><g data-t="ANOVA, then Tukey&#x27;s test" data-d="Is any group different? Then which ones, with correction for many comparisons."><rect class="t" x="400" y="80" width="345" height="32" rx="10"/><text class="h" x="572.5" y="100.5" text-anchor="middle">ANOVA, then Tukey's test</text></g><g data-t="Skewed ranks: Mann-Whitney, Kruskal" data-d="Compare ranks instead of means when outliers dominate. Answers a different question."><rect class="t" x="400" y="116" width="345" height="32" rx="10"/><text class="h" x="572.5" y="136.5" text-anchor="middle">Skewed ranks: Mann-Whitney, Kruskal</text></g><g data-t="Large counts: z-test or chi-square" data-d="For a 2x2 table the two are the same test: chi-square = z squared."><rect class="t" x="400" y="152" width="345" height="32" rx="10"/><text class="h" x="572.5" y="172.5" text-anchor="middle">Large counts: z-test or chi-square</text></g><g data-t="Small counts: Fisher&#x27;s exact" data-d="When an expected cell count is below 5."><rect class="t" x="400" y="188" width="345" height="32" rx="10"/><text class="h" x="572.5" y="208.5" text-anchor="middle">Small counts: Fisher's exact</text></g><g data-t="Paired yes/no: McNemar" data-d="The same items judged under both conditions."><rect class="t" x="400" y="224" width="345" height="32" rx="10"/><text class="h" x="572.5" y="244.5" text-anchor="middle">Paired yes/no: McNemar</text></g><g data-t="Log-rank test, Cox model" data-d="Compares survival curves, using incomplete cases correctly."><rect class="t" x="400" y="260" width="345" height="32" rx="10"/><text class="h" x="572.5" y="280.5" text-anchor="middle">Log-rank test, Cox model</text></g></svg><figcaption>From the data to the test. Click a box for when to use it.</figcaption></figure>
+<h2>The table to remember</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Question</th>
+<th>Assumes</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Welch's t</td>
+<td>Do two means differ?</td>
+<td>Independent units, mean roughly normal</td>
+<td>Bootstrap or permutation</td>
+</tr>
+<tr>
+<td>Paired t</td>
+<td>Is the mean difference zero?</td>
+<td>Differences independent</td>
+<td>Wilcoxon signed-rank</td>
+</tr>
+<tr>
+<td>ANOVA</td>
+<td>Do any of several means differ?</td>
+<td>Independent, similar variances</td>
+<td>Welch's ANOVA</td>
+</tr>
+<tr>
+<td>Mann-Whitney U</td>
+<td>Does one group tend to have larger values?</td>
+<td>Independent</td>
+<td>Permutation test</td>
+</tr>
+<tr>
+<td>Chi-square</td>
+<td>Are two categories related?</td>
+<td>Expected counts of 5 or more</td>
+<td>Fisher's exact, simulation</td>
+</tr>
+<tr>
+<td>McNemar</td>
+<td>Did paired yes/no answers shift?</td>
+<td>Pairs independent</td>
+<td>Exact binomial on the changed pairs</td>
+</tr>
+<tr>
+<td>Kolmogorov-Smirnov</td>
+<td>Do two distributions differ anywhere?</td>
+<td>Continuous, independent</td>
+<td>Weak in the tails; Anderson-Darling</td>
+</tr>
+<tr>
+<td>Pearson correlation</td>
+<td>Is there a straight-line relation?</td>
+<td>No wild outliers</td>
+<td>Spearman (ranks)</td>
+</tr>
+<tr>
+<td>Permutation</td>
+<td>Any statistic: is it surprising under no difference?</td>
+<td>Labels exchangeable</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2>Each test on real-looking data</h2>
+<pre data-lang="python" data-file="tests_tour.py"><code>import numpy as np
+from scipy import stats
+from statsmodels.stats.contingency_tables import mcnemar
+rng = np.random.default_rng(12)
+p = lambda x: "p &lt; 0.0001" if x &lt; 1e-4 else f"p = {x:.4f}"
+
+# 1. Paired data: the same 40 stores before and after a layout change
+base = rng.normal(100, 25, 40); before = base + rng.normal(0, 4, 40); after = base + 3 + rng.normal(0, 4, 40)
+print("Layout change, unpaired Welch t :", p(stats.ttest_ind(after, before, equal_var=False).pvalue))
+print("Layout change, paired t         :", p(stats.ttest_rel(after, before).pvalue))
+
+# 2. Chi-square: does plan choice depend on channel?
+table = np.array([[120, 60, 20], [90, 80, 30]])               # rows: ads, referral. columns: free, pro, team
+chi2, pv, dof, exp = stats.chi2_contingency(table)
+print(f"Plan by channel, chi-square     : chi2 = {chi2:.2f}, dof = {dof}, {p(pv)}")
+print("   expected under independence  :", np.round(exp[0], 1))
+
+# 3. Fisher: a rare side effect, 1/50 vs 7/50
+print("Rare event, Fisher's exact      :", p(stats.fisher_exact([[1, 49], [7, 43]])[1]))
+
+# 4. McNemar: two models on the same 500 questions
+#            B right  B wrong
+both = [[340,     25],      # A right
+        [ 48,     87]]      # A wrong
+print("Model A 73.0% vs B 77.6%, McNemar:", p(mcnemar(both, exact=True).pvalue))
+print("   same totals, wrongly unpaired :", p(stats.chi2_contingency([[365, 135], [388, 112]], correction=False)[1]))
+
+# 5. ANOVA: three variants
+g = [rng.normal(m, 10, 80) for m in (50, 50, 55)]
+print("Three variants, ANOVA           :", p(stats.f_oneway(*g).pvalue))
+print("   which pairs differ (Tukey)    :", [f"{i}-{j}" for i in range(3) for j in range(i) if stats.tukey_hsd(*g).pvalue[i, j] &lt; .05])
+
+# 6. Permutation test for the 90th percentile of latency
+a, b = rng.lognormal(5, .6, 400), rng.lognormal(5, .75, 400)
+obs = np.percentile(b, 90) - np.percentile(a, 90); allv = np.r_[a, b]
+null = []
+for _ in range(4000):
+    s = rng.permutation(allv); null.append(np.percentile(s[400:], 90) - np.percentile(s[:400], 90))
+print(f"p90 latency, permutation        : B - A = {obs:.0f} ms, {p((1 + np.sum(np.abs(null) &gt;= abs(obs))) / 4001)}")</code></pre>
+<pre data-lang="text" data-file="output"><code>Layout change, unpaired Welch t : p = 0.5974
+Layout change, paired t         : p = 0.0050
+Plan by channel, chi-square     : chi2 = 9.14, dof = 2, p = 0.0103
+   expected under independence  : [105.  70.  25.]
+Rare event, Fisher's exact      : p = 0.0594
+Model A 73.0% vs B 77.6%, McNemar: p = 0.0095
+   same totals, wrongly unpaired : p = 0.0917
+Three variants, ANOVA           : p &lt; 0.0001
+   which pairs differ (Tukey)    : ['2-0', '2-1']
+p90 latency, permutation        : B - A = 46 ms, p = 0.0440</code></pre>
+<p>Two results to notice.</p>
+<p><strong>Pairing (1 and 4).</strong> The stores differ a lot from each other, which hides a small change. Comparing each store with itself removes that noise. For the two models, only the 73 questions where they <em>disagree</em> carry information: 48 against 25. McNemar is a coin-flip test on those.</p>
+<p><strong>Permutation (6).</strong> No formula was needed for a percentile. If the version label did not matter, shuffling labels would often give a gap this large. Count how often it does.</p>
+<h3>Chi-square by hand</h3>
+<div class="texd">\chi^2 = \sum \frac{(\text{observed} - \text{expected})^2}{\text{expected}} \qquad \text{expected} = \frac{\text{row total} \times \text{column total}}{\text{grand total}}</div>
+<pre data-lang="text" data-file="Example: is this die fair? 60 rolls: 5, 8, 9, 8, 10, 20"><code>Expected 10 each.
+(25 + 4 + 1 + 4 + 0 + 100) / 10 = 13.4
+Degrees of freedom = 6 - 1 = 5.   Critical value at 5% = 11.07
+13.4 &gt; 11.07, so reject fairness (p ≈ 0.02). The sixes drive it.</code></pre>
+<p>Degrees of freedom for a table are (rows − 1)(columns − 1): how many cells you can fill freely once the totals are fixed.</p>
+<h2>Mann-Whitney is not "a t-test for skewed data"</h2>
+<p>It tests whether a random value from B tends to exceed a random value from A. It is not a test of means, nor strictly of medians. For revenue the business cares about the <strong>mean</strong>, because the mean times users is money. A variant can win on ranks and lose money by dropping a few big orders. For revenue with large <span class="tex">n</span>, use Welch's t-test on the mean, perhaps with capped values. For satisfaction scores or latencies, where the typical experience matters, ranks or percentiles make sense.</p>
+<div class="say"><h4>Say it in the interview: "t-test or z-test?"</h4>
+<p>"They ask the same question. The z-test assumes we know the true standard deviation; the t-test accounts for estimating it from the data, so its tails are heavier. For small samples that matters. With thousands of users they give the same answer, so I'd use Welch's t-test by default. For conversion rates I'd use the two-proportion z-test, because there the variance follows from the rate itself."</p></div>
+<h2>Going deeper</h2>
+<h3>Nearly every test is a regression</h3>
+<p>Seeing this replaces a list to memorise with one idea.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Equivalent model</th>
+<th>The test is on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-sample t</td>
+<td><span class="tex">y = \beta_0</span></td>
+<td><span class="tex">\beta_0 = 0</span></td>
+</tr>
+<tr>
+<td>Two-sample t</td>
+<td><span class="tex">y = \beta_0 + \beta_1\,\text{group}</span></td>
+<td><span class="tex">\beta_1 = 0</span></td>
+</tr>
+<tr>
+<td>Paired t</td>
+<td><span class="tex">(y_2 - y_1) = \beta_0</span></td>
+<td><span class="tex">\beta_0 = 0</span></td>
+</tr>
+<tr>
+<td>ANOVA</td>
+<td><span class="tex">y = \beta_0 + \beta_1 g_1 + \beta_2 g_2</span></td>
+<td>all <span class="tex">\beta = 0</span> (F test)</td>
+</tr>
+<tr>
+<td>Correlation</td>
+<td><span class="tex">y = \beta_0 + \beta_1 x</span>, standardised</td>
+<td><span class="tex">\beta_1 = 0</span></td>
+</tr>
+<tr>
+<td>Mann-Whitney</td>
+<td>the same, on <span class="tex">\text{rank}(y)</span></td>
+<td><span class="tex">\beta_1 = 0</span>, approximately</td>
+</tr>
+<tr>
+<td>Chi-square</td>
+<td>Poisson regression on counts</td>
+<td>the interaction</td>
+</tr>
+</tbody>
+</table>
+<p>The benefit is practical. As a regression, you can add covariates, cluster errors, or test whether the effect differs between groups, none of which the named tests allow.</p>
+<h3>Why Welch and not Student</h3>
+<p>The equal-variance t-test breaks when variances <em>and</em> sizes differ. If the small group has the larger variance, false alarms rise well above 5%. If the large group does, power is lost. Welch loses almost nothing when variances are equal, so there is little reason to choose otherwise. Testing for equal variances first and then picking the test is worse than always using Welch.</p>
+<pre data-lang="python" data-file="welch.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(89); reps = 20_000
+def rate(n1, s1, n2, s2, eq):
+    a, b = rng.normal(0, s1, (reps, n1)), rng.normal(0, s2, (reps, n2))
+    return np.mean(stats.ttest_ind(a, b, axis=1, equal_var=eq).pvalue &lt; .05)
+print("false alarm rate, target 5%             Student   Welch")
+for label, args in {"equal sizes, equal spread": (50, 1, 50, 1), "small group has 3x the spread": (15, 3, 100, 1),
+                    "large group has 3x the spread": (15, 1, 100, 3)}.items():
+    print(f"{label:38}{rate(*args, True):8.1%}{rate(*args, False):8.1%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>false alarm rate, target 5%             Student   Welch
+equal sizes, equal spread                 5.2%    4.8%
+small group has 3x the spread            33.5%    5.1%
+large group has 3x the spread             0.0%    5.1%</code></pre>
+<h3>Mann-Whitney and AUC are the same number</h3>
+<p><span class="tex">U/(n_1 n_2)</span> is the share of pairs in which a value from group 1 exceeds one from group 2. That is the AUC of using the value to classify the group. So "AUC = 0.62" and "a random treated user beats a random control user 62% of the time" say the same thing, and a test of AUC = 0.5 is a Mann-Whitney test.</p>
+<h3>Degrees of freedom, understood</h3>
+<p>Think of data as an arrow in <span class="tex">n</span>-dimensional space. Fitting a mean fixes its component in one direction. The residuals live in the remaining <span class="tex">n-1</span> dimensions. Under normality, the squared length of the residual part is chi-square with that many degrees of freedom, and it is independent of the fitted part. Those two facts are all the t-test needs. In a table with fixed margins, <span class="tex">(r-1)(c-1)</span> counts the free dimensions in the same way.</p>
+<h3>Effect sizes to report beside the p-value</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Situation</th>
+<th>Effect size</th>
+<th>Rough reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two means</td>
+<td>Cohen's <span class="tex">d = (\bar x_1-\bar x_2)/s</span></td>
+<td>0.2 small, 0.5 medium, 0.8 large</td>
+</tr>
+<tr>
+<td>Two proportions</td>
+<td>Difference, relative risk, odds ratio</td>
+<td>Give the difference first</td>
+</tr>
+<tr>
+<td>Association in a table</td>
+<td>Cramér's <span class="tex">V</span></td>
+<td>0 to 1</td>
+</tr>
+<tr>
+<td>Ranks</td>
+<td><span class="tex">U/(n_1n_2)</span></td>
+<td>0.5 means none</td>
+</tr>
+<tr>
+<td>ANOVA</td>
+<td><span class="tex">\eta^2</span>, share of variance explained</td>
+<td>Like <span class="tex">R^2</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: relative risk hides the scale"><code>Drug A cuts risk from 2 in 1,000 to 1 in 1,000.   Relative reduction 50%.
+Absolute reduction 0.1 points. Number needed to treat = 1/0.001 = 1,000 people for one to benefit.
+A headline says "halves the risk". Both are true. Report both.</code></pre>
+<h2>Traps</h2>
+<ul>
+<li><strong>Checking normality of raw data and switching test because it fails.</strong> The mean is what must be roughly normal.</li>
+<li><strong>Using 30 t-tests instead of ANOVA</strong>, or running ANOVA and stopping without finding which groups differ.</li>
+<li><strong>Chi-square on percentages.</strong> It needs raw counts.</li>
+<li><strong>Treating repeated measures as independent.</strong> This is the costliest error on the list.</li>
+<li><strong>KS test with huge samples.</strong> It flags differences nobody would care about. For drift, report a distance such as PSI and its size.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Choosing tests" data-level="1"><summary><span>You survey the same 200 customers before and after a redesign, on a 1 to 10 scale. Which test?</span></summary>
+<div>
+<p>Paired, because the same people answer twice: a paired t-test on the differences, or Wilcoxon signed-rank if you prefer ranks. Then point out the larger issue: there is no control group, so any change over time is mixed in, and those who answered twice may not be typical.</p></div></details>
+<details class="qa" data-topic="Choosing tests" data-level="2"><summary><span>When would a chi-square test and a two-proportion z-test disagree?</span></summary>
+<div>
+<p>For a 2 by 2 table without continuity correction, they do not: <span class="tex">\chi^2 = z^2</span> and the p-values are identical. The z-test also gives a direction and an interval, while chi-square extends to more categories.</p></div></details>
+<details class="qa" data-topic="Choosing tests" data-level="2"><summary><span>Your metric is average clicks per session, and users have many sessions. Randomised by user. Which test?</span></summary>
+<div>
+<p>Not a t-test on sessions, because sessions from one user are correlated. Either compute one number per user and test those, which changes the metric's meaning a little, or keep the ratio (total clicks over total sessions) and get its variance with the delta method or a user-level bootstrap.</p></div></details>
+<details class="qa" data-topic="Choosing tests" data-level="3"><summary><span>What exactly does a permutation test assume?</span></summary>
+<div>
+<p>Exchangeability: under the null, any shuffling of labels is equally likely. Random assignment guarantees that. Its null is strong: the <em>whole distribution</em> is identical in both groups. If the means are equal but the variances differ and group sizes are unequal, a permutation test on the raw difference in means can reject too often. Permuting a studentised statistic fixes this for large samples.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Ask first: type of metric, paired or not, independent unit.</li>
+<li>Welch by default for means; z-test or chi-square for counts; McNemar for paired yes/no.</li>
+<li>Pairing removes between-subject noise and can turn a hopeless test into a clear one.</li>
+<li>When there is no formula, permute or bootstrap.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>SciPy. <a href="https://docs.scipy.org/doc/scipy/reference/stats.html">Statistical functions</a>. Documentation for the tests used in the code above.</li>
+<li>statsmodels. <a href="https://www.statsmodels.org/stable/contingency_tables.html">Contingency tables</a>. McNemar's test and related methods.</li>
+</ol>

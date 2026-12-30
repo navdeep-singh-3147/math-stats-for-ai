@@ -1,0 +1,171 @@
+<header class="ph">
+<div class="eb">Applied · 2 of 6</div><h1>A/B testing, the hard parts</h1>
+<p class="lead">What senior interviews ask after you have described a clean experiment. Variance reduction, ratio metrics, users who affect each other, long-term effects, and running hundreds of tests.</p>
+<div class="meta"><span>3 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>"Your users share drivers with each other. Does your A/B test still work?" If you treat riders with a discount, they book more, drivers run out, and the <em>control</em> group waits longer. The test compares a helped group with a harmed one, and overstates the benefit. Knowing when the simple design fails is what separates levels.</p>
+<h2>CUPED: use the past to remove noise</h2>
+<p>Much of the variation in a metric comes from users being different from each other <em>before</em> the test. <strong>CUPED</strong> (controlled-experiment using pre-experiment data) subtracts the predictable part.</p>
+<ol class="walk">
+<li>For each user, take <span class="tex">Y</span>, the metric during the test, and <span class="tex">X</span>, the same metric before the test.</li>
+<li>Compute <span class="tex">\theta = \mathrm{Cov}(X, Y)/\mathrm{Var}(X)</span>, pooling both arms.</li>
+<li>Replace <span class="tex">Y</span> with <span class="tex">Y - \theta(X - \bar X)</span>.</li>
+<li>Run the usual test on the adjusted values.</li>
+</ol>
+<div class="texd">\mathrm{Var}(Y_{\text{adj}}) = \mathrm{Var}(Y)\,(1 - \rho^2)</div>
+<p><span class="tex">\rho</span> is the correlation between before and after. At <span class="tex">\rho = 0.7</span> variance falls by 49%, so you need about half the users. The original paper reported a variance reduction of about 50% on Bing's experiments<span class="cite" data-r="1"></span>.</p>
+<p><strong>Why is it unbiased?</strong> <span class="tex">X</span> was fixed before randomisation, so its average is the same in both arms apart from chance. Subtracting it cannot remove any treatment effect. This is also why you must <strong>never</strong> use a covariate measured <em>after</em> the test began.</p>
+<pre data-lang="python" data-file="cuped.py"><code>import numpy as np
+rng = np.random.default_rng(17)
+
+def one_test(n=5000, effect=0.10):
+    habit = rng.gamma(2, 1, 2 * n)                       # how active each user is
+    x = rng.poisson(3 * habit)                           # orders in the month before
+    arm = rng.integers(0, 2, 2 * n)
+    y = rng.poisson(1.5 * habit * (1 + effect * 0.35 * arm))
+    theta = np.cov(x, y)[0, 1] / x.var(ddof=1)
+    y2 = y - theta * (x - x.mean())
+    out = []
+    for v in (y, y2):
+        a, b = v[arm == 0], v[arm == 1]
+        se = np.sqrt(a.var(ddof=1)/len(a) + b.var(ddof=1)/len(b)); d = b.mean() - a.mean()
+        out += [d, abs(d / se) &gt; 1.96, se]
+    return out + [np.corrcoef(x, y)[0, 1]]
+
+r = np.mean([one_test() for _ in range(1500)], axis=0)
+null = np.mean([one_test(effect=0) for _ in range(1500)], axis=0)
+print(f"correlation before/after        {r[6]:.2f}")
+print(f"plain : estimate {r[0]:.4f}  SE {r[2]:.4f}  power {r[1]:.0%}   false alarms {null[1]:.1%}")
+print(f"CUPED : estimate {r[3]:.4f}  SE {r[5]:.4f}  power {r[4]:.0%}   false alarms {null[4]:.1%}")
+print(f"variance reduction              {1 - (r[5]/r[2])**2:.0%}   (theory: rho squared = {r[6]**2:.0%})")</code></pre>
+<pre data-lang="text" data-file="output"><code>correlation before/after        0.67
+plain : estimate 0.1040  SE 0.0556  power 46%   false alarms 4.9%
+CUPED : estimate 0.1055  SE 0.0411  power 74%   false alarms 4.1%
+variance reduction              45%   (theory: rho squared = 45%)</code></pre>
+<p>Same estimate, smaller error, more power, and the false alarm rate stays at 5%. Limits: it does nothing for new users, who have no history, and little for metrics that barely persist, such as rare large purchases. Using a machine-learning prediction of <span class="tex">Y</span> from many pre-experiment features in place of <span class="tex">X</span> extends the idea.</p>
+<p><strong>Related tools:</strong> stratified sampling (balance at assignment), post-stratification (balance at analysis), and capping extreme values, which adds a little bias to remove a lot of variance.</p>
+<h2>Ratio metrics: the unit mismatch</h2>
+<p>You randomise users, but the metric is clicks per view. Views from one user are correlated, so treating each view as independent understates the error.</p>
+<p>The delta method gives the correct variance for <span class="tex">R = \bar Y/\bar X</span>, where <span class="tex">Y</span> is clicks per user and <span class="tex">X</span> is views per user:</p>
+<div class="texd">\mathrm{Var}(R) \approx \frac{1}{n\bar X^2}\left(s_Y^2 - 2R\,s_{XY} + R^2 s_X^2\right)</div>
+<pre data-lang="python" data-file="ratio.py"><code>import numpy as np
+rng = np.random.default_rng(23)
+
+def arm(n):
+    ctr = rng.beta(2, 18, n); views = rng.geometric(0.05, n)       # each user has their own click rate
+    return rng.binomial(views, ctr), views
+
+def naive(y, x):
+    p = y.sum() / x.sum(); return p, p * (1 - p) / x.sum()
+def delta(y, x):
+    n, R = len(y), y.sum() / x.sum(); c = np.cov(y, x)
+    return R, (c[0, 0] - 2 * R * c[0, 1] + R * R * c[1, 1]) / (n * x.mean() ** 2)
+
+hits = {"naive, views as rows": 0, "delta method, users": 0}
+reps = 3000
+for _ in range(reps):                                             # A/A tests: no true difference
+    A, B = arm(1000), arm(1000)
+    for name, f in zip(hits, (naive, delta)):
+        (pa, va), (pb, vb) = f(*A), f(*B)
+        hits[name] += abs(pb - pa) / np.sqrt(va + vb) &gt; 1.96
+for k, v in hits.items(): print(f"{k:24} false alarm rate {v / reps:.1%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>naive, views as rows     false alarm rate 23.4%
+delta method, users      false alarm rate 5.0%</code></pre>
+<p>The naive analysis raises the false alarm rate from 5% to over 20%. This is the most common serious mistake in home-made experiment analysis. A user-level bootstrap is the slow alternative that needs no formula. Deng, Knoblich and Lu's guide covers this and percentile metrics<span class="cite" data-r="2"></span>.</p>
+<h2>Interference: when users affect each other</h2>
+<p>The standard analysis assumes that one user's treatment does not change another's outcome. The formal name is <strong>SUTVA</strong>, the stable unit treatment value assumption.</p>
+<figure class="ix"><svg viewBox="0 0 760 235" role="img" aria-label="Where interference comes from, and the design that handles it."><defs><marker id="mkabadvanced1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M230 44L288 44" marker-end="url(#mkabadvanced1)"/><path class="ln" d="M230 119L288 119" marker-end="url(#mkabadvanced1)"/><path class="ln" d="M230 194L288 194" marker-end="url(#mkabadvanced1)"/><path class="ln" d="M505 44L558 44" marker-end="url(#mkabadvanced1)"/><path class="ln" d="M505 119L558 119" marker-end="url(#mkabadvanced1)"/><path class="ln" d="M505 194L558 194" marker-end="url(#mkabadvanced1)"/><g data-t="Shared supply" data-d="Treated riders use up drivers, making control look worse. The test overstates the gain."><rect class="r" x="15" y="15" width="215" height="58" rx="10"/><text class="h" x="122.5" y="41" text-anchor="middle">Shared supply</text><text class="sm" x="122.5" y="57" text-anchor="middle">drivers, stock, ad budgets</text></g><g data-t="Social network" data-d="Treated users influence friends in control. The test understates the gain."><rect class="r" x="15" y="90" width="215" height="58" rx="10"/><text class="h" x="122.5" y="116" text-anchor="middle">Social network</text><text class="sm" x="122.5" y="132" text-anchor="middle">messages, invites</text></g><g data-t="Two-sided market" data-d="A seller ranked higher for treated buyers changes stock for control buyers."><rect class="r" x="15" y="165" width="215" height="58" rx="10"/><text class="h" x="122.5" y="191" text-anchor="middle">Two-sided market</text><text class="sm" x="122.5" y="207" text-anchor="middle">prices, ranking</text></g><g data-t="Switchback" data-d="The whole region flips between versions over time slots."><rect class="t" x="290" y="15" width="215" height="58" rx="10"/><text class="h" x="397.5" y="41" text-anchor="middle">Switchback</text><text class="sm" x="397.5" y="57" text-anchor="middle">region x time slots</text></g><g data-t="Cluster randomisation" data-d="Randomise communities so most connections stay inside one arm."><rect class="t" x="290" y="90" width="215" height="58" rx="10"/><text class="h" x="397.5" y="116" text-anchor="middle">Cluster randomisation</text><text class="sm" x="397.5" y="132" text-anchor="middle">groups of friends</text></g><g data-t="Geo test" data-d="Few units, so match cities and compare with synthetic control."><rect class="t" x="290" y="165" width="215" height="58" rx="10"/><text class="h" x="397.5" y="191" text-anchor="middle">Geo test</text><text class="sm" x="397.5" y="207" text-anchor="middle">whole cities</text></g><g data-t="Cost" data-d="Effects leak between slots. Leave gaps, and analyse by slot."><rect class="a" x="560" y="15" width="185" height="58" rx="10"/><text class="h" x="652.5" y="41" text-anchor="middle">Cost</text><text class="sm" x="652.5" y="57" text-anchor="middle">carry-over, few units</text></g><g data-t="Cost" data-d="Correlated outcomes inside clusters reduce the effective sample."><rect class="a" x="560" y="90" width="185" height="58" rx="10"/><text class="h" x="652.5" y="116" text-anchor="middle">Cost</text><text class="sm" x="652.5" y="132" text-anchor="middle">far fewer units</text></g><g data-t="Cost" data-d="Often only dozens of cities, with large differences between them."><rect class="a" x="560" y="165" width="185" height="58" rx="10"/><text class="h" x="652.5" y="191" text-anchor="middle">Cost</text><text class="sm" x="652.5" y="207" text-anchor="middle">low power</text></g></svg><figcaption>Where interference comes from, and the design that handles it.</figcaption></figure>
+<p>A <strong>switchback</strong> test alternates treatment and control within a region across time slots. DoorDash described using this for delivery pricing, because orders in one area draw on the same couriers<span class="cite" data-r="3"></span>. Analyse it with the region-time slot as the unit, not the delivery. In a later post the team also pointed out what switchbacks cannot do: measure slow learning, since no courier gets a consistent experience<span class="cite" data-r="4"></span>.</p>
+<pre data-lang="text" data-file="Example: how clustering shrinks your sample"><code>Design effect = 1 + (m - 1) x ICC
+m = average cluster size, ICC = share of variance that lies between clusters
+
+2,000 slots with 50 deliveries each = 100,000 deliveries. ICC = 0.10
+Design effect = 1 + 49 x 0.10 = 5.9
+Effective sample = 100,000 / 5.9 = about 17,000</code></pre>
+<h2>Long-term effects</h2>
+<p>A two-week test can point the wrong way. Showing more ads raises revenue now and drives users away later.</p>
+<ul>
+<li><strong>Holdback</strong>: keep 1 to 5% of users on the old version for months.</li>
+<li><strong>Proxy metrics</strong>: find short-term signals that predict the long-term outcome, using past experiments, not only correlations between users.</li>
+<li><strong>Cumulative holdout</strong>: a group that receives none of a quarter's launches. It usually shows a smaller gain than the sum of individual tests, because of the winner's curse and overlap between features.</li>
+</ul>
+<h2>Running many experiments</h2>
+<ul>
+<li><strong>Overlapping tests</strong> are normal: with independent random assignment, other tests add noise equally to both arms. Keep tests apart only if they could combine badly, such as two changes to the same button.</li>
+<li><strong>Interaction</strong>: to know whether A and B work together, use a 2 by 2 factorial design. It estimates both main effects with the full sample. Detecting an interaction of the same size takes about four times the users.</li>
+<li><strong>Bandits or A/B?</strong> Use a bandit when the aim is to earn during the test, feedback is quick, and options are short-lived, like headlines. Use A/B when you need an unbiased effect size, watch several metrics, or outcomes arrive late.</li>
+</ul>
+<div class="say"><h4>Say it in the interview: "how would you test a new surge pricing algorithm?"</h4>
+<p>"Not with a user-level split, because riders share drivers and prices change supply for everyone. I'd use a switchback: randomise city by 30-minute or hour slots between algorithms, with a short buffer at each change so leftover effects do not mix. The unit of analysis is the city-slot, and I'd use the same slot in the previous week as a covariate to cut noise. Primary metric: completed trips or contribution per slot. Guardrails: wait time and driver earnings. Slot length is a trade-off: longer slots reduce carry-over but give fewer units. I'd use historical data to simulate and choose. It won't show whether drivers change their habits, so I'd follow with a longer city-level rollout."</p></div>
+<h2>Going deeper</h2>
+<h3>Why the CUPED formula is optimal</h3>
+<p>Take <span class="tex">Y_{adj} = Y - \theta(X - E[X])</span>. Its variance is <span class="tex">\sigma_Y^2 - 2\theta\sigma_{XY} + \theta^2\sigma_X^2</span>, a parabola in <span class="tex">\theta</span>. The minimum is at <span class="tex">\theta = \sigma_{XY}/\sigma_X^2</span>, the regression slope, and the value there is <span class="tex">\sigma_Y^2(1-\rho^2)</span>. Any other <span class="tex">\theta</span> remains unbiased, only less efficient. So using a slightly wrong <span class="tex">\theta</span> is safe.</p>
+<p><strong>CUPED, regression adjustment and difference in differences</strong> are one family. Setting <span class="tex">\theta = 1</span> gives the difference between after and before. When <span class="tex">\rho &lt; 0.5</span> (with equal variances) that choice makes the variance <em>larger</em> than doing nothing. CUPED can never do worse than nothing in large samples.</p>
+<h3>Deriving the ratio variance</h3>
+<p>Write <span class="tex">R = \bar Y/\bar X</span> and expand around the means: <span class="tex">\hat R - R \approx \frac{1}{\mu_X}(\bar Y - R\bar X)</span>. So the ratio behaves like the average of the per-user value <span class="tex">W_i = Y_i - RX_i</span>, divided by <span class="tex">\mu_X</span>. This is <strong>linearisation</strong>. In practice, compute <span class="tex">W_i</span> for each user with <span class="tex">R</span> from control, and you can run ordinary t-tests and CUPED on it.</p>
+<h3>Choosing a switchback slot length</h3>
+<ol class="walk">
+<li><strong>Carry-over</strong> time: how long after a switch does the old regime still affect outcomes? For deliveries, about the length of one delivery.</li>
+<li>Discard a <strong>burn-in</strong> period after each switch of at least that long.</li>
+<li>Longer slots waste less on burn-in, but give fewer units.</li>
+<li><strong>Simulate on history.</strong> Assign fake switches to past data, measure the variance of the estimate for each slot length, and add the bias expected from carry-over.</li>
+</ol>
+<pre data-lang="text" data-file="Example: the trade-off"><code>30 minutes lost after each switch, 14 days, 20 zones
+Slot length     Slots in total     Usable share     Weakness
+1 hour             6,720              50%           half the data discarded
+2 hours            3,360              75%           a common compromise
+4 hours            1,680              88%           few units per time of day
+Balance by hour of day and day of week, so dinner time is not mostly treatment.</code></pre>
+<h3>Few clusters: why the t-test on cities fails</h3>
+<p>With 10 cities per arm, clustered standard errors are biased downwards, and false alarms can reach 10% or more. Use a t-distribution with (clusters − 2) degrees of freedom on city-level averages, a <strong>wild cluster bootstrap</strong>, or <strong>randomisation inference</strong>: reassign treatment among the cities in all allowed ways and see how extreme your result is.</p>
+<pre data-lang="python" data-file="randinf.py"><code>import numpy as np
+from itertools import combinations
+rng = np.random.default_rng(109)
+base = rng.normal(100, 15, 12)                                     # 12 cities, last year's level
+y = base + rng.normal(4, 3, 12); treated = np.array([0, 3, 4, 7, 8, 11]); y[treated] += 6
+growth = y - base
+stat = lambda idx, v: v[list(idx)].mean() - np.delete(v, list(idx)).mean()
+for name, v in (("raw level", y), ("change from last year", growth)):
+    obs = stat(treated, v); null = [stat(c, v) for c in combinations(range(12), 6)]
+    print(f"{name:22} effect {obs:5.1f}   p = {np.mean(np.abs(null) &gt;= abs(obs) - 1e-9):.3f}   ({len(null)} possible assignments)")</code></pre>
+<pre data-lang="text" data-file="output"><code>raw level              effect   2.1   p = 0.721   (924 possible assignments)
+change from last year  effect   8.7   p = 0.002   (924 possible assignments)</code></pre>
+<p>With only 12 cities, subtracting last year's level turns a hopeless comparison into a clear one. In geo tests, a good baseline matters more than anything else. Note the floor: with 6 against 6 there are 924 assignments, so the smallest two-sided p-value is 2/924 = 0.002. With 3 against 3 it is 0.1, so significance is impossible.</p>
+<h3>Estimating interference itself</h3>
+<p>Randomise at <strong>two levels</strong>: some clusters get 80% treated, others 20%. Then compare <em>untreated</em> users in the two kinds of cluster. Any difference is spillover. The effect that matters for a launch is "everyone treated against nobody treated" (the global treatment effect), and it includes the spillover.</p>
+<h3>Correcting for the winner's curse</h3>
+<p>If the true effects of your past experiments have mean 0 and standard deviation <span class="tex">\tau</span>, the best estimate of a new one is <span class="tex">\hat\delta \cdot \frac{\tau^2}{\tau^2 + SE^2}</span>.</p>
+<pre data-lang="text" data-file="Example: what to put in the forecast"><code>Past launches: true effects have sd τ = 0.5%.   New test: +1.5% with SE 0.6%  (z = 2.5, p = 0.012)
+Shrinkage factor = 0.25/(0.25 + 0.36) = 0.41
+Honest forecast  = 0.41 x 1.5% = +0.6%
+Add up quarterly impact with the shrunk numbers, and the finance team will start to believe you.</code></pre>
+<h2>Practice</h2>
+<details class="qa" data-topic="A/B advanced" data-level="2"><summary><span>Can you use CUPED with a covariate other than the same metric?</span></summary>
+<div>
+<p>Yes, anything measured before exposure: country, device, tenure, a model's prediction. The same metric in the pre-period usually has the highest correlation. Several covariates at once is equivalent to a regression of <span class="tex">Y</span> on treatment and pre-treatment covariates. Never use anything the treatment could have changed.</p></div></details>
+<details class="qa" data-topic="A/B advanced" data-level="2"><summary><span>You have 5 variants against one control. How do you split traffic, and how do you handle multiplicity?</span></summary>
+<div>
+<p>All comparisons share the control, so it deserves more traffic. The optimal ratio is <span class="tex">\sqrt{k} : 1</span>, so with 5 variants give control about 2.2 times each variant's share. For multiplicity, Dunnett's test is designed for many-to-one comparisons and is less strict than Bonferroni. Confirm the winner in a follow-up, because the best of five is inflated.</p></div></details>
+<details class="qa" data-topic="A/B advanced" data-level="3"><summary><span>Only 30% of users in the treatment group actually used the feature. How do you measure its effect on users?</span></summary>
+<div>
+<p>Comparing users with non-users is biased, since they chose to use it. Report the <strong>intention-to-treat</strong> effect: everyone assigned, against everyone in control. For the effect on those who used it because they were offered it (the complier average effect), divide by the uptake difference: ITT / 0.30, if nobody in control has access. This is an instrumental variable estimate, with assignment as the instrument. It assumes that being offered the feature has no effect other than through using it.</p></div></details>
+<details class="qa" data-topic="A/B advanced" data-level="3"><summary><span>Treatment has the same average as control, but you suspect it helps some and hurts others. How do you investigate?</span></summary>
+<div>
+<p>First, compare variances and quantiles between arms: if effects differ between people, the spread usually changes. Then test a few pre-planned segments with interaction terms. For exploration use causal forests or an uplift model with sample splitting, so the data that finds a segment is not the data that estimates its effect. Validate by targeting: run a new test in which the predicted winners receive the treatment.</p></div></details>
+<details class="qa" data-topic="A/B advanced" data-level="3"><summary><span>How do you test a new recommendation model with much less traffic than an A/B test needs?</span></summary>
+<div>
+<p>Use <strong>interleaving</strong>: mix results from both rankers in one list for each user and count which ranker's items get the clicks. Every user compares both, so between-user noise disappears, and far fewer users are needed. It tells you which ranker users prefer, but not the effect on revenue or retention. So use it as a filter, then A/B test the winner. Offline evaluation on logged data with inverse propensity weighting is another filter, but it needs randomness in the logging policy.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>CUPED removes a share <span class="tex">\rho^2</span> of the variance, using only pre-test data.</li>
+<li>Randomise by user, analyse by user, or use the delta method for ratios.</li>
+<li>Shared supply or social links break user-level tests: use switchback, clusters or geography.</li>
+<li>ICC and cluster size decide your true sample size.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Deng, Xu, Kohavi and Walker. <a href="https://exp-platform.com/cuped/">Improving the sensitivity of online controlled experiments by utilizing pre-experiment data</a>. WSDM 2013. Introduces CUPED and reports results from Bing.</li>
+<li>Deng, Knoblich and Lu. <a href="https://arxiv.org/abs/1803.06336">Applying the delta method in metric analytics</a>. KDD 2018.</li>
+<li>Kastelman and Ramesh, DoorDash. <a href="https://careersatdoordash.com/?p=78">Switchback tests and randomized experimentation under network effects</a>. February 2018.</li>
+<li>Feng and Bauman, DoorDash. <a href="https://careersatdoordash.com/?p=6696">Balancing network effects, learning effects, and power in experiments</a>. February 2022.</li>
+</ol>

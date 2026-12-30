@@ -1,0 +1,157 @@
+<header class="ph">
+<div class="eb">Get started</div><h1>How to answer out loud</h1>
+<p class="lead">Knowing the statistics is half of the interview. The other half is showing your reasoning in an order the interviewer can follow. This page gives one structure for computation questions, one for explanation questions and one for open cases, and maps them to what each kind of company asks.</p>
+<div class="meta"><span>3 answer structures</span><span>Company map</span></div></header>
+<h2>Why structure wins</h2>
+<p>Two candidates both get 6 for "expected flips to see two heads in a row". The first says "6, I remember that one". The second defines the states, writes two equations, solves them, and checks the answer against a simpler case. Only the second one has shown they can solve the next question, which they have not seen. Interviewers score the reasoning because it predicts performance on new problems.</p>
+<h2>Structure 1: computation questions</h2>
+<figure class="ix"><svg viewBox="0 0 760 106" role="img" aria-label="The five steps for any question with a numeric answer."><defs><marker id="mkanswermethod1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M145 57L163 57" marker-end="url(#mkanswermethod1)"/><path class="ln" d="M295 57L313 57" marker-end="url(#mkanswermethod1)"/><path class="ln" d="M445 57L463 57" marker-end="url(#mkanswermethod1)"/><path class="ln" d="M595 57L613 57" marker-end="url(#mkanswermethod1)"/><g data-t="1 Clarify" data-d="Restate the problem in your own words. Ask about replacement, fairness, independence and ordering. A wrong reading is the most common way to fail an easy question."><rect class="b" x="15" y="20" width="130" height="74" rx="10"/><text class="h" x="80" y="46.5" text-anchor="middle">1 Clarify</text><text class="sm" x="80" y="62.5" text-anchor="middle">rules, what is</text><text class="sm" x="80" y="77.5" text-anchor="middle">random, what is asked</text></g><g data-t="2 Define" data-d="Name things: &#x27;Let X be the number of flips until HH.&#x27; Once named, most problems become a known pattern."><rect class="b" x="165" y="20" width="130" height="74" rx="10"/><text class="h" x="230" y="46.5" text-anchor="middle">2 Define</text><text class="sm" x="230" y="62.5" text-anchor="middle">events, random</text><text class="sm" x="230" y="77.5" text-anchor="middle">variables</text></g><g data-t="3 Choose a tool" data-d="Say which tool and why, before using it. If it does not work, say so and switch."><rect class="a" x="315" y="20" width="130" height="74" rx="10"/><text class="h" x="380" y="46.5" text-anchor="middle">3 Choose a tool</text><text class="sm" x="380" y="62.5" text-anchor="middle">complement, Bayes,</text><text class="sm" x="380" y="77.5" text-anchor="middle">linearity, states</text></g><g data-t="4 Compute" data-d="Keep fractions until the end. Talk while you write."><rect class="t" x="465" y="20" width="130" height="74" rx="10"/><text class="h" x="530" y="46.5" text-anchor="middle">4 Compute</text><text class="sm" x="530" y="62.5" text-anchor="middle">out loud, exact</text><text class="sm" x="530" y="77.5" text-anchor="middle">fractions</text></g><g data-t="5 Check" data-d="Try an extreme value, a small case, or describe a simulation that would confirm it."><rect class="r" x="615" y="20" width="130" height="74" rx="10"/><text class="h" x="680" y="46.5" text-anchor="middle">5 Check</text><text class="sm" x="680" y="62.5" text-anchor="middle">limits, simulation,</text><text class="sm" x="680" y="77.5" text-anchor="middle">size</text></g></svg><figcaption>The five steps for any question with a numeric answer.</figcaption></figure>
+<p>Here is the structure on a question that is often asked.</p>
+<pre data-lang="text" data-file="Example: two dice, at least one six"><code>Q: I roll two dice and tell you at least one is a six. What is the chance both are sixes?
+
+1 Clarify   "At least one is a six" was told to me after someone looked at both dice.
+            It is not "the first die is a six". Those give different answers.
+2 Define    A = both sixes.  B = at least one six.  I want P(A | B).
+3 Tool      Definition of conditional probability: P(A | B) = P(A and B) / P(B).
+4 Compute   A is inside B, so P(A and B) = P(A) = 1/36.
+            P(B) = 1 - (5/6)(5/6) = 11/36.
+            P(A | B) = (1/36) / (11/36) = 1/11.
+5 Check     List the outcomes with a six: 11 of them, one is (6,6). Yes, 1/11.
+            If I had been told "the FIRST die is a six", it would be 1/6.</code></pre>
+<p>Step 5 also shows the interviewer that you know the variant they were about to ask.</p>
+<h3>Choosing the tool</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>The question says</th>
+<th>Try first</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"at least one"</td>
+<td>the complement, <span class="tex">1 - P(\text{none})</span></td>
+<td>a birthday shared in a room</td>
+</tr>
+<tr>
+<td>"given that", "you observe"</td>
+<td>Bayes' rule or the definition of conditional probability</td>
+<td>test accuracy, spam filters</td>
+</tr>
+<tr>
+<td>"expected number of ..." that you can count</td>
+<td>indicator variables and linearity</td>
+<td>matching hats, empty boxes</td>
+</tr>
+<tr>
+<td>"expected time until ..."</td>
+<td>first-step analysis (equations between states)</td>
+<td>flips until HH, random walks</td>
+</tr>
+<tr>
+<td>"maximum" or "minimum" of several</td>
+<td>the distribution function, <span class="tex">P(\max \le x) = F(x)^n</span></td>
+<td>best of three dice</td>
+</tr>
+<tr>
+<td>"how many arrivals in a period"</td>
+<td>Poisson process</td>
+<td>tickets per hour</td>
+</tr>
+<tr>
+<td>"sum or average of many"</td>
+<td>the central limit theorem</td>
+<td>average order value</td>
+</tr>
+<tr>
+<td>a symmetric setup</td>
+<td>argue by symmetry, compute nothing</td>
+<td>"is the last card an ace?"</td>
+</tr>
+</tbody>
+</table>
+<h2>Structure 2: "explain X" questions</h2>
+<p>Use four sentences, in this order.</p>
+<ol class="walk">
+<li><strong>What question it answers</strong>, in everyday words.</li>
+<li><strong>What it is</strong>, precisely, in one sentence.</li>
+<li><strong>A concrete example</strong> with numbers.</li>
+<li><strong>What it does not mean</strong>, or when it fails.</li>
+</ol>
+<div class="say"><h4>Example: "Explain a p-value to a product manager"</h4>
+<p>"It answers: if this change did nothing at all, how surprising would our result be? Precisely, it is the probability of seeing a difference at least this large when the true difference is zero. We saw a 2% lift with a p-value of 0.03, so a useless change would show a gap this big about 3 times in 100. It is not a 97% chance that the feature works, and it says nothing about whether 2% is worth shipping."</p></div>
+<p>The last sentence matters most. It is where wrong answers usually are.</p>
+<h2>Structure 3: open cases</h2>
+<p>For "metric X dropped", "should we ship", and "how would you measure" questions.</p>
+<figure class="ix"><svg viewBox="0 0 760 191" role="img" aria-label="From a vague prompt to a decision. Each step ends with something you say aloud."><defs><marker id="mkanswermethod2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M175 47L203 47" marker-end="url(#mkanswermethod2)"/><path class="ln" d="M365 47L393 47" marker-end="url(#mkanswermethod2)"/><path class="ln" d="M555 47L583 47" marker-end="url(#mkanswermethod2)"/><path class="ln" d="M665 79L665 113" marker-end="url(#mkanswermethod2)"/><path class="ln" d="M585 147L512 147" marker-end="url(#mkanswermethod2)"/><g data-t="Goal" data-d="Ask what decision this analysis supports. The same data can answer different questions."><rect class="b" x="15" y="15" width="160" height="64" rx="10"/><text class="h" x="95" y="44" text-anchor="middle">Goal</text><text class="sm" x="95" y="60" text-anchor="middle">who decides what?</text></g><g data-t="Metric" data-d="Name one primary metric, and guardrail metrics that must not get worse, such as latency, refunds or unsubscribes."><rect class="b" x="205" y="15" width="160" height="64" rx="10"/><text class="h" x="285" y="44" text-anchor="middle">Metric</text><text class="sm" x="285" y="60" text-anchor="middle">primary + guardrails</text></g><g data-t="Design" data-d="Randomise if you can. If you cannot, say which causal method replaces it and what it assumes."><rect class="a" x="395" y="15" width="160" height="64" rx="10"/><text class="h" x="475" y="44" text-anchor="middle">Design</text><text class="sm" x="475" y="60" text-anchor="middle">experiment if possible</text></g><g data-t="Analyse" data-d="Give the effect with an interval, not only a p-value."><rect class="t" x="585" y="15" width="160" height="64" rx="10"/><text class="h" x="665" y="44" text-anchor="middle">Analyse</text><text class="sm" x="665" y="60" text-anchor="middle">size, test, interval</text></g><g data-t="Stress-test" data-d="What could make this wrong? Sample ratio mismatch, novelty, peeking, Simpson&#x27;s paradox."><rect class="r" x="585" y="115" width="160" height="64" rx="10"/><text class="h" x="665" y="144" text-anchor="middle">Stress-test</text><text class="sm" x="665" y="160" text-anchor="middle">bias, segments, time</text></g><g data-t="Decide" data-d="Commit to a recommendation and say what evidence would change your mind."><rect class="t" x="300" y="115" width="210" height="64" rx="10"/><text class="h" x="405" y="144" text-anchor="middle">Decide</text><text class="sm" x="405" y="160" text-anchor="middle">ship, iterate or stop</text></g></svg><figcaption>From a vague prompt to a decision. Each step ends with something you say aloud.</figcaption></figure>
+<p>The commonest failure in open cases is ending without a recommendation. "It depends" is a fine beginning and a poor ending.</p>
+<h2>What each kind of interview tests</h2>
+<p>Formats differ by team and change every year, so treat this as a guide to emphasis and confirm the rounds with your recruiter.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Role</th>
+<th>Emphasis</th>
+<th>Pages to know best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product data scientist (big tech)</td>
+<td>Probability and statistics inside a product story, A/B tests, metric cases. A 2025 Meta loop reported on Glassdoor had a statistics round with a z-score computed by hand, and a separate product case round<span class="cite" data-r="1"></span></td>
+<td><a href="#testing">Testing</a>, <a href="#ab-testing">A/B testing</a>, <a href="#scenarios">Scenarios</a></td>
+</tr>
+<tr>
+<td>ML engineer or applied scientist</td>
+<td>Bias and variance, likelihood, metrics, calibration, regression assumptions, drift</td>
+<td><a href="#estimation">Estimation</a>, <a href="#regression">Regression</a>, <a href="#ml-stats">ML statistics</a></td>
+</tr>
+<tr>
+<td>Applied AI or LLM engineer</td>
+<td>Evaluating with noise, judge agreement, sampling and temperature, pass rates across repeated runs</td>
+<td><a href="#llm-stats">LLM statistics</a>, <a href="#intervals">Intervals</a></td>
+</tr>
+<tr>
+<td>Quant trader</td>
+<td>Expected value, betting and market-making games, fast mental arithmetic<span class="cite" data-r="2"></span></td>
+<td><a href="#puzzles">Puzzles</a>, <a href="#quant-games">Betting games</a></td>
+</tr>
+<tr>
+<td>Quant researcher</td>
+<td>All of probability, regression in depth, research judgement such as overfitting a signal<span class="cite" data-r="3"></span></td>
+<td><a href="#processes">Processes</a>, <a href="#regression">Regression</a>, <a href="#time-series">Time series</a></td>
+</tr>
+</tbody>
+</table>
+<p>Jane Street publishes its own guide to the probability, expected value and market-making ideas it asks about<span class="cite" data-r="4"></span>. If you are interviewing there, read it.</p>
+<h2>When you are stuck</h2>
+<ol>
+<li><strong>Solve a smaller case.</strong> Three doors instead of a hundred, two dice instead of ten. Look for the pattern.</li>
+<li><strong>Go to the extremes.</strong> What if <span class="tex">p = 0</span>, or <span class="tex">n</span> is huge? An answer that breaks at the extremes is wrong.</li>
+<li><strong>Describe a simulation.</strong> "I would draw a million samples and count." That gives a definition of the quantity, and often the solution.</li>
+<li><strong>Say what you know.</strong> "By symmetry it is at least 1/2." A bound earns partial credit, and silence earns none.</li>
+<li><strong>Ask for a hint precisely.</strong> "I have set up the recursion but it has two unknowns. Am I missing a relation between them?" That shows progress.</li>
+</ol>
+<h2>Habits that cost offers</h2>
+<ul>
+<li>Giving a number with no interval or uncertainty when the data is a sample.</li>
+<li>Saying "statistically significant" and stopping, with no effect size and no decision.</li>
+<li>Assuming independence silently. Say "assuming users are independent" and the interviewer will tell you if they are not.</li>
+<li>Naming a method with no reason. "I'd use XGBoost" or "I'd use a t-test" invites "why?" and you should answer it before it is asked.</li>
+<li>Bluffing. "I haven't used that test. From its name I would guess it compares ranks" is a good answer.</li>
+</ul>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Computation: clarify, define, choose a tool, compute, check.</li>
+<li>Explanation: question it answers, precise definition, example, what it does not mean.</li>
+<li>Case: goal, metric, design, analysis, stress-test, decision.</li>
+<li>Always end with a check or a recommendation.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Glassdoor. <a href="https://static.glassdoor.com.br/Interview/Meta-Data-Science-Interview-Questions-EI_IE40772.0,4_KO5,17_IP4.htm">Meta data science interview reports</a>. The April 2025 London report describes four core interviews. Self-reported by candidates.</li>
+<li>Exponent. <a href="https://www.tryexponent.com/blog/quant-trader-interview-guide">Quant trader interview questions and prep</a>. 2026. Groups questions into probability and expected value, mental maths, market making and brainteasers.</li>
+<li>Exponent. <a href="https://www.tryexponent.com/blog/quant-researcher-interview-guide">Quant researcher interview questions and prep</a>. 2026.</li>
+<li>Jane Street. <a href="https://www.janestreet.com/probability-markets/">Probability and markets</a>. The firm's own preparation guide.</li>
+</ol>

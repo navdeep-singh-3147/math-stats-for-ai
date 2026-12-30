@@ -1,0 +1,267 @@
+<header class="ph">
+<div class="eb">Applied · 1 of 6</div><h1>A/B testing, end to end</h1>
+<p class="lead">The full life of an experiment, from a vague idea to a launch decision, in the order an interviewer will walk you through it. One worked case runs through the page.</p>
+<div class="meta"><span>2 runnable programs</span><span>2 simulators</span></div></header>
+<h2>The case we will use</h2>
+<p>A food delivery app wants to show the delivery fee on the restaurant list, where today it appears only at checkout. The product manager believes it builds trust. Finance fears fewer orders. You are asked to test it.</p>
+<figure class="ix"><svg viewBox="0 0 760 208" role="img" aria-label="The life of an experiment. The two coral boxes are where most real tests go wrong."><defs><marker id="mkabtesting1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M150 53L163 53" marker-end="url(#mkabtesting1)"/><path class="ln" d="M300 53L313 53" marker-end="url(#mkabtesting1)"/><path class="ln" d="M450 53L463 53" marker-end="url(#mkabtesting1)"/><path class="ln" d="M600 53L613 53" marker-end="url(#mkabtesting1)"/><path class="ln" d="M680 86L680 128" marker-end="url(#mkabtesting1)"/><path class="ln" d="M615 163L602 163" marker-end="url(#mkabtesting1)"/><path class="ln" d="M465 163L452 163" marker-end="url(#mkabtesting1)"/><path class="ln" d="M315 163L302 163" marker-end="url(#mkabtesting1)"/><g data-t="1 Hypothesis" data-d="What will change, for whom, why. A mechanism tells you which metrics should move first."><rect class="b" x="15" y="20" width="135" height="66" rx="10"/><text class="h" x="82.5" y="50" text-anchor="middle">1 Hypothesis</text><text class="sm" x="82.5" y="66" text-anchor="middle">and mechanism</text></g><g data-t="2 Metrics" data-d="One primary metric to decide on. Guardrails that must not get worse. Diagnostics that explain."><rect class="b" x="165" y="20" width="135" height="66" rx="10"/><text class="h" x="232.5" y="50" text-anchor="middle">2 Metrics</text><text class="sm" x="232.5" y="66" text-anchor="middle">primary, guardrail</text></g><g data-t="3 Unit" data-d="Usually the user. Use the store, region or time slot when users affect each other."><rect class="b" x="315" y="20" width="135" height="66" rx="10"/><text class="h" x="382.5" y="50" text-anchor="middle">3 Unit</text><text class="sm" x="382.5" y="66" text-anchor="middle">who is randomised</text></g><g data-t="4 Size" data-d="Decide the smallest effect worth finding, then the sample and duration. Fix them before starting."><rect class="a" x="465" y="20" width="135" height="66" rx="10"/><text class="h" x="532.5" y="50" text-anchor="middle">4 Size</text><text class="sm" x="532.5" y="66" text-anchor="middle">MDE, days</text></g><g data-t="5 Checks" data-d="Verify assignment and logging before reading any result."><rect class="r" x="615" y="20" width="130" height="66" rx="10"/><text class="h" x="680" y="50" text-anchor="middle">5 Checks</text><text class="sm" x="680" y="66" text-anchor="middle">A/A, SRM</text></g><g data-t="6 Run" data-d="Full weeks. Watch guardrails for harm, do not stop on a good primary."><rect class="r" x="615" y="130" width="130" height="66" rx="10"/><text class="h" x="680" y="160" text-anchor="middle">6 Run</text><text class="sm" x="680" y="176" text-anchor="middle">no early stop</text></g><g data-t="7 Analyse" data-d="The analysis you wrote down in advance, then exploration labelled as such."><rect class="t" x="465" y="130" width="135" height="66" rx="10"/><text class="h" x="532.5" y="160" text-anchor="middle">7 Analyse</text><text class="sm" x="532.5" y="176" text-anchor="middle">effect + interval</text></g><g data-t="8 Decide" data-d="Weigh the interval against cost, risk and strategy."><rect class="t" x="315" y="130" width="135" height="66" rx="10"/><text class="h" x="382.5" y="160" text-anchor="middle">8 Decide</text><text class="sm" x="382.5" y="176" text-anchor="middle">ship, iterate, stop</text></g><g data-t="9 Learn" data-d="Keep losing results as well. Hold back a small group to measure long-term effects."><rect class="bx" x="165" y="130" width="135" height="66" rx="10"/><text class="h" x="232.5" y="160" text-anchor="middle">9 Learn</text><text class="sm" x="232.5" y="176" text-anchor="middle">record, replicate</text></g></svg><figcaption>The life of an experiment. The two coral boxes are where most real tests go wrong.</figcaption></figure>
+<h2>1 and 2: hypothesis and metrics</h2>
+<p><strong>Hypothesis:</strong> "Showing the fee early removes surprise at checkout. Fewer people will open a cart, more of those carts will complete, and orders per user will not fall."</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Role</th>
+<th>Metric</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary</td>
+<td>Orders per user over 14 days</td>
+<td>Captures the net result of both effects</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Gross margin per user, cancellations, page load time</td>
+<td>Harm we would not accept</td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td>Restaurant page views, cart rate, cart completion</td>
+<td>Test the mechanism</td>
+</tr>
+</tbody>
+</table>
+<p>A good primary metric is <strong>sensitive</strong> (moves within the test), <strong>aligned</strong> with long-term value, and <strong>hard to game</strong>. Cart completion alone would be a poor primary. It would rise simply because hesitant users no longer open a cart, which is a change in <em>who</em> is in the denominator.</p>
+<div class="warn"><h4>Beware of ratio metrics whose denominator the treatment can change</h4>
+<p>Completed carts per cart started can go up while orders go down. Prefer metrics per randomised user.</p></div>
+<h2>3: the randomisation unit</h2>
+<p>Randomise by <strong>user</strong>, using a hash of the user ID and the experiment name, so that one person always sees the same version. Consider the alternatives aloud:</p>
+<ul>
+<li><strong>Page view or session</strong>: more units, but the same person sees both versions. Fine for invisible changes such as ranking latency.</li>
+<li><strong>Device or cookie</strong>: one person may count as several.</li>
+<li><strong>City or time slot</strong>: needed when users compete for the same drivers or stock. See <a href="#ab-advanced">the hard parts</a>.</li>
+</ul>
+<p>Analyse at the level you randomised, or correct for the difference.</p>
+<h2>4: size and duration</h2>
+<div class="w"><header>Simulator · How many users, how many days?<small>5% significance, two-sided</small></header>
+<div class="wb" id="ssSim"></div></div>
+<pre data-lang="text" data-file="Example: sizing our test"><code>Orders per user in 14 days: mean 1.20, standard deviation 2.1
+Smallest change worth acting on: 2% relative, so δ = 0.024
+n = 16 x 2.1² / 0.024² = 16 x 4.41 / 0.000576 = 122,500 users per arm
+
+40,000 new eligible users enter per day over the first days, fewer later.
+Enrol for 7 days, then follow each user for 14: three weeks in total.</code></pre>
+<p>Where does the MDE come from? From business value, not from a table: "2% more orders is worth about ₹3 crore a year, and the feature costs ₹20 lakh to maintain, so 2% is well worth finding. Below 0.5% we would not care." Run at least one full week, preferably two, because weekend users differ from weekday users.</p>
+<h2>5: is the experiment healthy?</h2>
+<p>A <strong>sample ratio mismatch</strong> (SRM) is when the split you got is not the split you asked for. It is the most useful single check. Microsoft reported that around 6% of its A/B tests had one<span class="cite" data-r="1"></span>.</p>
+<pre data-lang="text" data-file="Example: is 50.4% to 49.6% a problem?"><code>Expected 50/50. Observed: 100,800 and 99,200.
+Chi-square = (800²/100,000) x 2 = 12.8,  p = 0.0003
+Yes. Stop reading the results and find the cause.
+With 1,008 and 992 the same percentages give chi-square = 0.13. Perfectly normal.</code></pre>
+<p>Use a strict threshold such as <span class="tex">p &lt; 0.001</span>, because you run this check on every test. Common causes: a redirect that loses some users, a crash in the new version, bot filters that affect one arm more, or users logged only after something the treatment slows down. If the lost users differ from the rest, every metric is biased.</p>
+<p>An <strong>A/A test</strong> gives both groups the same product. Its p-values should be spread evenly from 0 to 1, and significant in about 5% of runs.</p>
+<h2>6: do not peek</h2>
+<p>Each look at the data is another chance for noise to cross the line.</p>
+<div class="w"><header>Simulator · Peeking at an A/A test<small>there is no real effect here</small></header>
+<div class="wb" id="peekSim"></div></div>
+<p>With 10 looks, a nominal 5% error rate becomes roughly 19%. Three honest options:</p>
+<ol>
+<li><strong>Fixed horizon.</strong> Decide once, at the planned end. Look earlier only for harm.</li>
+<li><strong>Group sequential.</strong> Plan a few looks with a stricter threshold. O'Brien-Fleming is very strict early and close to 1.96 at the end.</li>
+<li><strong>Always-valid inference.</strong> p-values and intervals that stay correct whenever you stop, at the cost of being wider. Johari, Pekelis and Walsh developed this for continuous monitoring in a commercial testing platform<span class="cite" data-r="2"></span>.</li>
+</ol>
+<h2>7: analyse</h2>
+<pre data-lang="python" data-file="ab_analysis.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(36)
+n = 122_500
+
+# Each user has their own ordering habit. Carts fall, completion rises.
+habit = rng.gamma(0.45, 1/0.45, 2 * n)
+arm = rng.integers(0, 2, 2 * n)
+carts = rng.poisson(np.where(arm, 1.82, 2.00) * habit)
+orders = rng.binomial(carts, np.where(arm, 0.677, 0.600))
+margin = orders * 62 + (orders &gt; 0) * rng.normal(0, 40, 2 * n)
+
+nA, nB = np.sum(arm == 0), np.sum(arm == 1)
+print("SRM check: p =", round(stats.chisquare([nA, nB]).pvalue, 3))
+
+def compare(name, x):
+    a, b = x[arm == 0], x[arm == 1]
+    d = b.mean() - a.mean(); se = np.sqrt(a.var(ddof=1)/len(a) + b.var(ddof=1)/len(b))
+    base = a.mean(); p = 2 * stats.norm.sf(abs(d / se))
+    print(f"{name:24}{base:8.3f} -&gt;{b.mean():8.3f}   {d/base:+6.2%}  [{(d-1.96*se)/base:+.2%}, {(d+1.96*se)/base:+.2%}]   p {('= %.4f' % p) if p &gt;= 1e-4 else '&lt; 0.0001'}")
+
+compare("orders per user (primary)", orders)
+compare("margin per user (guard)", margin)
+compare("carts per user (diag)", carts)
+for a in (0, 1):
+    print(f"   completion, arm {'AB'[a]}: {orders[arm == a].sum() / carts[arm == a].sum():.1%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>SRM check: p = 0.346
+orders per user (primary)   1.195 -&gt;   1.227   +2.64%  [+1.24%, +4.04%]   p = 0.0002
+margin per user (guard)   74.077 -&gt;  76.111   +2.75%  [+1.32%, +4.18%]   p = 0.0002
+carts per user (diag)      1.992 -&gt;   1.811   -9.12%  [-10.38%, -7.87%]   p &lt; 0.0001
+   completion, arm A: 60.0%
+   completion, arm B: 67.7%</code></pre>
+<p>Read the output in this order: SRM first, then the primary metric with its interval, then guardrails, then diagnostics. Carts fell and completion rose, as the hypothesis predicted. When the mechanism shows up in the diagnostics, the headline deserves more trust.</p>
+<p>The interval for a relative change here treats the baseline as fixed. With this much data that is a fine approximation. The exact version uses the delta method.</p>
+<h2>8: decide</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Primary metric interval</th>
+<th>Guardrails</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entirely above zero, and the low end is worthwhile</td>
+<td>Fine</td>
+<td>Ship</td>
+</tr>
+<tr>
+<td>Entirely above zero, but the low end is trivial</td>
+<td>Fine</td>
+<td>Ship if cheap to maintain</td>
+</tr>
+<tr>
+<td>Straddles zero, narrow</td>
+<td>Fine</td>
+<td>No meaningful effect. Decide on cost and strategy</td>
+</tr>
+<tr>
+<td>Straddles zero, wide</td>
+<td>Any</td>
+<td>Not enough information. Rerun larger, or drop it</td>
+</tr>
+<tr>
+<td>Above zero</td>
+<td>One clearly worse</td>
+<td>Quantify the trade. Agree on an exchange rate, ideally beforehand</td>
+</tr>
+<tr>
+<td>Below zero</td>
+<td>Any</td>
+<td>Do not ship. Learn why</td>
+</tr>
+</tbody>
+</table>
+<div class="say"><h4>Say it in the interview: closing the case</h4>
+<p>"The split is healthy. Orders per user rose by about 2.6%, somewhere between 1.2% and 4%. Margin moved with it, and the diagnostics match the mechanism: fewer carts, better completion. I'd ship. I'd keep a 5% holdback for two months, because seeing fees early might train people to look for free-delivery restaurants, and that would take longer than two weeks to show. What would change my mind is evidence that margin per user in the holdback comparison starts to fall."</p></div>
+<h2>Going deeper</h2>
+<h3>Writing the analysis plan</h3>
+<p>One page, written before launch. In an interview, offering to write this is a strong sign of experience.</p>
+<pre data-lang="text" data-file="Template, filled in for the delivery fee test"><code>Hypothesis      Showing the fee on the list raises orders per user, by removing checkout surprise.
+Population      Logged-in users in 12 cities who open the list. Staff and test accounts excluded.
+Unit, split     User, 50/50, hash(user_id + "fee_list_v1").
+Exposure        Counted from the first list view, in both arms.
+Primary         Orders per user, 14 days from exposure. Two-sided, 5%.
+Guardrails      Margin per user (not worse than -1%), p95 list load time (+50 ms), cancellations.
+Size            122,500 per arm for a 2% lift, 80% power. Enrol 7 days, read on day 21.
+Outliers        Orders capped at the 99.9th percentile of control.
+Segments        New vs returning only. Everything else is exploratory.
+Decision        Ship if the interval excludes 0 and guardrails hold. If neutral, do not ship.
+Early stop      Only for harm: margin below -3% with p &lt; 0.001.</code></pre>
+<h3>How hashing gives a random split</h3>
+<p><code>hash(user_id + experiment_name) mod 1000</code> places each user in one of 1,000 buckets. It needs no stored assignment, so any service computes the same answer. The <strong>salt</strong> (the experiment name) matters. Without it, the same users would share treatment in every test, and a leftover effect from one test would contaminate the next.</p>
+<pre data-lang="text" data-file="Example: check that two tests are independent"><code>Users in both tests:       Test 2 A      Test 2 B
+   Test 1 A                 25,130        24,870
+   Test 1 B                 24,950        25,050
+Expected 25,000 in each. Chi-square = 1.30 with 1 degree of freedom, p = 0.25. Fine.</code></pre>
+<h3>Group sequential boundaries in practice</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Look (of 5)</th>
+<th>Pocock, z needed</th>
+<th>O'Brien-Fleming, z needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2.41</td>
+<td>4.56</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.41</td>
+<td>3.23</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2.41</td>
+<td>2.63</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.41</td>
+<td>2.28</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2.41</td>
+<td>2.04</td>
+</tr>
+</tbody>
+</table>
+<p>Both keep the overall error at 5%. Pocock makes early stopping easy, but you pay for it at the end. O'Brien-Fleming stops early only for overwhelming effects, and its final threshold is close to 1.96, so it is the usual choice. <strong>Alpha spending</strong> (Lan-DeMets) generalises this: you decide how much of the 5% to use by each fraction of the data, so looks need not be equally spaced or fixed in number.</p>
+<pre data-lang="python" data-file="sequential.py"><code>import numpy as np
+rng = np.random.default_rng(107); R = 400_000
+inc = rng.normal(size=(R, 5)); k = np.arange(1, 6); base = inc.cumsum(1) / np.sqrt(k)
+B = {"1.96 at every look": np.full(5, 1.96), "Pocock": np.full(5, 2.413), "O'Brien-Fleming": 2.040 * np.sqrt(5 / k)}
+drift = 2.8 * np.sqrt(k / 5)                                     # effect a fixed test finds with 80% power
+print(f"{'rule':22}{'false alarms':&gt;13}{'power':&gt;8}{'data used if effect is real':&gt;30}")
+for name, b in B.items():
+    z = base + drift; hit = z &gt; b; first = np.where(hit.any(1), hit.argmax(1), 4)
+    print(f"{name:22}{np.mean((abs(base) &gt; b).any(1)):13.1%}{hit.any(1).mean():8.0%}{np.mean(first + 1) / 5:30.0%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>rule                   false alarms   power   data used if effect is real
+1.96 at every look            14.1%     85%                           58%
+Pocock                         5.0%     71%                           71%
+O'Brien-Fleming                5.0%     79%                           80%</code></pre>
+<p>O'Brien-Fleming keeps almost all the power of a fixed test and still finishes early on average when the effect is real.</p>
+<h3>Triggered analysis, with numbers</h3>
+<p>If only 10% of users reach the changed screen, the other 90% add noise and no signal. Analysing only the triggered users shrinks the sample 10-fold, but the effect among them is 10 times larger. Since required <span class="tex">n \propto 1/\delta^2</span>, you need 100 times fewer users in the analysis, or 10 times fewer enrolled. Two conditions: the trigger must be computed the same way in both arms, and the treatment must not affect whether people trigger. Check SRM <em>on the triggered users</em>.</p>
+<h3>Metric sensitivity is measurable</h3>
+<p>Collect 50 or more past experiments with believable outcomes. For each candidate metric, record how often it moved in the known-good direction and how large its <span class="tex">z</span> was. Choose the metric with the highest average <span class="tex">z</span> that agrees with the long-term outcome. This turns "which metric should we use?" from an argument into an analysis.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Twyman's law</strong>: a figure that looks surprising is usually wrong. A 20% gain from a colour change is a logging bug until proven otherwise.</li>
+<li><strong>Changing the primary metric after seeing results.</strong></li>
+<li><strong>Novelty and learning effects.</strong> Plot the daily difference by days since each user's first exposure.</li>
+<li><strong>Diluted analysis.</strong> If only 10% of users ever reach the changed page, analyse those who reached it in <em>both</em> arms (triggered analysis), then scale back to the total.</li>
+<li><strong>Survivor filters.</strong> Analysing "users who ordered" conditions on an outcome.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="A/B testing" data-level="1"><summary><span>How long should an A/B test run?</span></summary>
+<div>
+<p>Long enough to reach the planned sample size, rounded up to whole weeks. The sample comes from baseline, MDE, significance and power. Add the observation window if the metric needs one: a 14-day metric needs 14 days after the last user joins. Not "until it is significant".</p></div></details>
+<details class="qa" data-topic="A/B testing" data-level="1"><summary><span>You have a p-value of 0.03 but the sample ratio check fails. What do you do?</span></summary>
+<div>
+<p>Do not trust the result. Investigate by browser, app version, day and entry point to find where users go missing. Fix it and rerun. Reweighting to 50/50 does not help, because the missing users are probably not random.</p></div></details>
+<details class="qa" data-topic="A/B testing" data-level="2"><summary><span>Conversion is up 2%, average order value is down 3%. Ship?</span></summary>
+<div>
+<p>First compute the net: <span class="tex">1.02 \times 0.97 = 0.989</span>, so revenue per user is down about 1%. Then test revenue per user directly, with an interval. The likely story is that the change attracted additional small orders, which lowers the average without anyone spending less. Check whether orders above the old average were preserved. Decide on revenue or margin per user, not on either component.</p></div></details>
+<details class="qa" data-topic="A/B testing" data-level="2"><summary><span>Your test needs 1.2 million users per arm, and you get 20,000 a day. What are your options?</span></summary>
+<div>
+<p>At 120 days it is not feasible as designed. In rough order: reduce variance with CUPED or stratification; choose a more sensitive metric closer to the change, once you have shown it predicts the final one; analyse only triggered users; accept a larger MDE; use a bolder variant with a larger effect; use a paired or within-user design such as interleaving for ranking. If none work, decide by judgement and say so, rather than running an underpowered test.</p></div></details>
+<details class="qa" data-topic="A/B testing" data-level="3"><summary><span>The effect was +5% in week 1 and +1% in week 2. What is happening?</span></summary>
+<div>
+<p>Three candidates. <strong>Novelty</strong>: existing users tried it because it was new. Check whether new users show a stable effect. <strong>A change in mix</strong>: week 1 contains more heavy users, because they show up first. Analyse by days since exposure and by cohort. <strong>Noise</strong>: check whether the two weekly intervals even differ. For the launch decision I would lean on the later, stabilised effect and extend the test if it matters.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>One primary metric per randomised user, and guardrails agreed in advance.</li>
+<li>Size from the smallest effect worth having: <span class="tex">16\sigma^2/\delta^2</span> per arm.</li>
+<li>Check SRM before reading anything.</li>
+<li>Fixed end date, or a method built for early looks.</li>
+<li>End with a decision and what would change it.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Microsoft Experimentation Platform. <a href="https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/">Diagnosing sample ratio mismatch in A/B testing</a>. Causes, diagnosis and the 6% figure. The underlying paper is Fabijan et al., KDD 2019.</li>
+<li>Johari, Pekelis and Walsh. <a href="https://arxiv.org/abs/1512.04922">Always valid inference: bringing sequential analysis to A/B testing</a>. They show ordinary p-values are unreliable under continuous monitoring and derive versions that hold at any stopping time.</li>
+<li>Kohavi, Deng and Vermeer. <a href="https://exp-platform.com/abtestingintuitionbusters/">A/B testing intuition busters</a>. KDD 2022. Common misunderstandings, including post-hoc power.</li>
+</ol>

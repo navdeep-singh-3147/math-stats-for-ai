@@ -1,0 +1,286 @@
+<header class="ph">
+<div class="eb">Statistics · 3 of 8</div><h1>Confidence intervals and bootstrap</h1>
+<p class="lead">An estimate without a range is half an answer. This page covers what a confidence interval really claims, how to build one for means, proportions, differences and awkward metrics, and how the bootstrap gives you an interval when no formula exists.</p>
+<div class="meta"><span>2 runnable programs</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>"How would you explain a confidence interval to a business person?" has been reported as a Meta interview question<span class="cite" data-r="1"></span>. The formula is easy. Saying it correctly is not, and interviewers listen for one particular mistake.</p>
+<h2>What a 95% interval means</h2>
+<p>Imagine repeating the study many times, computing an interval each time. About 95% of those intervals would contain the true value. The 95% describes <strong>the method</strong>, not the one interval in front of you.</p>
+<div class="w"><header>Simulator · 100 studies of the same truth<small>which intervals miss?</small></header>
+<div class="wb" id="ciSim"></div></div>
+<table class="stack">
+<thead>
+<tr>
+<th>Statement about "4.6% to 5.4%"</th>
+<th>Correct?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"The method that produced this range captures the truth 95% of the time"</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>"Values inside the range are compatible with our data; values outside are not, at the 5% level"</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>"There is a 95% probability that the true rate is in this range"</td>
+<td>No, not in the classical sense. That is a <a href="#bayesian">Bayesian credible interval</a> and needs a prior</td>
+</tr>
+<tr>
+<td>"95% of users convert at between 4.6% and 5.4%"</td>
+<td>No. That describes people, not the average</td>
+</tr>
+<tr>
+<td>"If we repeat the test, there is a 95% chance the new estimate lands in this range"</td>
+<td>No. It is about 83%, because the new estimate has its own noise</td>
+</tr>
+</tbody>
+</table>
+<div class="say"><h4>Say it in the interview: to a business person</h4>
+<p>"Our best estimate is that conversion is 5%. Because we measured a sample of users and not everyone, the real figure could be a little different. A reasonable range is 4.6% to 5.4%. If we ran this kind of study many times, ranges built this way would contain the true figure about 95 times in 100. So plan for the low end as well as the middle. If 4.6% would still make the project worthwhile, we are in good shape."</p></div>
+<p>The last sentence turns statistics into a decision. That is what a business person needs.</p>
+<h2>The general recipe</h2>
+<div class="texd">\text{estimate} \pm \text{critical value} \times \text{standard error}</div>
+<table class="stack">
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Standard error</th>
+<th>Critical value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td><span class="tex">s/\sqrt n</span></td>
+<td><span class="tex">t_{n-1}</span>, or 1.96 for large <span class="tex">n</span></td>
+</tr>
+<tr>
+<td>Proportion</td>
+<td><span class="tex">\sqrt{\hat p(1-\hat p)/n}</span></td>
+<td>1.96, but see Wilson below</td>
+</tr>
+<tr>
+<td>Difference of means</td>
+<td><span class="tex">\sqrt{s_1^2/n_1 + s_2^2/n_2}</span></td>
+<td><span class="tex">t</span> or 1.96</td>
+</tr>
+<tr>
+<td>Difference of proportions</td>
+<td><span class="tex">\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1} + \frac{\hat p_2(1-\hat p_2)}{n_2}}</span></td>
+<td>1.96</td>
+</tr>
+<tr>
+<td>Paired difference</td>
+<td><span class="tex">s_d/\sqrt n</span>, using the per-pair differences</td>
+<td><span class="tex">t_{n-1}</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: a mean, by hand"><code>16 delivery times: mean 32 minutes, s = 8.
+Standard error  = 8 / sqrt(16) = 2
+t with 15 degrees of freedom = 2.13
+Interval        = 32 ± 2.13 x 2 = 27.7 to 36.3 minutes
+With the normal 1.96 you would get 28.1 to 35.9: too narrow for such a small sample.</code></pre>
+<p><strong>Why t and not normal?</strong> We estimated <span class="tex">\sigma</span> by <span class="tex">s</span>, and that estimate is itself uncertain. The t-distribution's heavier tails pay for this. By 30 or more degrees of freedom the difference is small.</p>
+<h3>Quick mental versions</h3>
+<ul>
+<li>A proportion near 50% from <span class="tex">n</span> people has a margin of about <span class="tex">1/\sqrt n</span>: 1,000 people give about ±3 points.</li>
+<li><strong>Rule of three:</strong> if you saw 0 events in <span class="tex">n</span> trials, the 95% upper limit is about <span class="tex">3/n</span>. No failures in 300 runs still allows a 1% failure rate.</li>
+<li>Halving the width needs four times the data.</li>
+</ul>
+<h2>Proportions: use Wilson near 0 or 1</h2>
+<p>The textbook formula, called Wald, breaks when counts are small. With 0 conversions out of 20 it gives "0% ± 0%", which claims certainty. The <strong>Wilson interval</strong> solves for all <span class="tex">p</span> values that a test would not reject. It never leaves 0 to 1 and behaves well at small counts.</p>
+<h2>When two intervals overlap</h2>
+<p>Overlapping intervals do <strong>not</strong> prove there is no difference. The right check is the interval for the <em>difference</em>.</p>
+<pre data-lang="text" data-file="Example: overlapping intervals, real difference"><code>A: 5.0% ± 0.30        4.70 to 5.30
+B: 5.5% ± 0.31        5.19 to 5.81       they overlap
+Difference: 0.5, margin sqrt(0.30² + 0.31²) = 0.43
+Interval for the difference: 0.07 to 0.93     excludes zero</code></pre>
+<p>Margins combine as the root of the sum of squares, which is smaller than their plain sum. If the intervals do <em>not</em> overlap, there is a difference. If one's centre lies inside the other's interval, there is no significant one. In between, compute.</p>
+<h2>The bootstrap</h2>
+<p>Some quantities, such as a median, a ratio or an AUC, have no simple standard error. The <strong>bootstrap</strong> imitates "repeat the study" using only your data.</p>
+<figure class="ix"><svg viewBox="0 0 760 118" role="img" aria-label="The bootstrap: your sample stands in for the population."><defs><marker id="mkintervals1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M175 73L213 73" marker-end="url(#mkintervals1)"/><path class="ln" d="M375 73L413 73" marker-end="url(#mkintervals1)"/><path class="ln" d="M565 73L603 73" marker-end="url(#mkintervals1)"/><g data-t="Your sample" data-d="One row per independent unit. If a user has many rows, the user is the unit, and all their rows move together."><rect class="b" x="15" y="40" width="160" height="66" rx="10"/><text class="h" x="95" y="70" text-anchor="middle">Your sample</text><text class="sm" x="95" y="86" text-anchor="middle">n users</text></g><g data-t="Resample" data-d="Some users appear twice, others not at all. About 63% of distinct users appear in each resample."><rect class="b" x="215" y="40" width="160" height="66" rx="10"/><text class="h" x="295" y="62.5" text-anchor="middle">Resample</text><text class="sm" x="295" y="78.5" text-anchor="middle">n users, with</text><text class="sm" x="295" y="93.5" text-anchor="middle">replacement</text></g><g data-t="Compute metric" data-d="Exactly the same calculation as on the real data: median, p95, AUC, ratio."><rect class="a" x="415" y="40" width="150" height="66" rx="10"/><text class="h" x="490" y="62.5" text-anchor="middle">Compute metric</text><text class="sm" x="490" y="78.5" text-anchor="middle">on the resample,</text><text class="sm" x="490" y="93.5" text-anchor="middle">5,000 times</text></g><g data-t="Interval" data-d="After thousands of repeats, take the middle 95% of the values."><rect class="t" x="605" y="40" width="140" height="66" rx="10"/><text class="h" x="675" y="70" text-anchor="middle">Interval</text><text class="sm" x="675" y="86" text-anchor="middle">2.5% to 97.5%</text></g></svg><figcaption>The bootstrap: your sample stands in for the population.</figcaption></figure>
+<pre data-lang="python" data-file="intervals.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(8)
+
+def wald(k, n):
+    p = k / n; e = 1.96 * np.sqrt(p * (1 - p) / n); return p - e, p + e
+def wilson(k, n, z=1.96):
+    p = k / n; d = 1 + z*z/n
+    c = (p + z*z/(2*n)) / d; e = z * np.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d
+    return max(0.0, c - e), min(1.0, c + e)
+
+show = lambda t: f"{t[0]:7.2%} to {t[1]:6.2%}"
+for k, n in [(0, 20), (2, 40), (500, 10000)]:
+    print(f"{k:&gt;3}/{n:&lt;6} Wald {show(wald(k, n))}    Wilson {show(wilson(k, n))}")
+
+# Bootstrap: median and p95 of order values, and a ratio metric (revenue per session)
+n = 1500
+sessions = rng.poisson(6, n) + 1
+revenue = sessions * rng.lognormal(3, 1.0, n)
+def boot(metric, reps=4000):
+    vals = [metric(rng.integers(0, n, n)) for _ in range(reps)]     # resample USERS
+    return np.percentile(vals, [2.5, 97.5])
+everyone = np.arange(n)
+for name, m in {"median revenue per user": lambda i: np.median(revenue[i]),
+                "95th percentile":         lambda i: np.percentile(revenue[i], 95),
+                "revenue per session":     lambda i: revenue[i].sum() / sessions[i].sum()}.items():
+    lo, hi = boot(m)
+    print(f"{name:25} {m(everyone):7.1f}   95% interval {lo:6.1f} to {hi:6.1f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>  0/20     Wald   0.00% to  0.00%    Wilson   0.00% to 16.11%
+  2/40     Wald  -1.75% to 11.75%    Wilson   1.38% to 16.50%
+500/10000  Wald   4.57% to  5.43%    Wilson   4.59% to  5.44%
+median revenue per user     133.0   95% interval  125.1 to  143.3
+95th percentile             805.5   95% interval  745.7 to  910.7
+revenue per session          33.8   95% interval   31.6 to   36.1</code></pre>
+<h3>When the bootstrap fails</h3>
+<ul>
+<li>Extremes such as the maximum, or percentiles with only a handful of points beyond them.</li>
+<li>Very small samples, where your data is a poor stand-in for the population.</li>
+<li>Dependent rows. Resample whole users, stores or time blocks.</li>
+<li>Infinite-variance data.</li>
+</ul>
+<p>The <strong>BCa</strong> version corrects for bias and skew and is worth naming. <code>scipy.stats.bootstrap</code> uses it by default.</p>
+<h2>Three intervals people confuse</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Interval</th>
+<th>Answers</th>
+<th>Width as <span class="tex">n</span> grows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confidence</td>
+<td>Where is the <em>average</em>?</td>
+<td>shrinks to zero</td>
+</tr>
+<tr>
+<td>Prediction</td>
+<td>Where will <em>one new value</em> fall?</td>
+<td>shrinks to about <span class="tex">\pm 1.96\sigma</span> and stops</td>
+</tr>
+<tr>
+<td>Tolerance</td>
+<td>What range holds 95% of <em>individuals</em>, with stated confidence?</td>
+<td>settles similarly</td>
+</tr>
+</tbody>
+</table>
+<p>In the delivery example above, telling a customer "28 to 36 minutes" would be a mistake, because that range is for the average. Their single delivery needs the prediction interval, <span class="tex">32 \pm 2.13 \times 8\sqrt{1 + 1/16}</span>, or about 14 to 50 minutes.</p>
+<h2>Going deeper</h2>
+<h3>Every interval is a set of tests</h3>
+<p>A 95% interval is the set of values a 5% test would <em>not</em> reject. This <strong>duality</strong> explains three things: why "zero is outside the interval" equals "p &lt; 0.05", why Wilson (from the score test) beats Wald for proportions, and how to build an interval for anything you can test.</p>
+<h3>Deriving Wilson</h3>
+<p>Ask which <span class="tex">p</span> are within 1.96 standard errors of <span class="tex">\hat p</span>, using the standard error <strong>at <span class="tex">p</span></strong>: <span class="tex">(\hat p - p)^2 \le z^2\,p(1-p)/n</span>. This is a quadratic in <span class="tex">p</span>. Its two roots are the Wilson limits, and its centre is</p>
+<div class="texd">\frac{\hat p + z^2/2n}{1 + z^2/n}</div>
+<p>which is the rate you would get after adding about 2 successes and 2 failures. That is the <strong>plus-four rule</strong>: add two of each, then use the simple formula.</p>
+<h3>Bootstrap variants, and when each is right</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Method</th>
+<th>Interval</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Percentile</td>
+<td>Middle 95% of resampled values</td>
+<td>Symmetric, unbiased statistics</td>
+</tr>
+<tr>
+<td>Basic</td>
+<td><span class="tex">2\hat\theta</span> minus the percentiles</td>
+<td>Rarely the best choice</td>
+</tr>
+<tr>
+<td>BCa</td>
+<td>Percentiles shifted for bias and skew</td>
+<td>Default for skewed statistics</td>
+</tr>
+<tr>
+<td>Bootstrap-t</td>
+<td>Resample <span class="tex">t = (\theta^*-\hat\theta)/SE^*</span></td>
+<td>Most accurate for means of skewed data</td>
+</tr>
+<tr>
+<td>Block</td>
+<td>Resample stretches of time</td>
+<td>Autocorrelated data</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>Resample whole users or stores</td>
+<td>Grouped data</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="python" data-file="boot_compare.py"><code>import numpy as np
+rng = np.random.default_rng(79)
+truth, n, reps, B = np.exp(0.5), 40, 1500, 999
+hit = dict.fromkeys(["normal +/- 1.96 SE", "percentile bootstrap", "bootstrap-t"], 0)
+for _ in range(reps):
+    x = rng.lognormal(0, 1, n); m, se = x.mean(), x.std(ddof=1) / np.sqrt(n)
+    s = x[rng.integers(0, n, (B, n))]; ms = s.mean(1); t = (ms - m) / (s.std(1, ddof=1) / np.sqrt(n))
+    q = np.percentile(ms, [2.5, 97.5]); tq = np.percentile(t, [2.5, 97.5])
+    hit["normal +/- 1.96 SE"]   += abs(m - truth) &lt;= 1.96 * se
+    hit["percentile bootstrap"] += q[0] &lt;= truth &lt;= q[1]
+    hit["bootstrap-t"]          += m - tq[1] * se &lt;= truth &lt;= m - tq[0] * se
+for k, v in hit.items(): print(f"{k:22} covers the truth {v / reps:.1%}  (want 95%)")</code></pre>
+<pre data-lang="text" data-file="output"><code>normal +/- 1.96 SE     covers the truth 89.4%  (want 95%)
+percentile bootstrap   covers the truth 89.7%  (want 95%)
+bootstrap-t            covers the truth 93.5%  (want 95%)</code></pre>
+<p>The plain bootstrap is not magic: for 40 skewed values it is no better than the normal formula. The bootstrap-t learns the skewness and gets much closer. "I would bootstrap it" is a good answer; naming <em>which</em> bootstrap is a better one.</p>
+<h3>Intervals after choosing the winner</h3>
+<p>If you report an interval only for the best of 10 variants, its coverage is below 95%, because the winner's estimate is biased upwards. Fixes: estimate it on fresh data; use simultaneous intervals (Bonferroni: 99.5% each for 10); or shrink towards the overall mean with a hierarchical model.</p>
+<h3>Conformal prediction: intervals for any model</h3>
+<p>To give a black-box model's predictions a guaranteed range:</p>
+<ol class="walk">
+<li>Hold out a calibration set the model has not seen.</li>
+<li>Compute the absolute errors on it.</li>
+<li>Take their <span class="tex">\lceil 0.95(n+1)\rceil</span>-th smallest value, <span class="tex">q</span>.</li>
+<li>For a new case, report prediction <span class="tex">\pm q</span>.</li>
+</ol>
+<p>This contains the true value at least 95% of the time, for <em>any</em> model and <em>any</em> distribution, as long as new cases are exchangeable with the calibration set. It is an average guarantee: easy cases may be covered 99% and hard ones 80%, so scale the errors by a difficulty estimate to adapt. It fails under drift, when exchangeability breaks.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Treating the edges and centre alike.</strong> Values near the middle fit the data better than values near the ends.</li>
+<li><strong>"Includes zero, so there is no effect."</strong> It means the data cannot rule out zero. An interval of −0.1% to +8% is very different from −0.1% to +0.1%.</li>
+<li><strong>Many intervals, one claim.</strong> Of 20 separate 95% intervals, about one misses. Adjust if you will pick the most exciting.</li>
+<li><strong>The interval covers sampling noise only.</strong> Bias, tracking bugs and changing behaviour are outside it.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Intervals" data-level="1"><summary><span>A poll of 400 people shows 52% support. Can the candidate claim a lead?</span></summary>
+<div>
+<p>Margin: <span class="tex">1.96\sqrt{0.52 \times 0.48/400} = 4.9</span> points, so 47% to 57%. It includes 50%, so no. To make a 2-point lead clear you need a margin below 2 points: <span class="tex">n = 1.96^2 \times 0.25/0.02^2 \approx 2{,}400</span>.</p></div></details>
+<details class="qa" data-topic="Intervals" data-level="1"><summary><span>You ran a new agent on 50 test cases with zero safety violations. What can you claim?</span></summary>
+<div>
+<p>By the rule of three, the 95% upper limit on the violation rate is about <span class="tex">3/50 = 6\%</span> (exactly <span class="tex">1 - 0.05^{1/50} = 5.8\%</span>). "No violations in 50 runs" is compatible with one in 17. To claim below 0.1% you need about 3,000 clean runs, drawn from realistic inputs.</p></div></details>
+<details class="qa" data-topic="Intervals" data-level="2"><summary><span>How does a 99% interval compare with a 95% one, and why not always use 99%?</span></summary>
+<div>
+<p>It is wider, by <span class="tex">2.576/1.96 = 1.31</span>. More confidence costs precision. A very confident interval may be too wide to act on. Choose the level from the cost of being wrong, and keep it fixed before seeing the data.</p></div></details>
+<details class="qa" data-topic="Intervals" data-level="2"><summary><span>How would you put an interval on the p99 latency?</span></summary>
+<div>
+<p>Bootstrap over independent units, or use order statistics: the number of values below the true p99 is binomial<span class="tex">(n, 0.99)</span>, so a pair of sorted observations brackets it. With <span class="tex">n = 10{,}000</span>, the count is <span class="tex">9900 \pm 1.96\sqrt{99} \approx 9900 \pm 19.5</span>, so the interval runs from about the 9,880th to the 9,920th sorted value. Requests from the same user or the same minute are correlated, so I would resample by block.</p></div></details>
+<details class="qa" data-topic="Intervals" data-level="3"><summary><span>Why is the chance that a repeat study's estimate falls inside your 95% interval only about 83%?</span></summary>
+<div>
+<p>Your interval is centred on your estimate, which is itself off by one standard error or so. The difference between two independent estimates has standard deviation <span class="tex">\sqrt2</span> times the standard error. So the chance is <span class="tex">P(|Z| &lt; 1.96/\sqrt2) = P(|Z| &lt; 1.386) = 83.4\%</span>.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>The confidence level describes the procedure over many repeats.</li>
+<li>Compare groups with an interval for the difference, not by eyeing overlap.</li>
+<li>Use Wilson for rates near 0 or 1 and the rule of three for zero events.</li>
+<li>Bootstrap by the independent unit.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Glassdoor. <a href="https://www.glassdoor.com/Interview/Meta-Interview-E40772-RVW25165125.htm">Meta data scientist interview report</a>. Lists "How would you explain a confidence interval to a business-person?"</li>
+<li>SciPy. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html">scipy.stats.bootstrap</a>. The library function with percentile, basic and BCa methods.</li>
+</ol>

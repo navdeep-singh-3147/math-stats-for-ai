@@ -1,0 +1,296 @@
+<header class="ph">
+<div class="eb">Statistics · 7 of 8</div><h1>Linear and logistic regression</h1>
+<p class="lead">The model interviewers use to test depth. What least squares does, what each assumption buys you, how to read coefficients aloud, how to diagnose problems, and what changes for logistic regression and regularisation.</p>
+<div class="meta"><span>3 runnable programs</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>"What are the assumptions of linear regression?" Reciting a list of five earns little. The strong answer says what breaks when each one fails, because some failures ruin the coefficients and others only ruin the error bars.</p>
+<h2>What least squares does</h2>
+<p>The model is <span class="tex">y = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k + \varepsilon</span>. <strong>Ordinary least squares</strong> (OLS) picks coefficients that minimise the sum of squared residuals. A <strong>residual</strong> is actual minus predicted.</p>
+<div class="texd">\hat\beta = (X^\top X)^{-1}X^\top y \qquad\qquad \text{one variable: } \hat\beta_1 = \frac{\mathrm{Cov}(x,y)}{\mathrm{Var}(x)} = r\,\frac{s_y}{s_x}</div>
+<pre data-lang="text" data-file="Example: fit a line by hand"><code>Ad spend x (₹ thousand):  1, 2, 3, 4, 5        mean 3
+Orders y:                 12, 15, 21, 22, 30   mean 20
+
+x - 3:    -2, -1, 0, 1, 2            squares sum to 10
+y - 20:   -8, -5, 1, 2, 10
+products: 16, 5, 0, 2, 20            sum to 43
+
+slope      = 43 / 10 = 4.3 orders per ₹1,000
+intercept  = 20 - 4.3 x 3 = 7.1
+Prediction at x = 6: 32.9    (outside the data, so treat with care)</code></pre>
+<p>Geometrically, OLS drops a perpendicular from <span class="tex">y</span> onto the space spanned by the columns of <span class="tex">X</span>. That is why residuals are uncorrelated with every predictor, and why adding a predictor can never lower <span class="tex">R^2</span>.</p>
+<h3>Reading coefficients aloud</h3>
+<ul>
+<li><strong>Level-level:</strong> "one more ₹1,000 of spend goes with 4.3 more orders, holding the other variables fixed".</li>
+<li><strong>Log-level</strong> (<span class="tex">\ln y</span> on <span class="tex">x</span>): a unit of <span class="tex">x</span> goes with about a <span class="tex">100\beta</span>% change in <span class="tex">y</span>. Exactly, <span class="tex">e^\beta - 1</span>.</li>
+<li><strong>Log-log:</strong> a 1% change in <span class="tex">x</span> goes with a <span class="tex">\beta</span>% change in <span class="tex">y</span>. This is an elasticity, and the standard form for price and demand.</li>
+<li><strong>Dummy variable:</strong> the average difference from the left-out category.</li>
+<li><strong>Interaction</strong> <span class="tex">x \times d</span>: how much the slope of <span class="tex">x</span> differs when <span class="tex">d = 1</span>.</li>
+</ul>
+<p>Say "goes with", not "causes", unless the variable was randomised.</p>
+<h2>The assumptions, and what breaks</h2>
+<figure class="ix"><svg viewBox="0 0 760 206" role="img" aria-label="Two groups of assumptions. The top row protects the coefficients, the bottom row the error bars."><defs><marker id="mkregression1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g data-t="Linearity" data-d="Fails: the coefficients describe a poor average line. Look for curves in the residual plot. Fix with transformations, splines or interactions."><rect class="r" x="15" y="15" width="170" height="74" rx="10"/><text class="h" x="100" y="49" text-anchor="middle">Linearity</text><text class="sm" x="100" y="65" text-anchor="middle">right shape in x</text></g><g data-t="No omitted cause" data-d="Fails: coefficients are biased, and more data does not help. This is the serious one. Fix with design, controls or causal methods."><rect class="r" x="205" y="15" width="170" height="74" rx="10"/><text class="h" x="290" y="41.5" text-anchor="middle">No omitted cause</text><text class="sm" x="290" y="57.5" text-anchor="middle">errors unrelated</text><text class="sm" x="290" y="72.5" text-anchor="middle">to x</text></g><g data-t="x measured well" data-d="Fails: slopes shrink toward zero (attenuation). Fix with better measurement or several measures."><rect class="r" x="395" y="15" width="170" height="74" rx="10"/><text class="h" x="480" y="49" text-anchor="middle">x measured well</text><text class="sm" x="480" y="65" text-anchor="middle">little noise in x</text></g><g data-t="Not collinear" data-d="Perfect overlap: no unique answer. Near overlap: unstable coefficients with large errors, although predictions remain fine."><rect class="r" x="585" y="15" width="160" height="74" rx="10"/><text class="h" x="665" y="49" text-anchor="middle">Not collinear</text><text class="sm" x="665" y="65" text-anchor="middle">x's distinct</text></g><g data-t="Independence" data-d="Fails: error bars too small. Fix by clustering standard errors by user or store, or use mixed models."><rect class="a" x="15" y="120" width="170" height="74" rx="10"/><text class="h" x="100" y="154" text-anchor="middle">Independence</text><text class="sm" x="100" y="170" text-anchor="middle">rows not linked</text></g><g data-t="Equal variance" data-d="Fails (heteroscedasticity): error bars wrong. Fix with robust (HC) standard errors, weights or a log."><rect class="a" x="205" y="120" width="170" height="74" rx="10"/><text class="h" x="290" y="146.5" text-anchor="middle">Equal variance</text><text class="sm" x="290" y="162.5" text-anchor="middle">same spread</text><text class="sm" x="290" y="177.5" text-anchor="middle">everywhere</text></g><g data-t="Normal errors" data-d="Matters for small-sample tests and prediction intervals. The central limit theorem covers coefficients in large samples."><rect class="bx" x="395" y="120" width="170" height="74" rx="10"/><text class="h" x="480" y="154" text-anchor="middle">Normal errors</text><text class="sm" x="480" y="170" text-anchor="middle">only for small n</text></g><g data-t="Result" data-d="With the others in place, OLS has the smallest variance among linear unbiased estimators: the Gauss-Markov theorem. It needs no normality."><rect class="t" x="585" y="120" width="160" height="74" rx="10"/><text class="h" x="665" y="154" text-anchor="middle">Result</text><text class="sm" x="665" y="170" text-anchor="middle">BLUE</text></g></svg><figcaption>Two groups of assumptions. The top row protects the coefficients, the bottom row the error bars.</figcaption></figure>
+<p><strong>BLUE</strong> means best linear unbiased estimator. Note what is <em>not</em> assumed: that <span class="tex">y</span> is normal, or that predictors are normal. Only the errors matter, and only for small samples.</p>
+<h3>Omitted variable bias, with its sign</h3>
+<div class="texd">\text{bias in } \hat\beta_x = \beta_z \times \delta \qquad \delta = \text{slope of } z \text{ on } x</div>
+<p>If you regress sales on discounts and leave out holidays, both <span class="tex">\beta_z</span> (holidays raise sales) and <span class="tex">\delta</span> (discounts are more common in holidays) are positive, so the effect of discounts is <strong>overstated</strong>. Being able to give the direction of the bias is a mark of seniority.</p>
+<pre data-lang="python" data-file="ols.py"><code>import numpy as np, statsmodels.api as sm
+rng = np.random.default_rng(9)
+n = 3000
+holiday  = rng.random(n) &lt; 0.15
+discount = 5 + 10 * holiday + rng.normal(0, 3, n)                   # percent off
+sales    = 200 + 2.0 * discount + 60 * holiday + rng.normal(0, 4 + 1.5 * np.abs(discount), n)
+
+short = sm.OLS(sales, sm.add_constant(discount)).fit()
+full  = sm.OLS(sales, sm.add_constant(np.c_[discount, holiday])).fit()
+robust = full.get_robustcov_results("HC3")
+print(f"true effect of 1 point of discount        2.00")
+print(f"leaving out holidays                      {short.params[1]:.2f}")
+print(f"controlling for holidays                  {full.params[1]:.2f}   SE {full.bse[1]:.3f}, robust SE {robust.bse[1]:.3f}")
+
+# The bias formula, exactly: beta_z * slope of z on x
+delta = np.polyfit(discount, holiday.astype(float), 1)[0]
+print(f"predicted by the formula                  {full.params[1] + full.params[2] * delta:.2f}")
+
+# Clustered data: 40 stores x 50 days, a store-level predictor with NO effect
+reject = {"plain": 0, "clustered": 0}
+for _ in range(400):
+    store = np.repeat(np.arange(40), 50)
+    x = rng.normal(size=40)[store]; y = rng.normal(size=40)[store] + rng.normal(size=2000)
+    m = sm.OLS(y, sm.add_constant(x))
+    reject["plain"]     += m.fit().pvalues[1] &lt; .05
+    reject["clustered"] += m.fit(cov_type="cluster", cov_kwds={"groups": store}).pvalues[1] &lt; .05
+print("false alarm rate, should be 5%:", {k: f"{v/400:.0%}" for k, v in reject.items()})</code></pre>
+<pre data-lang="text" data-file="output"><code>true effect of 1 point of discount        2.00
+leaving out holidays                      5.32
+controlling for holidays                  1.96   SE 0.089, robust SE 0.099
+predicted by the formula                  5.32
+false alarm rate, should be 5%: {'plain': '70%', 'clustered': '8%'}</code></pre>
+<p>The last line is worth remembering. Ignoring that rows come from the same store raises the false alarm rate from about 5% to well over half.</p>
+<h2>Diagnostics: four plots, one minute</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Plot</th>
+<th>Healthy</th>
+<th>Problem it reveals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Residuals against fitted values</td>
+<td>A flat, even cloud</td>
+<td>A curve: missing shape. A funnel: unequal variance</td>
+</tr>
+<tr>
+<td>Q-Q plot of residuals</td>
+<td>A straight line</td>
+<td>Heavy tails, outliers</td>
+</tr>
+<tr>
+<td>Residuals over time</td>
+<td>No pattern</td>
+<td>Autocorrelation, drift</td>
+</tr>
+<tr>
+<td>Leverage against residuals</td>
+<td>No point far out in both</td>
+<td>One point steering the fit</td>
+</tr>
+</tbody>
+</table>
+<p>An unusual <span class="tex">x</span> gives a point <strong>leverage</strong>. An unusual <span class="tex">y</span> gives it a large residual. Only both together make it <strong>influential</strong>, which Cook's distance measures.</p>
+<div class="w"><header>Simulator · One point against the line<small>move x and y</small></header>
+<div class="wb" id="leverSim"></div></div>
+<p>Set <span class="tex">x = 5.5</span> and move <span class="tex">y</span> up and down: the slope hardly changes. Now set <span class="tex">x = 20</span> and do it again.</p>
+<h3>R-squared</h3>
+<p>The share of variance explained by the model. It always rises when you add variables, so use <strong>adjusted</strong> <span class="tex">R^2</span> or out-of-sample error for comparison. A low <span class="tex">R^2</span> can accompany a valuable, precisely measured effect (one person's purchases are mostly unpredictable), and a high <span class="tex">R^2</span> can come from two series that both trend upward.</p>
+<h2>Multicollinearity</h2>
+<p>When predictors move together, the model cannot tell which deserves credit. Coefficients become large, unstable and may flip sign, while predictions stay fine. The <strong>variance inflation factor</strong> is <span class="tex">1/(1 - R_j^2)</span>, where <span class="tex">R_j^2</span> comes from predicting <span class="tex">x_j</span> from the others. Above 5 to 10, look closely.</p>
+<pre data-lang="python" data-file="collinear.py"><code>import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.preprocessing import StandardScaler
+rng = np.random.default_rng(21)
+
+def draw(n):
+    a = rng.normal(size=n); b = a + rng.normal(0, .1, n); c = rng.normal(size=n)     # b is nearly a copy of a
+    return np.c_[a, b, c], 1.0 * a + 1.0 * b + 0.5 * c + rng.normal(0, 1, n)
+
+for name, m in {"OLS": LinearRegression(), "ridge": Ridge(alpha=5), "lasso": Lasso(alpha=.1)}.items():
+    C = []
+    for _ in range(500):
+        X, y = draw(60); C.append(m.fit(StandardScaler().fit_transform(X), y).coef_)
+    C = np.array(C)
+    print(f"{name:6} mean coefs {np.round(C.mean(0), 2)}   spread {np.round(C.std(0), 2)}   exactly zero {np.round(np.mean(C == 0, 0), 2)}")
+X, _ = draw(5000)
+r2 = LinearRegression().fit(X[:, [1, 2]], X[:, 0]).score(X[:, [1, 2]], X[:, 0])
+print(f"VIF of the first predictor: {1 / (1 - r2):.0f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>OLS    mean coefs [0.96 1.01 0.5 ]   spread [1.34 1.34 0.15]   exactly zero [0. 0. 0.]
+ridge  mean coefs [0.95 0.95 0.46]   spread [0.14 0.13 0.13]   exactly zero [0. 0. 0.]
+lasso  mean coefs [0.87 0.99 0.39]   spread [0.75 0.77 0.14]   exactly zero [0.26 0.23 0.  ]
+VIF of the first predictor: 99</code></pre>
+<p>OLS is right on average, but any single fit is erratic. Ridge splits the credit evenly between the twins. Lasso drops one of the twins in about half of the fits, and <em>which</em> one it drops is close to arbitrary.</p>
+<h2>Regularisation</h2>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Ridge (L2)</th>
+<th>Lasso (L1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Penalty</td>
+<td><span class="tex">\lambda\sum\beta_j^2</span></td>
+<td><span class="tex">\lambda\sum\lvert\beta_j\rvert</span></td>
+</tr>
+<tr>
+<td>Effect</td>
+<td>Shrinks all, none to exactly zero</td>
+<td>Sets some to exactly zero</td>
+</tr>
+<tr>
+<td>Bayesian view</td>
+<td>Normal prior</td>
+<td>Laplace prior</td>
+</tr>
+<tr>
+<td>Good when</td>
+<td>Many small effects, correlated predictors</td>
+<td>Few real effects, you want a short list</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why does lasso give zeros?</strong> Picture the allowed region for two coefficients. For L1 it is a diamond with corners on the axes, and for L2 a circle. The best fit usually touches the diamond at a corner, where one coefficient is zero. In calculus terms, the L1 penalty pushes with constant force even near zero, while the L2 push fades away. <strong>Elastic net</strong> combines both. Always standardise predictors first, and choose <span class="tex">\lambda</span> by cross-validation. Do not report ordinary p-values after lasso has picked the variables.</p>
+<h2>Logistic regression</h2>
+<p>For yes/no outcomes, model the <strong>log-odds</strong> as a straight line:</p>
+<div class="texd">\ln\frac{p}{1-p} = \beta_0 + \beta_1 x \qquad\Longleftrightarrow\qquad p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}</div>
+<p>A one-unit rise in <span class="tex">x</span> multiplies the <strong>odds</strong> by <span class="tex">e^{\beta_1}</span>, whatever the starting point. The change in <em>probability</em> depends on where you start, and is largest near 50%.</p>
+<pre data-lang="text" data-file="Example: read a coefficient"><code>Coefficient of "has used feature" on renewal = 0.70
+Odds ratio = e^0.70 = 2.01: the odds of renewal double.
+
+At a base of 50%:  odds 1    -&gt; 2.01     probability 50% -&gt; 66.8%   (+17 points)
+At a base of 95%:  odds 19   -&gt; 38.3     probability 95% -&gt; 97.5%   (+2.5 points)
+
+"Twice as likely to renew" is wrong. Doubling the odds is not doubling the probability.</code></pre>
+<p>It is fitted by maximum likelihood, which is the same as minimising cross-entropy. There is no closed form, but the loss is convex, so there is one minimum. Why not a straight line on 0/1 data? Predictions leave the 0 to 1 range and the variance is unequal by construction. A linear probability model with robust errors is still a respectable quick estimate of an average effect.</p>
+<p>Both are cases of the <strong>generalised linear model</strong>: pick a distribution (normal, binomial, Poisson), a link (identity, logit, log), and a linear predictor. For counts, use Poisson regression with robust errors or a negative binomial, with an <strong>offset</strong> for exposure such as hours observed.</p>
+<div class="say"><h4>Say it in the interview: "your coefficient has the wrong sign. Why?"</h4>
+<p>"Four candidates. Multicollinearity: two predictors carry the same information, so credit is split unstably. I'd check VIFs. An omitted confounder: for example, marketing spend looks harmful because we spend more when sales are weak. Then the sign is a real association but not a causal effect. A controlled mediator: I may have included something the variable works through. Or an error in the data, such as units or coding. I'd refit with and without the suspects, plot the raw relationship, and decide whether we need prediction or explanation, since the first only matters for explanation."</p></div>
+<h2>Going deeper</h2>
+<h3>Deriving OLS and its variance</h3>
+<p>Minimise <span class="tex">(y - X\beta)^\top(y - X\beta)</span>. The derivative is <span class="tex">-2X^\top(y - X\beta) = 0</span>, so <span class="tex">X^\top X\hat\beta = X^\top y</span>. This says the residual is perpendicular to every column of <span class="tex">X</span>. Substituting <span class="tex">y = X\beta + \varepsilon</span>:</p>
+<div class="texd">\hat\beta = \beta + (X^\top X)^{-1}X^\top\varepsilon \qquad\Rightarrow\qquad \mathrm{Var}(\hat\beta) = \sigma^2(X^\top X)^{-1}</div>
+<p>The first expression shows the bias condition: you need <span class="tex">E[X^\top\varepsilon] = 0</span>. The second needs equal, independent errors. If those fail, the variance is the <strong>sandwich</strong> <span class="tex">(X^\top X)^{-1}X^\top\Omega X(X^\top X)^{-1}</span>, which robust and clustered errors estimate.</p>
+<p>For one coefficient the variance has a form worth knowing:</p>
+<div class="texd">\mathrm{Var}(\hat\beta_j) = \frac{\sigma^2}{n\,\mathrm{Var}(x_j)}\cdot\frac{1}{1-R_j^2}</div>
+<p>Four levers for precision: less noise, more rows, more spread in <span class="tex">x_j</span>, and less overlap with other predictors (the VIF). In an experiment you choose the spread. That is why you test prices far apart rather than close together.</p>
+<h3>What noise in x does</h3>
+<p>If you observe <span class="tex">x^* = x + u</span>, the slope shrinks by the <strong>reliability</strong>: <span class="tex">\hat\beta \to \beta\,\frac{\sigma_x^2}{\sigma_x^2+\sigma_u^2}</span>. Noise in <span class="tex">y</span> only widens error bars. Noise in <span class="tex">x</span> biases the slope toward zero, and adding data does not help.</p>
+<pre data-lang="text" data-file="Example: &quot;ad exposure barely matters&quot;"><code>True slope 2.0. Exposure is logged with error whose variance is half that of the true exposure.
+Estimated slope = 2.0 x 1/(1 + 0.5) = 1.33
+If a noisy CONTROL is the problem, you under-control: part of the confounding stays in your effect.</code></pre>
+<h3>Shapes: when a straight line will not do</h3>
+<ul>
+<li><strong>Log</strong> both sides for percentage relations. If you predict <span class="tex">\ln y</span>, then <span class="tex">e^{\hat y}</span> estimates the <em>median</em> of <span class="tex">y</span>. For the mean, multiply by <span class="tex">e^{\hat\sigma^2/2}</span> (or the average of <span class="tex">e^{\text{residual}}</span>).</li>
+<li><strong>Splines</strong> bend smoothly at chosen points and behave better at the edges than polynomials.</li>
+<li><strong>Zeros in y?</strong> <span class="tex">\ln(1+y)</span> gives answers that depend on the units of <span class="tex">y</span>. Prefer Poisson regression with robust errors, which handles zeros and gives percentage effects.</li>
+</ul>
+<h3>Fixed effects and random effects</h3>
+<p>Data with many rows per user: should each user have their own intercept?</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Fixed effects</th>
+<th>Random effects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idea</td>
+<td>A separate intercept for each user</td>
+<td>Intercepts drawn from a distribution</td>
+</tr>
+<tr>
+<td>Uses</td>
+<td>Only changes <em>within</em> a user</td>
+<td>Within and between</td>
+</tr>
+<tr>
+<td>Protects against</td>
+<td>Any confounder constant over time</td>
+<td>Nothing extra; assumes intercepts are unrelated to <span class="tex">x</span></td>
+</tr>
+<tr>
+<td>Cannot estimate</td>
+<td>Effects of things that never change</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Causal questions</td>
+<td>Prediction, small groups (partial pooling)</td>
+</tr>
+</tbody>
+</table>
+<h3>Logistic regression: derivation and pitfalls</h3>
+<p>The log-likelihood is <span class="tex">\sum y_i\eta_i - \ln(1+e^{\eta_i})</span> with <span class="tex">\eta = X\beta</span>. Its gradient is <span class="tex">X^\top(y - p)</span>, the same form as linear regression. The second derivative is <span class="tex">-X^\top W X</span> with <span class="tex">W = p(1-p)</span>, always negative, so there is one peak. Newton's method on this is <strong>iteratively reweighted least squares</strong>.</p>
+<ol class="walk">
+<li><strong>Rare events</strong> (0.1% positive): coefficients are fine, but the information is set by the number of <em>positives</em>. A rule of thumb is 10 to 20 positives per coefficient.</li>
+<li><strong>Downsampling negatives</strong> changes only the intercept. Correct it by adding <span class="tex">\ln(\text{fraction of negatives kept})</span>.</li>
+<li><strong>Separation</strong>: if a predictor divides the classes perfectly, its coefficient runs to infinity with a huge standard error. Use a penalty or Firth's method.</li>
+<li><strong>Comparing coefficients between models</strong> is unsafe, because the scale depends on what else is included. Compare marginal effects.</li>
+</ol>
+<pre data-lang="python" data-file="downsample.py"><code>import numpy as np, statsmodels.api as sm
+rng = np.random.default_rng(101); n = 1_000_000
+x = rng.normal(size=n); y = rng.random(n) &lt; 1 / (1 + np.exp(-(-6 + 1.0 * x)))
+keep = y | (rng.random(n) &lt; 0.02)                                     # all positives, 2% of negatives
+full = sm.Logit(y, sm.add_constant(x)).fit(disp=0); small = sm.Logit(y[keep], sm.add_constant(x[keep])).fit(disp=0)
+print(f"all rows    {n:&gt;9,}  intercept {full.params[0]:.2f}  slope {full.params[1]:.3f} (SE {full.bse[1]:.3f})")
+print(f"downsampled {keep.sum():&gt;9,}  intercept {small.params[0]:.2f}  slope {small.params[1]:.3f} (SE {small.bse[1]:.3f})")
+print(f"corrected intercept: {small.params[0]:.2f} + ln(0.02) = {small.params[0] + np.log(0.02):.2f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>all rows    1,000,000  intercept -6.05  slope 1.030 (SE 0.016)
+downsampled    24,080  intercept -2.14  slope 1.030 (SE 0.020)
+corrected intercept: -2.14 + ln(0.02) = -6.06</code></pre>
+<p>About 2% of the rows give nearly the same slope and precision, because the information was in the positives.</p>
+<h3>Ridge in one picture of numbers</h3>
+<p>Rotate the predictors to their principal components. OLS keeps each component in full. Ridge multiplies the component with variance <span class="tex">d_j^2</span> by <span class="tex">\frac{d_j^2}{d_j^2+\lambda}</span>. Strong directions are kept, and weak, noisy ones are shrunk hard. The sum of those factors is the <strong>effective degrees of freedom</strong>, which falls smoothly from <span class="tex">k</span> to 0 as <span class="tex">\lambda</span> rises.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>"R² is 0.9 so the model is good."</strong> Check it out of sample, and look for leakage.</li>
+<li><strong>Controlling for everything.</strong> Adding a mediator or a collider creates bias. See <a href="#causal">Causal inference</a>.</li>
+<li><strong>Dropping insignificant variables one by one</strong> and then reporting p-values as if you had not searched.</li>
+<li><strong>Forgetting the baseline category</strong> for dummies. Including all of them plus an intercept is perfect collinearity.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Regression" data-level="1"><summary><span>What happens to the slope, <span class="tex">R^2</span> and p-value if you change <span class="tex">x</span> from metres to centimetres?</span></summary>
+<div>
+<p>The slope is divided by 100. <span class="tex">R^2</span>, the t-statistic, the p-value and the predictions do not change. With ridge or lasso they <em>do</em> change, since the penalty depends on scale. That is why you standardise.</p></div></details>
+<details class="qa" data-topic="Regression" data-level="2"><summary><span>You regress y on x and get slope <span class="tex">b</span>. Then you regress x on y. Is the slope <span class="tex">1/b</span>?</span></summary>
+<div>
+<p>No. The slopes are <span class="tex">r s_y/s_x</span> and <span class="tex">r s_x/s_y</span>, and their product is <span class="tex">r^2</span>. It equals 1 only when all points lie on a line. The first minimises vertical errors, and the second horizontal ones.</p></div></details>
+<details class="qa" data-topic="Regression" data-level="2"><summary><span>You duplicate every row of the data. What happens?</span></summary>
+<div>
+<p>Coefficients stay the same. Standard errors shrink by about <span class="tex">\sqrt2</span>, t-statistics grow by <span class="tex">\sqrt2</span>, and p-values fall, although there is no new information. This is what happens by accident when a join duplicates rows, and it is the extreme case of correlated observations.</p></div></details>
+<details class="qa" data-topic="Regression" data-level="2"><summary><span>When does the coefficient of <span class="tex">x_1</span> not change if you add <span class="tex">x_2</span>?</span></summary>
+<div>
+<p>When <span class="tex">x_2</span> is uncorrelated with <span class="tex">x_1</span> in the sample, or has no effect given <span class="tex">x_1</span>. In a randomised experiment, treatment is uncorrelated with every pre-experiment variable, so adding them leaves the estimate roughly the same and <em>reduces its error</em>. That is the idea behind CUPED.</p></div></details>
+<details class="qa" data-topic="Regression" data-level="3"><summary><span>What does "controlling for" mean mechanically?</span></summary>
+<div>
+<p>By the Frisch-Waugh-Lovell theorem, the coefficient of <span class="tex">x_1</span> in the full regression equals the slope you get from this procedure: regress <span class="tex">x_1</span> on the other predictors and keep the residual, regress <span class="tex">y</span> on the others and keep the residual, then regress the second residual on the first. So <span class="tex">\beta_1</span> uses only the part of <span class="tex">x_1</span> that the others cannot explain. If little is left, the estimate is noisy, which is collinearity.</p></div></details>
+<details class="qa" data-topic="Regression" data-level="3"><summary><span>You have more features than rows. What happens to OLS, and what do you do?</span></summary>
+<div>
+<p><span class="tex">X^\top X</span> cannot be inverted, so infinitely many coefficient vectors fit the training data perfectly. Use ridge, lasso, or reduce dimensions first. Gradient descent from zero finds the solution with the smallest norm, which can generalise surprisingly well. This links to why over-parameterised neural networks do not always overfit.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Omitted variables and wrong shape bias coefficients. Dependence and unequal variance spoil error bars.</li>
+<li>Give the sign of omitted variable bias: effect of <span class="tex">z</span> times slope of <span class="tex">z</span> on <span class="tex">x</span>.</li>
+<li>Collinearity hurts explanation, not prediction.</li>
+<li>Logistic coefficients multiply odds, not probabilities.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>statsmodels. <a href="https://www.statsmodels.org/stable/regression.html">Linear regression</a>. OLS with robust and clustered covariance, as used above.</li>
+<li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/linear_model.html">Linear models</a>. Ridge, lasso and elastic net.</li>
+</ol>

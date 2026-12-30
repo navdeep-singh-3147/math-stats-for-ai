@@ -1,0 +1,170 @@
+<header class="ph">
+<div class="eb">Probability · 1 of 8</div><h1>Counting and basic rules</h1>
+<p class="lead">Most interview probability questions reduce to three rules and four ways of counting. The skill is noticing which one applies, and what "or", "at least" and "without replacement" do to it.</p>
+<div class="meta"><span>2 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>Your service assigns each upload a random ID with 32 bits, so there are about 4.3 billion possible IDs. A colleague says collisions are impossible at your scale of 100,000 uploads. Are they right?</p>
+<p>They are not. The chance of at least one collision is about 69%. By the end of this page you can work that out on a whiteboard in one minute.</p>
+<h2>Three rules that everything rests on</h2>
+<p>A <strong>sample space</strong> is the list of everything that could happen. An <strong>event</strong> is any subset of it. Probability assigns each event a number between 0 and 1, and obeys three rules.</p>
+<ol>
+<li><strong>Complement.</strong> <span class="tex">P(\text{not } A) = 1 - P(A)</span>. Use it whenever you see "at least one".</li>
+<li><strong>Addition.</strong> <span class="tex">P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)</span>. The subtraction removes outcomes you counted twice.</li>
+<li><strong>Multiplication.</strong> <span class="tex">P(A \text{ and } B) = P(A)\,P(B \mid A)</span>. If the events are independent, meaning that knowing one tells you nothing about the other, this becomes <span class="tex">P(A)\,P(B)</span>.</li>
+</ol>
+<pre data-lang="text" data-file="Example: the three rules on one server fleet"><code>Two independent servers. Each is down 2% of the time.
+
+Both down            0.02 x 0.02              = 0.0004   multiplication, independent
+At least one down    0.02 + 0.02 - 0.0004     = 0.0396   addition
+At least one down    1 - 0.98 x 0.98          = 0.0396   complement, same answer
+Exactly one down     2 x 0.02 x 0.98          = 0.0392   two orders, added
+
+Now suppose they share a power supply, and P(B down | A down) = 0.5.
+Both down            0.02 x 0.5               = 0.01     25 times worse</code></pre>
+<p>The last line is the point interviewers look for. Multiplying probabilities is only allowed when events are independent, and in production they rarely are.</p>
+<h3>Mutually exclusive is not independent</h3>
+<p><strong>Mutually exclusive</strong> means the events cannot both happen: <span class="tex">P(A \text{ and } B) = 0</span>. <strong>Independent</strong> means <span class="tex">P(A \text{ and } B) = P(A)P(B)</span>. If both have positive probability they cannot be both: when <span class="tex">A</span> happens and rules out <span class="tex">B</span>, it has told you a great deal about <span class="tex">B</span>.</p>
+<h2>Four ways of counting</h2>
+<p>When all outcomes are equally likely, probability is a ratio of counts: favourable outcomes over all outcomes. Two questions decide the formula. Does order matter? Can an item repeat?</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Order matters</th>
+<th>Order does not matter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Repeats allowed</strong></td>
+<td><span class="tex">n^k</span>: PIN codes</td>
+<td><span class="tex">\binom{n+k-1}{k}</span>: scoops of ice cream</td>
+</tr>
+<tr>
+<td><strong>No repeats</strong></td>
+<td><span class="tex">\frac{n!}{(n-k)!}</span>: podium places</td>
+<td><span class="tex">\binom{n}{k} = \frac{n!}{k!(n-k)!}</span>: committees</td>
+</tr>
+</tbody>
+</table>
+<figure class="ix"><svg viewBox="0 0 760 251" role="img" aria-label="Two questions pick the counting formula."><defs><marker id="mkcounting1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M150 118L228 58" marker-end="url(#mkcounting1)"/><text class="sm" x="175" y="82" text-anchor="middle">yes</text><path class="ln" d="M150 118L228 188" marker-end="url(#mkcounting1)"/><text class="sm" x="205" y="147" text-anchor="middle">no</text><path class="ln" d="M380 39.5L468 39.5" marker-end="url(#mkcounting1)"/><text class="sm" x="424" y="33.5" text-anchor="middle">yes</text><path class="ln" d="M380 73L468 73" marker-end="url(#mkcounting1)"/><text class="sm" x="424" y="67" text-anchor="middle">no</text><path class="ln" d="M380 172L468 172" marker-end="url(#mkcounting1)"/><text class="sm" x="424" y="166" text-anchor="middle">no</text><path class="ln" d="M380 205.5L468 205.5" marker-end="url(#mkcounting1)"/><text class="sm" x="424" y="199.5" text-anchor="middle">yes</text><g data-t="Pick k from n" data-d="Ask first: is (Asha, Ravi) different from (Ravi, Asha)?"><rect class="bx" x="20" y="90" width="130" height="56" rx="10"/><text class="h" x="85" y="115" text-anchor="middle">Pick k from n</text><text class="sm" x="85" y="131" text-anchor="middle">does order matter?</text></g><g data-t="Order matters" data-d="Codes, rankings, schedules, sequences of cards."><rect class="b" x="230" y="30" width="150" height="56" rx="10"/><text class="h" x="305" y="55" text-anchor="middle">Order matters</text><text class="sm" x="305" y="71" text-anchor="middle">repeats allowed?</text></g><g data-t="Order ignored" data-d="Teams, hands of cards, subsets."><rect class="t" x="230" y="160" width="150" height="56" rx="10"/><text class="h" x="305" y="185" text-anchor="middle">Order ignored</text><text class="sm" x="305" y="201" text-anchor="middle">repeats allowed?</text></g><g data-t="n^k" data-d="Yes: 4-digit PINs, 10^4 = 10,000."><rect class="b" x="470" y="5" width="240" height="44" rx="10"/><text class="h" x="590" y="31.5" text-anchor="middle">n^k</text></g><g data-t="n! / (n−k)!" data-d="No: gold, silver, bronze among 8 runners, 8·7·6 = 336."><rect class="b" x="470" y="60" width="240" height="44" rx="10"/><text class="h" x="590" y="86.5" text-anchor="middle">n! / (n−k)!</text></g><g data-t="n! / (k!(n−k)!)" data-d="No repeats: committees of 3 from 8, 336/3! = 56. Divide by k! because each group was counted once per ordering."><rect class="t" x="470" y="140" width="240" height="44" rx="10"/><text class="h" x="590" y="166.5" text-anchor="middle">n! / (k!(n−k)!)</text></g><g data-t="C(n+k−1, k)" data-d="Repeats allowed: 3 scoops from 8 flavours, C(10,3) = 120. This is the stars and bars count."><rect class="t" x="470" y="195" width="240" height="44" rx="10"/><text class="h" x="590" y="221.5" text-anchor="middle">C(n+k−1, k)</text></g></svg><figcaption>Two questions pick the counting formula.</figcaption></figure>
+<h3>Order: be consistent</h3>
+<p>You can solve most card problems either with ordered outcomes or unordered ones. The rule is to use the same choice in the numerator and the denominator.</p>
+<pre data-lang="text" data-file="Example: two aces from a 52-card deck"><code>Ordered     (4 x 3) / (52 x 51)            = 12 / 2652   = 1/221
+Unordered   C(4,2) / C(52,2)               = 6 / 1326    = 1/221
+Wrong       C(4,2) / (52 x 51)             mixes the two and is off by a factor of 2</code></pre>
+<h3>Stars and bars</h3>
+<p>How many ways can 10 identical credits go to 4 users? Picture 10 stars in a row and 3 bars that cut them into 4 groups. There are 13 positions, and you choose 3 for the bars: <span class="tex">\binom{13}{3} = 286</span>. If every user must get at least one, give one to each first, then distribute the other 6: <span class="tex">\binom{9}{3} = 84</span>.</p>
+<p>A warning: these 286 splits are <strong>not equally likely</strong> if credits are thrown at random. Counting them is fine, but dividing by 286 to get a probability is a classic error.</p>
+<h2>"At least one" and the birthday problem</h2>
+<p>The birthday problem asks how many people you need before two of them probably share a birthday. The direct count is horrible. The complement is easy.</p>
+<ol class="walk">
+<li><strong>Flip the question.</strong> <span class="tex">P(\text{some match}) = 1 - P(\text{all different})</span>.</li>
+<li><strong>Seat people one at a time.</strong> The second person avoids the first with probability 364/365, the third avoids both with 363/365, and so on.</li>
+<li><strong>Multiply.</strong> <span class="tex">P(\text{all different}) = \prod_{i=0}^{k-1}\left(1 - \frac{i}{365}\right)</span>.</li>
+<li><strong>Approximate.</strong> For small <span class="tex">x</span>, <span class="tex">1 - x \approx e^{-x}</span>, so the product is about <span class="tex">e^{-k(k-1)/2n}</span> for <span class="tex">n</span> days.</li>
+<li><strong>Invert.</strong> Setting this to 1/2 gives <span class="tex">k \approx 1.18\sqrt{n}</span>. For 365 days that is about 23.</li>
+</ol>
+<p>The reason it feels wrong is that you think about matches with <em>yourself</em>. With 23 people there are <span class="tex">\binom{23}{2} = 253</span> pairs, and any of them can match.</p>
+<p>Now the upload IDs from the top of the page, computed exactly and with the approximation.</p>
+<pre data-lang="python" data-file="birthday.py"><code>import math
+
+def collision(k, n):
+    """Exact chance that k random items from n values contain a repeat."""
+    log_all_different = sum(math.log1p(-i / n) for i in range(k))
+    return 1 - math.exp(log_all_different)
+
+approx = lambda k, n: 1 - math.exp(-k * (k - 1) / (2 * n))
+
+print("23 people, 365 days      ", round(collision(23, 365), 4), " approx", round(approx(23, 365), 4))
+print("100,000 IDs, 32 bits     ", round(collision(100_000, 2**32), 4), " approx", round(approx(100_000, 2**32), 4))
+print("100,000 IDs, 64 bits     ", f"{approx(100_000, 2**64):.1e}")
+print("IDs for a 50% chance, 32 bits:", round(1.1774 * math.sqrt(2**32)))</code></pre>
+<pre data-lang="text" data-file="output"><code>23 people, 365 days       0.5073  approx 0.5
+100,000 IDs, 32 bits      0.6878  approx 0.6878
+100,000 IDs, 64 bits      2.7e-10
+IDs for a 50% chance, 32 bits: 77162</code></pre>
+<div class="say"><h4>Say it in the interview: hash collisions</h4>
+<p>"This is the birthday problem. What matters is the number of pairs, which grows with the square of the number of items, so collisions appear at around the square root of the space. For 32 bits that is about 77,000 items for a 50% chance. At 100,000 uploads we should expect a collision, so I would use 64 bits or more, or check for existence on insert."</p></div>
+<h2>Inclusion and exclusion</h2>
+<p>For three events, add the singles, subtract the pairs, add back the triple:</p>
+<div class="texd">P(A \cup B \cup C) = P(A)+P(B)+P(C) - P(AB)-P(AC)-P(BC) + P(ABC)</div>
+<p>The famous use is the <strong>matching problem</strong>. <span class="tex">n</span> people drop their hats in a pile and each takes one at random. What is the chance that nobody gets their own? Inclusion-exclusion gives <span class="tex">1 - 1 + \frac{1}{2!} - \frac{1}{3!} + \dots</span>, which approaches <span class="tex">1/e \approx 0.368</span>. It is already 0.367 at <span class="tex">n = 5</span>, and it hardly depends on <span class="tex">n</span> after that.</p>
+<h2>Symmetry: the shortcut that saves minutes</h2>
+<p>If a problem treats positions alike, every position has the same probability.</p>
+<pre data-lang="text" data-file="Examples: answers with no calculation"><code>What is the chance the LAST card in a shuffled deck is an ace?
+  Every position is equally likely to hold any card.                    4/52 = 1/13
+
+100 people draw 100 slips, 1 is the prize. Is it better to go first or last?
+  The same. Each slip is equally likely to be the prize.                1/100
+
+Five friends finish a race in random order. P(Asha beats Ravi)?
+  Swap their names: nothing changes.                                    1/2
+
+What is the chance Asha beats Ravi AND Ravi beats Meera?
+  3! = 6 orders of the three are equally likely, one works.             1/6</code></pre>
+<p>The second example surprises people. The tenth person has a lower chance <em>if we already know the first nine lost</em>, but before anyone looks, all positions are equal.</p>
+<h2>Going deeper</h2>
+<h3>Deriving inclusion-exclusion, and the exact matching answer</h3>
+<p>An outcome that lies in exactly <span class="tex">m</span> of the events is counted <span class="tex">\binom m1 - \binom m2 + \binom m3 - \dots</span> times by the formula. The binomial theorem says <span class="tex">(1-1)^m = 0</span>, so that alternating sum is exactly 1. Every outcome is counted once, which proves the formula for any number of events.</p>
+<pre data-lang="text" data-file="Example: chance that nobody gets their own hat, 4 people"><code>P(a given person matches)      = 1/4      there are C(4,1) = 4 of these    sum = 1
+P(two given people match)      = 1/12     C(4,2) = 6                       sum = 1/2
+P(three given people match)    = 1/24     C(4,3) = 4                       sum = 1/6
+P(all four match)              = 1/24     1                                sum = 1/24
+P(at least one) = 1 - 1/2 + 1/6 - 1/24 = 15/24
+P(none) = 9/24 = 0.375        check: 9 of the 24 orders of 4 items move every item</code></pre>
+<h3>When outcomes are not equally likely: throwing versus splitting</h3>
+<p>Throw 2 distinguishable items at random into 2 boxes. The splits (2,0), (1,1), (0,2) have probabilities 1/4, 1/2, 1/4, not 1/3 each. In general, the chance of a particular split of <span class="tex">n</span> items over boxes with probabilities <span class="tex">p_i</span> is the <strong>multinomial</strong>:</p>
+<div class="texd">P(n_1, \dots, n_k) = \frac{n!}{n_1! \cdots n_k!}\,p_1^{n_1}\cdots p_k^{n_k}</div>
+<pre data-lang="text" data-file="Example: load balancing 6 requests over 3 servers at random"><code>Perfect balance (2,2,2):   6!/(2!2!2!) x (1/3)^6 = 90/729 = 12.3%
+So 88% of the time a random balancer is uneven, even for 6 requests.</code></pre>
+<p>This is why real load balancers do not choose purely at random. A small change, picking two servers at random and sending to the less busy one, cuts the worst overload dramatically. For <span class="tex">n</span> requests on <span class="tex">n</span> servers, the fullest server holds about <span class="tex">\ln n/\ln\ln n</span> with one random choice and only about <span class="tex">\ln\ln n/\ln 2</span> with two.</p>
+<pre data-lang="python" data-file="two_choices.py"><code>import numpy as np
+rng = np.random.default_rng(71)
+n = 100_000
+one = np.bincount(rng.integers(0, n, n), minlength=n).max()
+load = np.zeros(n, int)
+for a, b in rng.integers(0, n, (n, 2)):
+    load[a if load[a] &lt;= load[b] else b] += 1
+print("fullest of 100,000 servers:  one random choice", one, "  best of two", load.max())</code></pre>
+<pre data-lang="text" data-file="output"><code>fullest of 100,000 servers:  one random choice 8   best of two 3</code></pre>
+<h3>The birthday problem when days are not equal</h3>
+<p>Real birthdays cluster, and real hash keys are skewed. The expected number of matching pairs is <span class="tex">\binom k2 \sum p_i^2</span>, and <span class="tex">\sum p_i^2</span> is smallest when all <span class="tex">p_i</span> are equal. So <strong>any</strong> unevenness makes collisions more likely. The uniform calculation is the best case, never the worst.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Counting unequal outcomes as equal.</strong> The sum of two dice has 11 possible values, but 7 is six times as likely as 2.</li>
+<li><strong>Assuming independence without saying so.</strong> State the assumption, then ask whether it holds.</li>
+<li><strong>Forgetting "at least" includes more than one.</strong> <span class="tex">P(\text{at least one})</span> is not <span class="tex">n \times p</span>. With 100 tries at 1%, <span class="tex">n p = 1</span> but the true chance is <span class="tex">1 - 0.99^{100} = 63\%</span>.</li>
+<li><strong>Adding probabilities above 1.</strong> If your sum exceeds 1, the events overlap.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Counting" data-level="1"><summary><span>You flip a fair coin 10 times. What is the probability of at least 2 heads?</span></summary>
+<div>
+<p>Use the complement: subtract 0 heads and exactly 1 head. <span class="tex">P = 1 - \frac{1}{1024} - \frac{10}{1024} = \frac{1013}{1024} \approx 0.989</span>.</p></div></details>
+<details class="qa" data-topic="Counting" data-level="1"><summary><span>A site has 5 independent features, each 99% reliable. What is the chance they all work? What if a page needs 100 of them?</span></summary>
+<div>
+<p><span class="tex">0.99^5 = 0.951</span>. For 100 features, <span class="tex">0.99^{100} = 0.366</span>. Reliability multiplies, so long chains of "pretty reliable" steps fail often. The same arithmetic explains why a 10-step agent whose steps succeed 95% of the time finishes only <span class="tex">0.95^{10} = 60\%</span> of its runs.</p></div></details>
+<details class="qa" data-topic="Counting" data-level="2"><summary><span>How many people must be in a room before there is a 50% chance that someone shares <em>your</em> birthday?</span></summary>
+<div>
+<p>This is a different question from the birthday problem. Each other person misses your birthday with probability 364/365. Solve <span class="tex">1 - (364/365)^k = 0.5</span>, giving <span class="tex">k = \ln 2 / -\ln(364/365) \approx 253</span>. You need 253 other people, compared with 23 for any pair.</p></div></details>
+<details class="qa" data-topic="Counting" data-level="2"><summary><span>In a random arrangement of the letters of BANANA, what is the chance that all three As are together?</span></summary>
+<div>
+<p>Distinct arrangements: <span class="tex">\frac{6!}{3!\,2!} = 60</span> (three As, two Ns). Glue the As into one block: arrange AAA, B, N, N in <span class="tex">\frac{4!}{2!} = 12</span> ways. <span class="tex">P = 12/60 = 1/5</span>. Check: choosing which 3 of the 6 positions hold As gives <span class="tex">\binom63 = 20</span> equally likely sets, and 4 of them are consecutive, so <span class="tex">4/20 = 1/5</span>.</p></div></details>
+<details class="qa" data-topic="Counting" data-level="2"><summary><span>You draw 5 cards. What is the probability of a full house (three of one rank, two of another)?</span></summary>
+<div>
+<p>Pick the rank of the triple (13), its suits <span class="tex">\binom43 = 4</span>, the rank of the pair (12), its suits <span class="tex">\binom42 = 6</span>. That is <span class="tex">13 \cdot 4 \cdot 12 \cdot 6 = 3744</span> hands out of <span class="tex">\binom{52}{5} = 2{,}598{,}960</span>, or 0.144%. The ranks use <span class="tex">13 \times 12</span>, not <span class="tex">\binom{13}{2}</span>, because the triple and the pair play different roles.</p></div></details>
+<details class="qa" data-topic="Counting" data-level="3"><summary><span>100 people board a plane with 100 seats. The first lost their boarding pass and sits at random. Everyone after takes their own seat, or a random free one if it is taken. What is the chance the last person gets their own seat?</span></summary>
+<div>
+<p>1/2. Follow what happens to seat 1 (the first person's) and seat 100. Whenever a displaced passenger chooses at random, seats 1 and 100 are both still free until one of them is chosen. The chain ends when seat 1 is taken (everyone later is fine) or seat 100 is taken (the last person is displaced). By symmetry these are equally likely at every random choice. No middle seat can be left for the last person, because its owner would have taken it.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>"At least one" means use the complement.</li>
+<li>Order and repetition pick the counting formula. Be consistent between numerator and denominator.</li>
+<li>Collisions appear at about <span class="tex">\sqrt{n}</span> items, because pairs grow as the square.</li>
+<li>Look for symmetry before you calculate.</li>
+<li>Independence is an assumption. Say it out loud.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Joseph Blitzstein and Jessica Hwang. <a href="http://probabilitybook.net">Introduction to Probability, 2nd edition</a>. Chapter 1. The authors provide a free online version, and the matching Harvard course is <a href="https://stat110.hsites.harvard.edu/">Stat 110</a>.</li>
+</ol>

@@ -1,0 +1,246 @@
+<header class="ph">
+<div class="eb">Applied · 3 of 6</div><h1>Causal inference</h1>
+<p class="lead">How to estimate the effect of something you could not randomise. Potential outcomes, drawing the causal picture, what to control for and what never to, and five methods with the assumption each one asks you to defend.</p>
+<div class="meta"><span>3 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>Customers who chat with support renew at 90%, others at 70%. Does chat raise renewals by 20 points? Perhaps engaged customers both chat more and renew more. Perhaps customers with problems chat, and chat helps even more than it seems. The numbers alone cannot tell you. You need an argument about how the data came to be.</p>
+<h2>The core problem</h2>
+<p>Each person has two <strong>potential outcomes</strong>: what happens with the treatment, <span class="tex">Y(1)</span>, and without, <span class="tex">Y(0)</span>. You see only one. The effect for one person is never observed, so we estimate an average:</p>
+<div class="texd">\text{ATE} = E[Y(1) - Y(0)]</div>
+<p>The raw comparison mixes two things:</p>
+<div class="texd">\underbrace{E[Y \mid T{=}1] - E[Y \mid T{=}0]}_{\text{what you see}} = \underbrace{E[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated (ATT)}} + \underbrace{E[Y(0) \mid T{=}1] - E[Y(0) \mid T{=}0]}_{\text{selection bias}}</div>
+<p>Selection bias is how different the groups would have been <em>anyway</em>. Randomisation makes it zero on average. Every method below is a different argument for why it is zero, or how to remove it.</p>
+<h2>Draw the picture first</h2>
+<p>A <strong>causal graph</strong> (DAG) has an arrow from each cause to its effect. Three patterns tell you what to control for.</p>
+<figure class="ix"><svg viewBox="0 0 760 162" role="img" aria-label="Three structures. Whether to control for the middle variable depends on the arrows."><defs><marker id="mkcausal1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M85 100L85 66" marker-end="url(#mkcausal1)"/><path class="ln" d="M175 100L175 66" marker-end="url(#mkcausal1)"/><path class="ln dash" d="M105 42L153 42" marker-end="url(#mkcausal1)"/><text class="sm" x="129" y="36" text-anchor="middle">?</text><path class="ln" d="M340 64L340 98" marker-end="url(#mkcausal1)"/><path class="ln" d="M430 100L430 66" marker-end="url(#mkcausal1)"/><path class="ln" d="M595 64L595 98" marker-end="url(#mkcausal1)"/><path class="ln" d="M685 64L685 98" marker-end="url(#mkcausal1)"/><path class="ln dash" d="M615 42L663 42" marker-end="url(#mkcausal1)"/><text class="sm" x="639" y="36" text-anchor="middle">?</text><g data-t="Chat" data-d="Treatment."><rect class="b" x="15" y="20" width="90" height="44" rx="10"/><text class="h" x="60" y="46.5" text-anchor="middle">Chat</text></g><g data-t="Engagement" data-d="Causes both. It opens a false path between chat and renewal. Control for it."><rect class="r" x="65" y="100" width="130" height="50" rx="10"/><text class="h" x="130" y="122" text-anchor="middle">Engagement</text><text class="sm" x="130" y="138" text-anchor="middle">confounder: control</text></g><g data-t="Renewal" data-d="Outcome."><rect class="t" x="155" y="20" width="90" height="44" rx="10"/><text class="h" x="200" y="46.5" text-anchor="middle">Renewal</text></g><g data-t="Chat" data-d="Treatment."><rect class="b" x="270" y="20" width="90" height="44" rx="10"/><text class="h" x="315" y="46.5" text-anchor="middle">Chat</text></g><g data-t="Issue solved" data-d="On the path from cause to effect. Controlling for it removes part of the effect you want to measure."><rect class="a" x="320" y="100" width="130" height="50" rx="10"/><text class="h" x="385" y="122" text-anchor="middle">Issue solved</text><text class="sm" x="385" y="138" text-anchor="middle">mediator: leave</text></g><g data-t="Renewal" data-d="Outcome."><rect class="t" x="410" y="20" width="90" height="44" rx="10"/><text class="h" x="455" y="46.5" text-anchor="middle">Renewal</text></g><g data-t="Chat" data-d="Treatment."><rect class="b" x="525" y="20" width="90" height="44" rx="10"/><text class="h" x="570" y="46.5" text-anchor="middle">Chat</text></g><g data-t="Got a survey" data-d="Caused by both. Controlling for it, or selecting on it, creates a false association where none existed."><rect class="r" x="575" y="100" width="130" height="50" rx="10"/><text class="h" x="640" y="122" text-anchor="middle">Got a survey</text><text class="sm" x="640" y="138" text-anchor="middle">collider: never</text></g><g data-t="Renewal" data-d="Outcome."><rect class="t" x="665" y="20" width="90" height="44" rx="10"/><text class="h" x="710" y="46.5" text-anchor="middle">Renewal</text></g></svg><figcaption>Three structures. Whether to control for the middle variable depends on the arrows.</figcaption></figure>
+<p>The <strong>backdoor rule</strong>: control for a set of variables that blocks every path into the treatment, and includes nothing the treatment caused. "Control for everything we have" is a wrong answer.</p>
+<pre data-lang="python" data-file="confound.py"><code>import numpy as np, statsmodels.api as sm
+rng = np.random.default_rng(31)
+n = 200_000
+ols = lambda y, *x: sm.OLS(y, sm.add_constant(np.column_stack(x))).fit().params[1]
+
+engaged = rng.normal(size=n)                                   # confounder
+chat    = (0.8 * engaged + rng.normal(size=n) &gt; 0).astype(float)
+solved  = 0.6 * chat + rng.normal(size=n)                      # mediator
+renew   = 0.5 * solved + 0.2 * chat + 0.7 * engaged + rng.normal(size=n)
+survey  = chat + renew + rng.normal(size=n)                    # collider
+
+print("true total effect: 0.2 + 0.6 x 0.5    = 0.50")
+print(f"no controls                           = {ols(renew, chat):.2f}")
+print(f"control confounder (right)            = {ols(renew, chat, engaged):.2f}")
+print(f"  ... and the mediator                = {ols(renew, chat, engaged, solved):.2f}")
+print(f"  ... and the collider                = {ols(renew, chat, engaged, survey):.2f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>true total effect: 0.2 + 0.6 x 0.5    = 0.50
+no controls                           = 1.19
+control confounder (right)            = 0.49
+  ... and the mediator                = 0.19
+  ... and the collider                = -0.33</code></pre>
+<p>Only one of the four is right. Adding the collider even flips the sign.</p>
+<h2>Five methods, and the assumption behind each</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>You must defend</th>
+<th>Classic use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching, weighting, regression</td>
+<td>Compare like with like on observed variables</td>
+<td>No unmeasured confounders</td>
+<td>Rich customer data</td>
+</tr>
+<tr>
+<td>Difference in differences</td>
+<td>Compare the <em>changes</em> of two groups</td>
+<td>Parallel trends</td>
+<td>A launch in some cities</td>
+</tr>
+<tr>
+<td>Regression discontinuity</td>
+<td>Compare just above and just below a cut-off</td>
+<td>Nobody controls which side they land on</td>
+<td>Credit score rules, discounts from ₹999</td>
+</tr>
+<tr>
+<td>Instrumental variables</td>
+<td>Use something random that nudges the treatment</td>
+<td>It affects the outcome only via the treatment</td>
+<td>Randomised encouragement</td>
+</tr>
+<tr>
+<td>Synthetic control</td>
+<td>Build a weighted twin from untreated units</td>
+<td>The twin would have continued to match</td>
+<td>One city or country treated</td>
+</tr>
+</tbody>
+</table>
+<h3>Matching and propensity scores</h3>
+<p>The <strong>propensity score</strong> is the chance of being treated given what you know. Matching on it, or weighting treated people by <span class="tex">1/e(x)</span> and others by <span class="tex">1/(1-e(x))</span>, balances the observed variables. Check the balance afterwards with standardised mean differences, aiming for below 0.1. Check <strong>overlap</strong> too: if some customers were certain to be treated, there is no one to compare them with. <strong>Doubly robust</strong> estimators combine an outcome model with weighting, and are right if either of the two is right.</p>
+<p>It cannot fix what you did not measure. Always add a sensitivity analysis: how strong would a hidden confounder have to be to erase the effect?</p>
+<h3>Difference in differences</h3>
+<pre data-lang="text" data-file="Example: a loyalty programme launched in Pune, not in Nagpur"><code>Orders per user      Before   After    Change
+Pune (launched)        10       14       +4
+Nagpur (not)            8        9       +1
+
+After only      14 - 9 = 5      wrong: Pune was already higher
+Pune only       14 - 10 = 4     wrong: something lifted both cities
+Difference in differences       4 - 1 = 3</code></pre>
+<p>It assumes that without the launch Pune would have changed by the same amount as Nagpur. Support this with several earlier periods where the two moved together. As a regression, it is the coefficient of (treated × after). Cluster standard errors by city. If units adopt at different times, the ordinary two-way fixed effects regression can mislead, because early adopters act as controls for later ones. Use estimators designed for staggered adoption, such as Callaway and Sant'Anna.</p>
+<h3>Regression discontinuity</h3>
+<p>Orders above ₹999 get free delivery. Customers with baskets of ₹990 and ₹1,010 are nearly the same, so a jump in repeat purchases at ₹999 is the effect of free delivery, <em>for baskets near ₹999</em>. But people add items to reach the threshold, so check whether baskets bunch just above it. If they do, the assumption fails.</p>
+<h3>Instrumental variables</h3>
+<p>An <strong>instrument</strong> affects the treatment, and affects the outcome only through it. With a yes/no instrument <span class="tex">Z</span>, the Wald estimate is</p>
+<div class="texd">\frac{E[Y \mid Z{=}1] - E[Y \mid Z{=}0]}{E[T \mid Z{=}1] - E[T \mid Z{=}0]}</div>
+<p>It gives the effect on <strong>compliers</strong>, those the instrument actually moved. A weak instrument (first-stage F below about 10 is the old rule, and modern advice is much stricter) gives wild answers.</p>
+<pre data-lang="python" data-file="did_iv.py"><code>import numpy as np
+rng = np.random.default_rng(37)
+n = 100_000
+
+# Randomly emailed users are nudged toward an online course. Motivation is never observed.
+motiv = rng.normal(size=n)
+email = rng.integers(0, 2, n)
+took  = (motiv + 0.8 * email + rng.normal(size=n) &gt; 1).astype(float)
+sales = 3.0 * took + 2.0 * motiv + rng.normal(0, 2, n)
+
+naive = sales[took == 1].mean() - sales[took == 0].mean()
+itt   = sales[email == 1].mean() - sales[email == 0].mean()
+first = took[email == 1].mean() - took[email == 0].mean()
+print(f"true effect of the course             3.00")
+print(f"takers minus non-takers               {naive:.2f}   motivation mixed in")
+print(f"effect of being EMAILED (ITT)         {itt:.2f}")
+print(f"share moved by the email              {first:.2f}")
+print(f"instrumental estimate, ITT / share    {itt / first:.2f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>true effect of the course             3.00
+takers minus non-takers               5.24   motivation mixed in
+effect of being EMAILED (ITT)         0.62
+share moved by the email              0.21
+instrumental estimate, ITT / share    3.02</code></pre>
+<h2>A sceptic's checklist</h2>
+<p>Before you believe any observational effect, including your own:</p>
+<ol class="walk">
+<li><strong>State the experiment you wish you had run.</strong> Who, what, when, compared with what? This is called emulating a target trial.</li>
+<li><strong>Draw the graph</strong> and list what you cannot measure.</li>
+<li><strong>Check timing.</strong> Causes must come before effects, and controls before treatment.</li>
+<li><strong>Run a placebo test.</strong> Apply the method where the effect must be zero: an earlier date, an unaffected product.</li>
+<li><strong>Vary the analysis</strong>: other controls, other windows. An effect that appears only in one version is fragile.</li>
+<li><strong>Bound the hidden confounder.</strong></li>
+</ol>
+<div class="say"><h4>Say it in the interview: "how would you measure the effect of a TV campaign?"</h4>
+<p>"You cannot randomise individuals, so I'd randomise regions if marketing agrees: run the ads in some cities and not others, matched on past sales. With few cities I'd use synthetic control or difference in differences. The key assumption is that the treated cities would have kept following their comparison group, so I'd show that over the previous year and run a placebo with a fake start date. If the campaign has already gone national, the evidence is weaker: I'd use a time-series model with predictors that the campaign could not affect, and say plainly that any other event in the same weeks would be mixed in."</p></div>
+<h2>Going deeper</h2>
+<h3>What identification needs, stated precisely</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Assumption</th>
+<th>In symbols</th>
+<th>In words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consistency</td>
+<td><span class="tex">Y = Y(T)</span></td>
+<td>The treatment is well defined: one version of it</td>
+</tr>
+<tr>
+<td>Exchangeability</td>
+<td><span class="tex">Y(1), Y(0) \perp T \mid X</span></td>
+<td>Given <span class="tex">X</span>, treatment is as good as random</td>
+</tr>
+<tr>
+<td>Overlap</td>
+<td><span class="tex">0 &lt; P(T{=}1 \mid X) &lt; 1</span></td>
+<td>Every kind of person could have gone either way</td>
+</tr>
+</tbody>
+</table>
+<p>With all three, <span class="tex">E[Y(1)] = E_X\big[E[Y \mid T{=}1, X]\big]</span>. This is the <strong>adjustment formula</strong>: predict each person's outcome under treatment, then average over <em>everyone's</em> <span class="tex">X</span>. The first assumption fails more often than people expect. "The effect of obesity" is unclear, because losing weight through exercise and through illness are different treatments.</p>
+<h3>Three estimators of the same effect</h3>
+<pre data-lang="python" data-file="aipw.py"><code>import numpy as np
+from sklearn.linear_model import LinearRegression, LogisticRegression
+rng = np.random.default_rng(113)
+
+def run(n=4000):
+    x = rng.normal(size=(n, 2))
+    e = 1 / (1 + np.exp(-(0.8 * x[:, 0] + 0.6 * (x[:, 1] ** 2 - 1)))); t = rng.random(n) &lt; e
+    y = 2.0 * t + 1.5 * x[:, 0] + x[:, 1] ** 2 - x[:, 1] + rng.normal(size=n)         # the outcome bends in x2
+    raw = y[t].mean() - y[~t].mean()
+    good_y, bad_y = np.c_[x, x ** 2], x
+    good_e, bad_e = np.c_[x, x ** 2], x
+    def aipw(Fy, Fe):
+        m1 = LinearRegression().fit(Fy[t], y[t]).predict(Fy); m0 = LinearRegression().fit(Fy[~t], y[~t]).predict(Fy)
+        p = LogisticRegression(C=1e6).fit(Fe, t).predict_proba(Fe)[:, 1]
+        return (m1 - m0).mean(), (t * y / p).mean() - (~t * y / (1 - p)).mean(), (m1 - m0 + t * (y - m1) / p - ~t * (y - m0) / (1 - p)).mean()
+    (o1, w1, d1), (o2, _, d2), (_, w3, d3) = aipw(good_y, good_e), aipw(bad_y, good_e), aipw(good_y, bad_e)
+    _, _, d4 = aipw(bad_y, bad_e)
+    return raw, o1, o2, w1, w3, d1, d2, d3, d4
+r = np.array([run() for _ in range(300)]).mean(0)
+print("true effect 2.00     raw difference %.2f" % r[0])
+print("outcome model        right %.2f   wrong %.2f" % (r[1], r[2]))
+print("weighting            right %.2f   wrong %.2f" % (r[3], r[4]))
+print("doubly robust        both right %.2f   outcome wrong %.2f   weights wrong %.2f   both wrong %.2f" % tuple(r[5:]))</code></pre>
+<pre data-lang="text" data-file="output"><code>true effect 2.00     raw difference 3.75
+outcome model        right 2.00   wrong 2.88
+weighting            right 2.01   wrong 2.89
+doubly robust        both right 2.00   outcome wrong 2.01   weights wrong 2.00   both wrong 2.89</code></pre>
+<p>"Doubly robust" means that one of the two models may be wrong. With both wrong, it is wrong too. <strong>Double machine learning</strong> uses this estimator with flexible models, and <strong>cross-fitting</strong> (predicting each fold with models trained on the others) so that overfitting does not leak into the effect.</p>
+<h3>Deriving difference in differences</h3>
+<p>Write untreated outcomes as <span class="tex">Y_{it}(0) = \alpha_i + \lambda_t + \varepsilon_{it}</span>: a level for each unit and a shock for each period. The change over time removes <span class="tex">\alpha_i</span>. The difference between groups then removes <span class="tex">\lambda_t</span>. What remains is the effect. The method fails precisely when the period shock differs between groups. It also depends on scale: trends that are parallel in rupees are not parallel in logs, unless the levels are equal. Choose the scale before looking.</p>
+<h3>Synthetic control, step by step</h3>
+<ol class="walk">
+<li>Collect the outcome for the treated unit and many untreated ones, over a long period before the change.</li>
+<li>Find weights, not negative and summing to 1, that make the weighted average follow the treated unit <em>before</em> the change.</li>
+<li>Project it forward. The gap afterwards is the effect.</li>
+<li><strong>Placebo in space</strong>: pretend each untreated unit was treated, and compute its gap. Your unit's ratio of after-gap to before-gap should stand out.</li>
+</ol>
+<p>With 19 untreated units, the smallest possible p-value is 1/20 = 0.05. If no combination follows the treated unit well beforehand, stop: the method has nothing to offer.</p>
+<h3>Sensitivity: how strong must a hidden confounder be?</h3>
+<p>The <strong>E-value</strong> is the smallest risk ratio that an unmeasured confounder must have with <em>both</em> treatment and outcome to explain away the result: <span class="tex">E = RR + \sqrt{RR(RR-1)}</span>.</p>
+<pre data-lang="text" data-file="Example: chat users renew 1.3 times as often, after adjustment"><code>E-value = 1.3 + sqrt(1.3 x 0.3) = 1.92
+A hidden factor would need to make chat 1.9 times likelier AND renewal 1.9 times likelier.
+Known drivers such as tenure have ratios of about 1.5, so this result is moderately robust.
+Compare with the strongest confounder you did measure. That is the useful benchmark.</code></pre>
+<h3>Mediation: splitting an effect</h3>
+<p>"Did the redesign work <em>because</em> pages load faster?" You need the direct effect and the effect through load time. Randomising the redesign does <strong>not</strong> randomise load time, so the usual approach of adding it as a control can be biased by anything that affects both speed and conversion. The clean answer is a second experiment that changes load time by itself.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>"We controlled for 50 variables so it is causal."</strong> Causal claims come from design, not from the number of controls.</li>
+<li><strong>Conditioning on something after treatment</strong>: analysing only users who stayed, clicked or replied.</li>
+<li><strong>Reading other coefficients causally.</strong> A regression built to estimate one effect does not give valid effects for its controls (the Table 2 fallacy).</li>
+<li><strong>Feature importance as cause.</strong> A predictive model can use the thermometer to predict the fever.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Causal" data-level="1"><summary><span>Ice cream sales and drownings are correlated. Explain in causal terms.</span></summary>
+<div>
+<p>Hot weather is a confounder: it raises both. Controlling for temperature should remove the association. The general checklist for a correlation is: A causes B, B causes A, a common cause, selection of the sample, or chance.</p></div></details>
+<details class="qa" data-topic="Causal" data-level="2"><summary><span>Premium users have 3 times the engagement of free users. The PM concludes premium features drive engagement. What do you say?</span></summary>
+<div>
+<p>Engaged users are more likely to pay, so the direction may be reversed. Options: a randomised free trial of premium; the days just before and after upgrading compared with similar users who did not upgrade; or an eligibility rule that gives a natural cut-off. A free trial offered at random is cleanest, analysed by offer (intention to treat), not by take-up.</p></div></details>
+<details class="qa" data-topic="Causal" data-level="2"><summary><span>What is the difference between ATE, ATT and CATE?</span></summary>
+<div>
+<p>ATE is the average effect if everyone were treated. ATT is the average for those who actually were. CATE is the average for a subgroup, such as new users. They differ when effects vary and treatment is chosen. For "should we roll it out to all?", you want the ATE. For "was the programme worth it?", the ATT.</p></div></details>
+<details class="qa" data-topic="Causal" data-level="3"><summary><span>Low birth-weight babies of smokers survive better than low birth-weight babies of non-smokers. Is smoking protective?</span></summary>
+<div>
+<p>No. Birth weight is a collider. Low weight can come from smoking or from more serious conditions. Among low-weight babies, those of non-smokers are more likely to have the serious cause. Conditioning on birth weight creates the reversed association. Compare all babies, without splitting by weight.</p></div></details>
+<details class="qa" data-topic="Causal" data-level="3"><summary><span>Parallel trends held before the launch. Does that prove the assumption?</span></summary>
+<div>
+<p>No. The assumption is about what <em>would have</em> happened after the launch, which you cannot observe. Matching earlier trends make it more believable, and a test of prior trends has low power, so "not significant" is weak support. Also look for anything else that happened to one group at the launch date, show an event-study plot, and report how large a violation would overturn the result.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>What you see = effect + selection bias. Every method is an argument about the second term.</li>
+<li>Control for confounders. Leave mediators alone. Never condition on colliders.</li>
+<li>Name the method <em>and</em> the assumption you must defend.</li>
+<li>Placebo tests and sensitivity analysis earn trust.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Hernán and Robins. <a href="https://miguelhernan.org/whatifbook">Causal Inference: What If</a>. Free book. Part I covers randomised and observational studies, effect modification and causal diagrams.</li>
+<li>Peng Ding. <a href="https://arxiv.org/abs/2305.18793">A First Course in Causal Inference</a>. Lecture notes, including the Yule-Simpson paradox and the Berkeley admissions data.</li>
+<li>Hardt and Recht. <a href="https://fairmlbook.org/causal.html">Causality chapter, Fairness and Machine Learning</a>. An accessible route from Berkeley admissions to causal models.</li>
+</ol>

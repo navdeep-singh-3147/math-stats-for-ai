@@ -1,0 +1,155 @@
+<header class="ph">
+<div class="eb">Practice · 1 of 3</div><h1>Study plan</h1>
+<p class="lead">Two tracks: six weeks to build real depth, or twelve days before an interview. Each session has one page to learn, one thing to do with a pen or code, and a check that tells you whether you may move on.</p>
+<div class="meta"><span>6-week track</span><span>12-day track</span></div></header>
+<h2>Find your starting point</h2>
+<p>Answer these five aloud. Give yourself a point only if you can explain <em>why</em>.</p>
+<details class="qa"><summary><span>1. A test is 95% accurate both ways and 1% of people are sick. You test positive. What is the chance you are sick?</span></summary>
+<div>
+<p>About 16%. If you said 95%, start at <a href="#conditional">Conditional probability</a>.</p></div></details>
+<details class="qa"><summary><span>2. What does a p-value of 0.03 mean?</span></summary>
+<div>
+<p>If there were no effect, a result at least this extreme would occur 3% of the time. If you said "3% chance the null is true", start at <a href="#testing">Testing</a>.</p></div></details>
+<details class="qa"><summary><span>3. How many flips until two heads in a row, on average?</span></summary>
+<div>
+<ol start="6">
+<li>If you had no method, start at <a href="#random-variables">Random variables</a>.</li>
+</ol></div></details>
+<details class="qa"><summary><span>4. You randomise by user and analyse clicks per page view. What is wrong?</span></summary>
+<div>
+<p>Views from one user are correlated, so the error bars are too small. Start at <a href="#ab-advanced">A/B testing, the hard parts</a> if this was new.</p></div></details>
+<details class="qa"><summary><span>5. You add a control variable that the treatment itself affects. What happens?</span></summary>
+<div>
+<p>You remove part of the effect, or create bias. See <a href="#causal">Causal inference</a>.</p></div></details>
+<p><strong>0 to 2 points:</strong> the six-week track from week 1. <strong>3 to 4:</strong> start at week 3. <strong>5:</strong> go to <a href="#scenarios">Scenarios</a> and <a href="#drill">Drill mode</a>, and use the pages to fill gaps.</p>
+<h2>Six-week track</h2>
+<p>About 60 to 75 minutes a day, five days a week.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Week</th>
+<th>Pages</th>
+<th>Do this</th>
+<th>Move on when you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#counting">Counting</a>, <a href="#conditional">Conditional</a>, <a href="#random-variables">Random variables</a></td>
+<td>Solve each worked example again from a blank page</td>
+<td>Solve a Bayes problem in counts and in odds, and find an expectation with indicators</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#distributions">Distributions</a>, <a href="#joint">Joint</a>, <a href="#limit-theorems">Limit theorems</a></td>
+<td>Draw the distribution map from memory</td>
+<td>Name the distribution from a story in 10 seconds; say when the CLT fails</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#sampling">Sampling</a>, <a href="#estimation">Estimation</a>, <a href="#intervals">Intervals</a>, <a href="#testing">Testing</a></td>
+<td>Derive one MLE and one sample size by hand</td>
+<td>Explain a p-value and an interval to a friend without a wrong sentence</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#which-test">Which test</a>, <a href="#bayesian">Bayesian</a>, <a href="#regression">Regression</a>, <a href="#time-series">Time series</a></td>
+<td>Rerun <code>ols.py</code> with a new confounder and predict the sign of the bias first</td>
+<td>Say what breaks when each regression assumption fails</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#ab-testing">A/B testing</a>, <a href="#ab-advanced">Hard parts</a>, <a href="#causal">Causal</a></td>
+<td>Design a test for a product you use, and write it on one page</td>
+<td>Defend unit, metric, size, and what you would do if SRM fails</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#ml-stats">ML</a>, <a href="#llm-stats">LLM</a>, <a href="#monte-carlo">Simulation</a>, <a href="#scenarios">Scenarios</a>, <a href="#mock">Mocks</a></td>
+<td>One mock interview aloud each day</td>
+<td>Finish a case in 15 minutes with a decision</td>
+</tr>
+</tbody>
+</table>
+<p>For quant roles, swap week 6's ML and LLM pages for <a href="#processes">Processes</a>, <a href="#puzzles">Puzzles</a> and <a href="#quant-games">Betting games</a>. Do ten minutes of puzzles daily from week 1.</p>
+<h2>Twelve-day track</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Day</th>
+<th>Focus</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#answer-method">How to answer</a>, <a href="#conditional">Conditional</a></td>
+<td>5 Bayes questions in the drill</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#random-variables">Random variables</a></td>
+<td>HH, coupon collector and matching from memory</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#distributions">Distributions</a>, <a href="#limit-theorems">Limit theorems</a></td>
+<td>Six z-values, the Poisson zero trick</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#intervals">Intervals</a>, <a href="#testing">Testing</a></td>
+<td>Size a test aloud: <span class="tex">16\sigma^2/\delta^2</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#which-test">Which test</a>, <a href="#sampling">Sampling</a></td>
+<td>Simpson, Berkson, survivorship: one example each</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#ab-testing">A/B testing</a></td>
+<td>The nine steps from memory</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#ab-advanced">Hard parts</a></td>
+<td>CUPED and interference in one minute each</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#regression">Regression</a></td>
+<td>Assumptions and what breaks</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#causal">Causal</a> or <a href="#ml-stats">ML</a> or <a href="#llm-stats">LLM</a>, by role</td>
+<td>One "say it in the interview" aloud</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#scenarios">Scenarios</a> 1 to 6</td>
+<td>Each in 8 minutes, recorded</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#mock">Mocks</a>, rest of scenarios</td>
+<td>Score yourself with the table</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#formula-sheet">Formula sheet</a>, drill missed questions</td>
+<td>Sleep early</td>
+</tr>
+</tbody>
+</table>
+<h2>Three habits that compound</h2>
+<ol>
+<li><strong>Predict before you compute.</strong> Write a guess first. The gap between guess and answer is where intuition grows.</li>
+<li><strong>Simulate what surprises you.</strong> Ten lines of NumPy settle any argument.</li>
+<li><strong>Explain one idea a day in writing</strong>, in five sentences for someone outside the field. If you cannot, you have found tomorrow's topic.</li>
+</ol>
+<div class="tip"><h4>Make it yours</h4>
+<p>Keep a list of your own examples from work, such as an experiment that misled you, a metric you fixed, or an evaluation with too few cases. Interviewers remember a real story about a small sample much longer than a definition of standard error.</p></div>

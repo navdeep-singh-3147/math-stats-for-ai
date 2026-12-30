@@ -1,0 +1,187 @@
+<header class="ph">
+<div class="eb">Probability · 7 of 8</div><h1>Random walks, Markov chains, Poisson processes</h1>
+<p class="lead">Randomness that unfolds over time. These models answer "will we go broke", "where will users end up", "how many will arrive", and they are the core of quant interviews.</p>
+<div class="meta"><span>1 runnable program</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>You play a game with a 49% chance to win ₹1 and a 51% chance to lose ₹1. You start with ₹50 and stop at ₹100 or at zero. What is your chance of doubling? It feels close to 49%. It is 12%.</p>
+<h2>Markov chains: only the present matters</h2>
+<p>A <strong>Markov chain</strong> moves between states, and the chance of the next state depends only on the current one. You describe it with a <strong>transition matrix</strong> <span class="tex">P</span>, in which row <span class="tex">i</span> lists the probabilities of moving from <span class="tex">i</span> to every state. Each row sums to 1.</p>
+<figure class="ix"><svg viewBox="0 0 760 132" role="img" aria-label="A subscription as a Markov chain, with monthly probabilities."><defs><marker id="mkprocesses1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M200 90L308 90" marker-end="url(#mkprocesses1)"/><text class="sm" x="254" y="84" text-anchor="middle">10%</text><path class="ln" d="M470 90L578 90" marker-end="url(#mkprocesses1)"/><text class="sm" x="524" y="84" text-anchor="middle">15%</text><g data-t="Active" data-d="Paying and using the product. Each month 85% remain active, 10% go quiet, 5% cancel."><rect class="t" x="40" y="60" width="160" height="60" rx="10"/><text class="h" x="120" y="87" text-anchor="middle">Active</text><text class="sm" x="120" y="103" text-anchor="middle">85% stay</text></g><g data-t="Dormant" data-d="Paying but not using. 25% come back, 60% stay dormant, 15% cancel."><rect class="a" x="310" y="60" width="160" height="60" rx="10"/><text class="h" x="390" y="87" text-anchor="middle">Dormant</text><text class="sm" x="390" y="103" text-anchor="middle">60% stay</text></g><g data-t="Cancelled" data-d="An absorbing state: once entered, never left."><rect class="r" x="580" y="60" width="150" height="60" rx="10"/><text class="h" x="655" y="87" text-anchor="middle">Cancelled</text><text class="sm" x="655" y="103" text-anchor="middle">100% stay</text></g></svg><figcaption>A subscription as a Markov chain, with monthly probabilities.</figcaption></figure>
+<p>Two arrows are left out of the picture for clarity: dormant to active (25%), and active straight to cancelled (5%).</p>
+<p>Three questions cover nearly everything you will be asked.</p>
+<ol>
+<li><strong>Where will things be after <span class="tex">k</span> steps?</strong> Multiply by the matrix <span class="tex">k</span> times: <span class="tex">\pi_k = \pi_0 P^k</span>.</li>
+<li><strong>How long until an absorbing state?</strong> First-step equations, as for coin flips. In matrix form, <span class="tex">t = (I - Q)^{-1}\mathbf 1</span>, where <span class="tex">Q</span> is the part of <span class="tex">P</span> between non-absorbing states.</li>
+<li><strong>What is the long-run share of time in each state?</strong> Solve <span class="tex">\pi = \pi P</span>. This is the <strong>stationary distribution</strong>. It exists and is reached from anywhere if the chain is connected and does not cycle with a fixed period.</li>
+</ol>
+<pre data-lang="python" data-file="churn_chain.py"><code>import numpy as np
+P = np.array([[0.85, 0.10, 0.05],        # active
+              [0.25, 0.60, 0.15],        # dormant
+              [0.00, 0.00, 1.00]])       # cancelled
+
+start = np.array([1.0, 0, 0])
+for k in (1, 6, 12):
+    print(f"after {k:2} months:", np.round(start @ np.linalg.matrix_power(P, k), 3))
+
+Q = P[:2, :2]
+life = np.linalg.inv(np.eye(2) - Q) @ np.ones(2)
+print("expected months until cancel: from active %.1f, from dormant %.1f" % tuple(life))
+
+# If a win-back campaign lifts dormant -&gt; active from 25% to 35%
+Q2 = np.array([[0.85, 0.10], [0.35, 0.50]])
+print("with win-back, from active: %.1f months" % (np.linalg.inv(np.eye(2) - Q2) @ np.ones(2))[0])</code></pre>
+<pre data-lang="text" data-file="output"><code>after  1 months: [0.85 0.1  0.05]
+after  6 months: [0.516 0.152 0.332]
+after 12 months: [0.324 0.099 0.576]
+expected months until cancel: from active 14.3, from dormant 11.4
+with win-back, from active: 15.0 months</code></pre>
+<p>By hand, the first-step equations are <span class="tex">A = 1 + 0.85A + 0.10D</span> and <span class="tex">D = 1 + 0.25A + 0.60D</span>. Solving them gives <span class="tex">A = 14.3</span> months and <span class="tex">D = 11.4</span>. The win-back campaign adds about 0.7 months of lifetime per customer, which you can compare with its cost.</p>
+<p>PageRank is the stationary distribution of a random surfer. Language models before neural networks were Markov chains over words. MCMC, on the <a href="#monte-carlo">Simulation</a> page, builds a chain on purpose so that its stationary distribution is the one you want to sample.</p>
+<h2>Random walks and gambler's ruin</h2>
+<p>A <strong>random walk</strong> adds an independent step each time. After <span class="tex">n</span> fair ±1 steps, the average position is 0 and the standard deviation is <span class="tex">\sqrt n</span>. It drifts away from the start, but slowly.</p>
+<p><strong>Gambler's ruin</strong> puts a floor at 0 and a target at <span class="tex">N</span>. Starting from <span class="tex">i</span>, with win probability <span class="tex">p</span> and <span class="tex">q = 1 - p</span>:</p>
+<div class="texd">P(\text{reach } N \text{ before } 0) = \begin{cases} \dfrac{i}{N} &amp; p = \tfrac12 \\[2mm] \dfrac{1 - (q/p)^i}{1 - (q/p)^N} &amp; p \ne \tfrac12 \end{cases}</div>
+<pre data-lang="text" data-file="Example: the opening question"><code>p = 0.49, i = 50, N = 100      q/p = 0.51/0.49 = 1.0408
+(1.0408^50 - 1) / (1.0408^100 - 1) = (7.39 - 1) / (54.6 - 1) = 0.119
+
+Now bet all ₹50 at once instead:   0.49.
+Small bets give the house edge time to work. With a bad game, bet big and leave.</code></pre>
+<div class="w"><header>Simulator · Gambler's ruin<small>a small edge, applied many times</small></header>
+<div class="wb" id="ruinSim"></div></div>
+<p>The expected duration of the fair game is <span class="tex">i(N - i)</span>: from 50 to 0 or 100 takes 2,500 bets on average.</p>
+<h2>Martingales: fair games and the stopping trick</h2>
+<p>A <strong>martingale</strong> is a process whose expected next value equals its current value: a fair game. The <strong>optional stopping theorem</strong> says that if you stop by a sensible rule (bounded, or with bounded wealth), your expected value at the stop equals your starting value. No betting system beats a fair game.</p>
+<p>This turns hard questions into one line.</p>
+<pre data-lang="text" data-file="Example: ruin in a fair game, without solving a recursion"><code>Your wealth is a martingale, starting at i. You stop at 0 or N.
+i = E[wealth at stop] = N x P(reach N) + 0 x P(ruin)
+P(reach N) = i / N
+
+How long does it take?  (position² - time) is also a martingale. Start at 0, stop at -a or +b.
+P(hit b) = a/(a+b), so E[T] = E[position²] = a² · b/(a+b) + b² · a/(a+b) = ab</code></pre>
+<p>It also solves pattern waiting times. For HTH, a fair casino where a new gambler bets ₹1 on the pattern at every flip shows that the expected time is the sum of <span class="tex">2^k</span> over each length <span class="tex">k</span> where the pattern's start matches its end: HTH overlaps with itself at lengths 1 and 3, so <span class="tex">2 + 8 = 10</span> flips. HHH gives <span class="tex">2 + 4 + 8 = 14</span>, and HTT gives <span class="tex">8</span>.</p>
+<h2>Poisson processes</h2>
+<p>Events arrive one at a time, independently, at a constant average rate <span class="tex">\lambda</span>. Four facts answer most questions:</p>
+<ol>
+<li>The count in a window of length <span class="tex">t</span> is Poisson with mean <span class="tex">\lambda t</span>.</li>
+<li>Gaps between events are independent and exponential with mean <span class="tex">1/\lambda</span>.</li>
+<li><strong>Merging and splitting</strong> independent streams gives Poisson streams. Rates add, or are multiplied by the share.</li>
+<li>Given that <span class="tex">n</span> events happened in a window, their times are <span class="tex">n</span> independent uniform points.</li>
+</ol>
+<pre data-lang="text" data-file="Example: riders and drivers"><code>Riders request at 12 per hour, drivers become free at 8 per hour, independent Poisson.
+P(next event is a rider)          12 / (12 + 8) = 0.6
+P(next three events are riders)   0.6³ = 0.216
+Expected time to the next event   60 / 20 = 3 minutes
+P(no driver in 15 minutes)        e^(-8 x 0.25) = e^(-2) = 13.5%</code></pre>
+<h3>Queues: why 95% busy means long waits</h3>
+<p>For one server with Poisson arrivals at rate <span class="tex">\lambda</span> and exponential service at rate <span class="tex">\mu</span> (an M/M/1 queue), let the utilisation be <span class="tex">\rho = \lambda/\mu</span>. The average time in the system is</p>
+<div class="texd">W = \frac{1}{\mu - \lambda} = \frac{1/\mu}{1 - \rho}</div>
+<p>At 50% busy, requests take twice their service time. At 90%, ten times. At 95%, twenty times. <strong>Little's law</strong>, <span class="tex">L = \lambda W</span>, links the average number in the system to the arrival rate and the average time, and holds for any stable queue. Both appear in ML system design rounds when you size a model server.</p>
+<h2>Brownian motion, briefly</h2>
+<p>Shrink the steps of a random walk and speed them up, and you get <strong>Brownian motion</strong> <span class="tex">W_t</span>: continuous, with <span class="tex">W_t - W_s</span> normal, mean 0 and variance <span class="tex">t - s</span>, independent over separate intervals. Quant interviews ask for three facts.</p>
+<ul>
+<li><span class="tex">\mathrm{Cov}(W_s, W_t) = \min(s, t)</span>.</li>
+<li><strong>Reflection principle:</strong> <span class="tex">P(\max_{s \le t} W_s \ge a) = 2P(W_t \ge a)</span>. After first touching <span class="tex">a</span>, the path is equally likely to end above or below it.</li>
+<li>Volatility scales with <span class="tex">\sqrt{t}</span>. A daily volatility of 1% is <span class="tex">1\% \times \sqrt{252} \approx 15.9\%</span> a year.</li>
+</ul>
+<div class="say"><h4>Say it in the interview: "what is a Markov chain and where would you use one?"</h4>
+<p>"It is a model of something that moves between states, where the next move depends only on where it is now. I would use one for customer lifecycle: active, dormant, cancelled. From the monthly transition rates I can compute expected lifetime and see which transition is worth improving. The assumption to check is that history does not matter. If a customer dormant for six months is less likely to return than one dormant for one, I would split dormant into several states."</p></div>
+<h2>Going deeper</h2>
+<h3>Solving gambler's ruin yourself</h3>
+<ol class="walk">
+<li>Let <span class="tex">h_i</span> be the chance of reaching <span class="tex">N</span> from <span class="tex">i</span>. One step ahead: <span class="tex">h_i = p\,h_{i+1} + q\,h_{i-1}</span>.</li>
+<li>Rewrite as differences: <span class="tex">h_{i+1} - h_i = \frac qp (h_i - h_{i-1})</span>. Each step's gain is the previous one times <span class="tex">q/p</span>.</li>
+<li>With <span class="tex">d = h_1 - h_0 = h_1</span>, sum the geometric series: <span class="tex">h_i = d\,\frac{1-(q/p)^i}{1-(q/p)}</span>.</li>
+<li>Use <span class="tex">h_N = 1</span> to find <span class="tex">d</span>. The terms cancel to give <span class="tex">\frac{1-(q/p)^i}{1-(q/p)^N}</span>.</li>
+</ol>
+<h3>Classifying states</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Irreducible</td>
+<td>Every state can be reached from every other</td>
+<td>Weather</td>
+</tr>
+<tr>
+<td>Periodic</td>
+<td>Returns happen only at multiples of some number</td>
+<td>A walk that alternates even and odd</td>
+</tr>
+<tr>
+<td>Transient</td>
+<td>You may leave and never come back</td>
+<td>"Active" when cancelling is permanent</td>
+</tr>
+<tr>
+<td>Recurrent</td>
+<td>You return with certainty</td>
+<td>Any state of a finite connected chain</td>
+</tr>
+</tbody>
+</table>
+<p>A finite chain that is irreducible and aperiodic has exactly one stationary distribution, and reaches it from any start. The mean time to return to state <span class="tex">i</span> is <span class="tex">1/\pi_i</span>.</p>
+<pre data-lang="text" data-file="Example: use the return time directly"><code>A page's stationary share under a random surfer is 0.002.
+The surfer comes back to it every 1/0.002 = 500 clicks on average.
+
+A knight moves at random on a chessboard, starting in a corner. Expected moves to return?
+For a random walk on a graph, π_i = (moves available at i) / (sum over all squares).
+Corner: 2 moves.  Whole board: 336.   Return time = 336/2 = 168 moves.</code></pre>
+<h3>How quickly does it settle?</h3>
+<p>The second-largest eigenvalue of <span class="tex">P</span>, in absolute size, sets the speed. Distance from the stationary distribution shrinks by that factor each step. For the sunny/rainy chain in the practice section, the eigenvalues are 1 and 0.4, so after 5 days the starting weather matters only <span class="tex">0.4^5 = 1\%</span>. PageRank's damping factor of 0.85 guarantees that this value is at most 0.85, which is why it converges in a few dozen steps.</p>
+<h3>Checking the Markov assumption</h3>
+<p>Compare the chance of the next state given the current one, with the chance given the last two. If "dormant, came from active" and "dormant, came from dormant" have different return rates, one step of memory is not enough. The usual fix is to <strong>enlarge the state</strong> until the future depends only on it, for example by splitting dormant into "1 month" and "2 or more".</p>
+<h3>Deriving the Poisson process facts</h3>
+<p>The first gap exceeds <span class="tex">t</span> exactly when no events fall in <span class="tex">[0,t]</span>, so <span class="tex">P(T &gt; t) = e^{-\lambda t}</span>, which is exponential. Because separate intervals are independent, the process starts afresh after each event, so the gaps are independent too. Given one event in <span class="tex">[0, t]</span>, the chance that it came before <span class="tex">s</span> is</p>
+<div class="texd">\frac{P(1\text{ in }[0,s])\,P(0\text{ in }[s,t])}{P(1\text{ in }[0,t])} = \frac{\lambda s e^{-\lambda s}\cdot e^{-\lambda(t-s)}}{\lambda t e^{-\lambda t}} = \frac st</div>
+<p>That is uniform, which explains the "arrival times are uniform given the count" trick.</p>
+<h3>Queues with uneven service times</h3>
+<p>The M/M/1 formula assumes exponential service. For any service-time distribution (M/G/1), the mean wait before service starts is</p>
+<div class="texd">W_q = \frac{\rho}{1-\rho}\cdot\frac{1 + c^2}{2}\cdot\frac1\mu</div>
+<p>where <span class="tex">c</span> is the standard deviation of the service time over its mean. Fixed service times (<span class="tex">c=0</span>) halve the wait compared with exponential ones (<span class="tex">c=1</span>).</p>
+<pre data-lang="text" data-file="Example: an LLM endpoint at 80% load, mean service time 2 seconds"><code>All requests alike (c = 0)              0.8/0.2 x 0.5 x 2 = 4 s waiting
+Exponential (c = 1)                     0.8/0.2 x 1.0 x 2 = 8 s
+A few very long generations (c = 3)     0.8/0.2 x 5.0 x 2 = 40 s
+Same average load. Moving long requests to their own queue is worth more than another server.</code></pre>
+<h3>Itô's lemma in one paragraph</h3>
+<p>For Brownian motion, <span class="tex">(dW)^2</span> behaves like <span class="tex">dt</span> and does not vanish. So for a function <span class="tex">f(W, t)</span>, the usual chain rule gains an extra term: <span class="tex">df = f_t\,dt + f_W\,dW + \frac12 f_{WW}\,dt</span>. If a price follows <span class="tex">dS = \mu S\,dt + \sigma S\,dW</span>, then <span class="tex">d(\ln S) = (\mu - \frac{\sigma^2}{2})dt + \sigma\,dW</span>. The typical growth rate is lower than the average by <span class="tex">\sigma^2/2</span>, called <strong>volatility drag</strong>. A stock that gains 50% and then loses 50% has an average return of zero and is down 25%.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Assuming the walk returns quickly.</strong> A fair one-dimensional walk returns to its start with probability 1, but the expected time to return is infinite. In three dimensions it returns only about 34% of the time.</li>
+<li><strong>Applying optional stopping to a doubling strategy.</strong> "Double after each loss until you win" seems to break the theorem. It needs unlimited money and time, which violates its conditions.</li>
+<li><strong>Using a stationary distribution with absorbing states.</strong> Eventually everyone cancels. Ask for lifetimes instead.</li>
+<li><strong>Assuming a constant rate.</strong> Traffic has daily cycles. Use a rate <span class="tex">\lambda(t)</span> that varies with time.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Processes" data-level="1"><summary><span>Customers arrive at 10 per hour as a Poisson process. What is the chance of a 15-minute gap with no arrivals?</span></summary>
+<div>
+<p><span class="tex">e^{-10 \times 0.25} = e^{-2.5} = 8.2\%</span>.</p></div></details>
+<details class="qa" data-topic="Processes" data-level="2"><summary><span>An ant starts at a corner of a cube and moves to a random neighbouring corner each minute. How long until it reaches the opposite corner?</span></summary>
+<div>
+<p>10 minutes. Group corners by distance from the target: 3 (start), 2, 1, 0. <span class="tex">E_3 = 1 + E_2</span>. <span class="tex">E_2 = 1 + \frac23 E_1 + \frac13 E_3</span>. <span class="tex">E_1 = 1 + \frac13(0) + \frac23 E_2</span>. Solving gives <span class="tex">E_1 = 7</span>, <span class="tex">E_2 = 9</span>, <span class="tex">E_3 = 10</span>. Grouping by symmetry turns 8 states into 3.</p></div></details>
+<details class="qa" data-topic="Processes" data-level="2"><summary><span>It is sunny or rainy. After sun, tomorrow is sunny 80% of the time. After rain, sunny 40%. What share of days is sunny in the long run?</span></summary>
+<div>
+<p>In balance, the flow out of sun equals the flow in: <span class="tex">0.2 s = 0.4 (1 - s)</span>, so <span class="tex">s = 2/3</span>. Checking flows between two states is quicker than solving the matrix equation.</p></div></details>
+<details class="qa" data-topic="Processes" data-level="3"><summary><span>You and I alternately flip a coin until someone gets heads, and you go first. What is your chance of winning? What if there are three players?</span></summary>
+<div>
+<p>You win now with probability 1/2. Otherwise both of us must get tails (1/4) for you to be back where you started: <span class="tex">w = \frac12 + \frac14 w</span>, so <span class="tex">w = 2/3</span>. With three players each one is half as likely to win as the player before, so the chances are <span class="tex">4/7</span>, <span class="tex">2/7</span> and <span class="tex">1/7</span>. That ratio argument is quicker than solving an equation for each player.</p></div></details>
+<details class="qa" data-topic="Processes" data-level="3"><summary><span>A drunk man is 1 step from a cliff. He steps toward it with probability 1/3 and away with probability 2/3. What is the chance he ever falls?</span></summary>
+<div>
+<p>Let <span class="tex">x</span> be the chance of ever moving one step closer. <span class="tex">x = \frac13 + \frac23 x^2</span>, because after a step away he must come closer twice. The roots are 1 and 1/2. As he drifts away on average, the answer is 1/2. In general it is <span class="tex">q/p</span> when <span class="tex">p &gt; q</span>.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Define the state as exactly what the future depends on, then write one-step equations.</li>
+<li>A small negative edge is nearly certain ruin over many bets.</li>
+<li>Fair game plus sensible stopping: expected end equals start.</li>
+<li>Queue delay grows like <span class="tex">1/(1-\rho)</span>, so high utilisation is expensive.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Blitzstein and Hwang. <a href="http://probabilitybook.net">Introduction to Probability</a>. Chapter 11 (Markov chains) and Chapter 13 (Poisson processes).</li>
+<li>Exponent. <a href="https://www.tryexponent.com/blog/quant-researcher-interview-guide">Quant researcher interview guide</a>. 2026. Built from candidate reports; probability and statistics is one of its six question areas.</li>
+</ol>

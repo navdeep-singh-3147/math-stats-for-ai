@@ -1,0 +1,259 @@
+<header class="ph">
+<div class="eb">Statistics · 1 of 8</div><h1>Sampling, bias and paradoxes</h1>
+<p class="lead">Most wrong conclusions come from how the data was collected, not from the formula applied to it. This page covers describing data honestly, the ways a sample can mislead, missing data, and the three paradoxes interviewers love.</p>
+<div class="meta"><span>1 runnable program</span></div></header>
+<h2>The question behind this page</h2>
+<p>Your app's in-product survey shows 4.6 out of 5 satisfaction, from 200,000 responses. Your CEO wants to announce it. What do you say? A large sample does not help here. People who had already left the app never saw the survey.</p>
+<h2>Describe data before you test it</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Measure</th>
+<th>What it tells you</th>
+<th>When it misleads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td>Total divided by count. The right one for revenue.</td>
+<td>A few extreme values move it</td>
+</tr>
+<tr>
+<td>Median</td>
+<td>The middle value. The typical user.</td>
+<td>Hides changes in the tail</td>
+</tr>
+<tr>
+<td>Percentiles (p90, p99)</td>
+<td>Experience of the worst-off</td>
+<td>Noisy when few points lie beyond it</td>
+</tr>
+<tr>
+<td>Standard deviation</td>
+<td>Typical distance from the mean</td>
+<td>Inflated by outliers</td>
+</tr>
+<tr>
+<td>IQR, p75 − p25</td>
+<td>Spread of the middle half</td>
+<td>Ignores the tails</td>
+</tr>
+<tr>
+<td>Skewness</td>
+<td>Which side the long tail is on</td>
+<td>Hard to estimate from small samples</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: mean or median?"><code>Ten salaries in ₹ lakh: 8, 9, 9, 10, 10, 11, 11, 12, 12, 108
+Mean   = 200 / 10 = 20.0      nobody earns close to this
+Median = (10 + 11) / 2 = 10.5
+"What will payroll cost for 100 people like this?"  Use the mean.
+"What does a typical employee earn?"                Use the median.</code></pre>
+<h3>Outliers</h3>
+<p>Do not delete a value because it is inconvenient. Ask what it is.</p>
+<ol class="walk">
+<li><strong>An error</strong> (age 999, a duplicated event): fix or remove it, and write down the rule.</li>
+<li><strong>A different population</strong> (a bot, an internal test account): exclude the <em>population</em> with a rule that applies to everyone equally.</li>
+<li><strong>Real but rare</strong> (a ₹5 lakh order): keep it. Cap it for the test, report both, or use a robust method.</li>
+</ol>
+<p>In an A/B test, the rule must be set before looking at the results and applied the same way to both groups.</p>
+<h2>Ways a sample can lie</h2>
+<figure class="ix"><svg viewBox="0 0 760 116" role="img" aria-label="Where bias enters, from the whole population down to your conclusion. Click each stage."><defs><marker id="mksampling1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M145 72L163 72" marker-end="url(#mksampling1)"/><path class="ln" d="M295 72L313 72" marker-end="url(#mksampling1)"/><path class="ln" d="M445 72L463 72" marker-end="url(#mksampling1)"/><path class="ln" d="M595 72L613 72" marker-end="url(#mksampling1)"/><g data-t="Population" data-d="All customers, including those who left, never signed up, or do not answer surveys."><rect class="b" x="15" y="40" width="130" height="64" rx="10"/><text class="h" x="80" y="69" text-anchor="middle">Population</text><text class="sm" x="80" y="85" text-anchor="middle">who you care about</text></g><g data-t="Reachable" data-d="Those your method can reach. An app survey misses web-only users and people who uninstalled."><rect class="a" x="165" y="40" width="130" height="64" rx="10"/><text class="h" x="230" y="69" text-anchor="middle">Reachable</text><text class="sm" x="230" y="85" text-anchor="middle">coverage bias</text></g><g data-t="Responded" data-d="Those who answer. Very happy and very angry people reply more often."><rect class="a" x="315" y="40" width="130" height="64" rx="10"/><text class="h" x="380" y="69" text-anchor="middle">Responded</text><text class="sm" x="380" y="85" text-anchor="middle">non-response</text></g><g data-t="Still there" data-d="Those who remain when you look. Churned users have gone from the active table."><rect class="r" x="465" y="40" width="130" height="64" rx="10"/><text class="h" x="530" y="69" text-anchor="middle">Still there</text><text class="sm" x="530" y="85" text-anchor="middle">survivorship</text></g><g data-t="Analysed" data-d="Those who pass your joins and filters. An inner join silently drops people with no orders."><rect class="t" x="615" y="40" width="130" height="64" rx="10"/><text class="h" x="680" y="69" text-anchor="middle">Analysed</text><text class="sm" x="680" y="85" text-anchor="middle">your filters</text></g></svg><figcaption>Where bias enters, from the whole population down to your conclusion. Click each stage.</figcaption></figure>
+<ul>
+<li><strong>Selection bias</strong>: who gets into the data depends on the thing you are measuring. Reviews are written by people with strong opinions.</li>
+<li><strong>Survivorship bias</strong>: you see only what survived. The classic story is Abraham Wald in the Second World War, who advised looking at where returning aircraft had <em>no</em> damage, because planes hit there did not return. Microsoft's experimentation team uses this example to explain missing users in A/B tests<span class="cite" data-r="1"></span>.</li>
+<li><strong>Length bias</strong>: longer things are more likely to be caught when you look at one moment. A snapshot of open support tickets over-represents the slow ones.</li>
+<li><strong>Measurement bias</strong>: the instrument is off, for example an event that fires twice on Android.</li>
+</ul>
+<p>A bigger sample makes a biased estimate <em>more precisely wrong</em>. Error has two parts:</p>
+<div class="texd">\text{MSE} = \text{bias}^2 + \text{variance}</div>
+<p>Only the variance shrinks with <span class="tex">n</span>.</p>
+<div class="say"><h4>Say it in the interview: the 4.6 survey</h4>
+<p>"I would not publish it as customer satisfaction. The respondents are current, engaged users who chose to answer. The people we most need to hear from have left. The large count makes the number precise but not representative. I would call it 'satisfaction among active users who responded', report the response rate, and check it by sending a short survey to a random sample that includes churned users, following up with those who do not reply."</p></div>
+<h2>Sampling designs</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Design</th>
+<th>How</th>
+<th>Good for</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple random</td>
+<td>Everyone equally likely</td>
+<td>The default</td>
+<td>Small groups may be missed</td>
+</tr>
+<tr>
+<td>Stratified</td>
+<td>Random sample within each group</td>
+<td>Guarantees each group, lowers variance</td>
+<td>Weight back to true shares</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>Pick whole groups (stores, cities)</td>
+<td>Cheaper field work</td>
+<td>Larger errors, since members are alike</td>
+</tr>
+<tr>
+<td>Systematic</td>
+<td>Every <span class="tex">k</span>-th item</td>
+<td>Production lines, logs</td>
+<td>Hidden cycles that match <span class="tex">k</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: why stratify a labelling budget"><code>You want a fraud model's precision and recall from 1,000 hand labels. 0.5% of orders are fraud.
+Simple random: about 5 fraud cases. Recall is unmeasurable.
+Stratified:    500 from high scores, 500 from low scores.
+               Then weight each label by (group size / number sampled) to undo the design.</code></pre>
+<h2>Missing data</h2>
+<p>Ask <em>why</em> it is missing, since that decides what is safe.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Safe approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCAR</td>
+<td>Missing completely at random</td>
+<td>A random 1% of logs lost</td>
+<td>Dropping rows is unbiased, only wasteful</td>
+</tr>
+<tr>
+<td>MAR</td>
+<td>Depends on things you observe</td>
+<td>Older devices send less data, and you know the device</td>
+<td>Impute or weight using those variables</td>
+</tr>
+<tr>
+<td>MNAR</td>
+<td>Depends on the missing value itself</td>
+<td>High earners skip the income question</td>
+<td>No purely statistical fix. Model the cause or run a sensitivity analysis</td>
+</tr>
+</tbody>
+</table>
+<p>Filling in the mean shrinks the variance and weakens correlations. <strong>Multiple imputation</strong> fills the gaps several times with plausible random values, analyses each version, and combines them so the extra uncertainty is counted. For prediction, a "was missing" flag is often informative in itself.</p>
+<h2>Three paradoxes</h2>
+<h3>Simpson's paradox: the trend reverses when you combine groups</h3>
+<p>The best-known real case is graduate admissions at Berkeley in 1973. Across the university about 44% of men and 35% of women were admitted. Department by department, most showed no significant bias against women, and a few admitted women at higher rates<span class="cite" data-r="2"></span>. Women had applied more to departments that were hard for anyone to get into.</p>
+<p>Here is the same pattern in product data.</p>
+<pre data-lang="python" data-file="simpson.py"><code>data = {                    #  (buyers, visitors)
+    "new users":       {"old page": (100, 2000), "new page": (480, 8000)},
+    "returning users": {"old page": (1600, 8000), "new page": (420, 2000)},
+}
+tot = {"old page": [0, 0], "new page": [0, 0]}
+for group, arms in data.items():
+    for arm, (b, v) in arms.items():
+        tot[arm][0] += b; tot[arm][1] += v
+        print(f"{group:16} {arm}: {b / v:6.1%}")
+for arm, (b, v) in tot.items():
+    print(f"{'everyone':16} {arm}: {b / v:6.1%}")
+
+# compare like with like: weight each group by its share of all visitors
+share = {g: sum(v for _, v in arms.values()) / 20000 for g, arms in data.items()}
+for arm in tot:
+    print(f"{'adjusted':16} {arm}: {sum(share[g] * data[g][arm][0] / data[g][arm][1] for g in data):6.1%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>new users        old page:   5.0%
+new users        new page:   6.0%
+returning users  old page:  20.0%
+returning users  new page:  21.0%
+everyone         old page:  17.0%
+everyone         new page:   9.0%
+adjusted         old page:  12.5%
+adjusted         new page:  13.5%</code></pre>
+<p>The new page wins in both groups and loses overall, because it was shown mostly to new users, who buy less. The lurking variable, user type, affects both who sees the page and whether they buy.</p>
+<p><strong>Which number should you believe?</strong> It depends on cause, not on arithmetic. If the third variable comes <em>before</em> the treatment and affects both (user type), use the groups. If it is a <em>result</em> of the treatment (for example, "added to cart"), do not split by it, because you would remove part of the effect. Randomisation avoids the problem, since groups are then balanced on average.</p>
+<h3>Berkson's paradox: selection creates a false correlation</h3>
+<pre data-lang="text" data-file="Example: &quot;our hires show no link between test score and interview score&quot;"><code>Among all applicants, test and interview scores are unrelated.
+You hire when the SUM is high.
+Among hires: a low test score implies a high interview score, or they would not be there.
+So among hires the two look NEGATIVELY correlated.
+Conclusion "the test is useless" is wrong. You are looking only at people it already filtered.</code></pre>
+<p>This is also called restriction of range. It appears whenever you analyse only admitted, approved, clicked or hospitalised cases.</p>
+<h3>Regression to the mean</h3>
+<p>Extreme values are followed by more ordinary ones. It is explained with numbers on the <a href="#joint">Joint distributions</a> page. Suspect it whenever a group was <em>chosen because</em> it was extreme.</p>
+<h2>Going deeper</h2>
+<h3>Weighting back: inverse probability weights</h3>
+<p>If unit <span class="tex">i</span> was sampled with probability <span class="tex">\pi_i</span>, count it as <span class="tex">1/\pi_i</span> people. The estimate of a total is <span class="tex">\sum y_i/\pi_i</span> (Horvitz-Thompson). It is unbiased for any design in which every unit had some chance of selection, and it cannot be repaired for units that had none.</p>
+<pre data-lang="text" data-file="Example: undo an oversample"><code>You surveyed 500 enterprise customers (of 1,000) and 500 small ones (of 99,000).
+Satisfied: 80% of enterprise, 60% of small.
+Unweighted    (400 + 300)/1000 = 70%       describes nobody
+Weighted      0.01 x 80% + 0.99 x 60% = 60.2%
+
+The price of unequal weights: effective sample = (Σw)²/Σw²
+Weights 2 and 198:  (1000 + 99000)² / (500 x 4 + 500 x 39204) = 10¹⁰/19,604,000 = 510
+For the overall average, your 1,000 responses are worth 510.</code></pre>
+<h3>Allocating a sample between strata</h3>
+<p>To minimise the variance of the overall mean, sample each group in proportion to <strong>size × standard deviation</strong> (Neyman allocation), not size alone. If costs differ, divide by the square root of the cost. A group of tiny size and huge spread, such as the largest customers in a revenue estimate, deserves far more than its share. At the limit, take all of them.</p>
+<h3>Raking: matching several margins at once</h3>
+<p>A survey may be off on age, gender <em>and</em> region, and you may know only each total, not their combinations. <strong>Raking</strong> adjusts the weights to match age, then gender, then region, and repeats until all fit. It assumes that within a cell, those who answered resemble those who did not. When non-response depends on the answer itself, as with political or satisfaction surveys, weighting can make the numbers look right and still be wrong.</p>
+<h3>Simpson's paradox: the decision rule</h3>
+<ol class="walk">
+<li>Draw the causal graph of treatment, outcome and the third variable.</li>
+<li>If the third variable is a <strong>common cause</strong>, adjust: use the within-group numbers, averaged over the population's mix.</li>
+<li>If it lies <strong>between</strong> treatment and outcome, do not adjust for the total effect.</li>
+<li>If it is a <strong>consequence</strong> of both, never adjust.</li>
+</ol>
+<pre data-lang="text" data-file="Example: identical tables, opposite answers"><code>                          Drug       No drug
+Group 1                   81/87      234/270      93% vs 87%
+Group 2                  192/263      55/80       73% vs 69%
+Overall                  273/350     289/350      78% vs 83%
+
+If the third variable is SEX (fixed before treatment): the drug helps. Use the rows.
+If it is BLOOD PRESSURE AFTER treatment, and the drug works partly by changing it:
+the overall row is the total effect, and the drug harms.
+The arithmetic is the same. Only the story tells you which to use.</code></pre>
+<h3>Big data does not rescue a biased sample</h3>
+<p>The error of a sample mean can be written as (data defect correlation) × (difficulty of the problem) × <span class="tex">\sqrt{(N-n)/n}</span>, a decomposition due to Xiao-Li Meng. If being in the data is even slightly correlated with the outcome, the effective sample size collapses.</p>
+<pre data-lang="text" data-file="Example: how small a correlation ruins a huge sample"><code>Population N = 100 million. You have data on n = 10 million (10%).
+Correlation between "is in the data" and the outcome: 0.01
+Effective size = n/(N - n) x 1/ρ² = 0.111 x 10,000 = 1,111
+Ten million self-selected records are worth about 1,100 random ones.</code></pre>
+<h2>Traps</h2>
+<ul>
+<li><strong>"We have the full population, so no uncertainty."</strong> You usually want to say something about next month's users, so this month is still a sample.</li>
+<li><strong>Averaging percentiles.</strong> The p99 of the day is not the average of 24 hourly p99s. Merge histograms or sketches instead.</li>
+<li><strong>Rows as people.</strong> 1 million events from 10,000 users is a sample of 10,000.</li>
+<li><strong>Splitting until something reverses.</strong> Simpson's paradox is a reason to think about cause, not to slice at will.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Sampling" data-level="1"><summary><span>A streaming app reports that users who enable downloads watch 40% more. Should it push downloads?</span></summary>
+<div>
+<p>Not on this evidence. Heavy watchers and travellers choose downloads, so the direction may run from engagement to downloads. I would run a randomised prompt, and compare all prompted users with all unprompted ones, whether or not they enabled downloads.</p></div></details>
+<details class="qa" data-topic="Sampling" data-level="2"><summary><span>Average delivery time improved in every city, yet the national average got worse. How?</span></summary>
+<div>
+<p>The mix shifted: more orders now come from slow cities. Report the change in two parts. Rate effect: each city's change at the old mix. Mix effect: the change in shares at the old speeds. Growth into harder areas is not a failure of operations.</p></div></details>
+<details class="qa" data-topic="Sampling" data-level="2"><summary><span>You want the average number of children per family and you ask students at a school. What is wrong?</span></summary>
+<div>
+<p>Families with more children are more likely to be sampled (a family with 4 children has up to 4 chances), and families with none are never sampled. Weight each answer by <span class="tex">1/\text{children}</span> to correct the first. Nothing in the data corrects the second.</p></div></details>
+<details class="qa" data-topic="Sampling" data-level="2"><summary><span>A dashboard has 15% missing values for household income. What do you do?</span></summary>
+<div>
+<p>First find out why: compare rows with and without income on everything else you know. If missingness relates to observed variables, use multiple imputation or weighting. If people hide high incomes, no method can recover that from the data alone, so I would show how results change under different assumptions. I would add a missing flag for prediction, and never silently fill the mean.</p></div></details>
+<details class="qa" data-topic="Sampling" data-level="3"><summary><span>How would you estimate how many fish are in a lake? Or how many distinct bugs are in a codebase?</span></summary>
+<div>
+<p>Capture and recapture. Mark 100 fish and release them. Catch 80 later and find 16 marked. The marked share is 20%, so the estimate is <span class="tex">100 \times 80 / 16 = 500</span>. For bugs: reviewer A finds 20, reviewer B finds 15, and 10 are common, so the estimate is <span class="tex">20 \times 15/10 = 30</span>. It assumes independent catches. If some bugs are easy for everyone, the overlap is too high and the true total is higher than the estimate.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Ask who is missing before asking what the average is.</li>
+<li>More data reduces variance, never bias.</li>
+<li>For Simpson's paradox, use the causal story to decide whether to split.</li>
+<li>Conditioning on a selected group can invent a correlation.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Microsoft Experimentation Platform. <a href="https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/">Diagnosing sample ratio mismatch in A/B testing</a>. Opens with Wald and the missing planes, then applies the idea to missing users.</li>
+<li>Dong, Cai and Zhao. <a href="https://philsci-archive.pitt.edu/23815/1/Dong_Cai_Zhao_SP%20beyond%20confounding.pdf">Simpson's paradox beyond confounding</a>. Summarises the 1973 figures from Bickel, Hammel and O'Connell, "Sex bias in graduate admissions", Science 187 (1975).</li>
+</ol>

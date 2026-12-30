@@ -1,0 +1,261 @@
+<header class="ph">
+<div class="eb">Statistics · 2 of 8</div><h1>Estimation and likelihood</h1>
+<p class="lead">How to turn data into a best guess for an unknown quantity, how to say which guess is better, and why maximum likelihood is the idea under almost every model you train, from logistic regression to language models.</p>
+<div class="meta"><span>1 runnable program</span></div></header>
+<h2>The question behind this page</h2>
+<p>"Why do we minimise cross-entropy when we train a classifier?" Many ML candidates say "it works well". The full answer is one sentence: it is maximum likelihood for a categorical outcome. This page builds up to that sentence.</p>
+<h2>Estimators, and what makes one good</h2>
+<p>A <strong>parameter</strong> is the unknown truth, such as the real conversion rate <span class="tex">p</span>. An <strong>estimator</strong> is a rule that turns data into a guess, such as "buyers divided by visitors". The guess itself is an <strong>estimate</strong>.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Property</th>
+<th>Plain meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unbiased</td>
+<td>Right on average over many samples</td>
+<td><span class="tex">\bar X</span> for the mean</td>
+</tr>
+<tr>
+<td>Low variance</td>
+<td>Changes little between samples</td>
+<td><span class="tex">\bar X</span> has variance <span class="tex">\sigma^2/n</span></td>
+</tr>
+<tr>
+<td>Consistent</td>
+<td>Gets to the truth as data grows</td>
+<td>Nearly every estimator you use</td>
+</tr>
+<tr>
+<td>Efficient</td>
+<td>Smallest possible variance among unbiased ones</td>
+<td><span class="tex">\bar X</span> for normal data</td>
+</tr>
+<tr>
+<td>Robust</td>
+<td>Survives a few bad values</td>
+<td>Median</td>
+</tr>
+</tbody>
+</table>
+<p>The error you care about combines the first two: <span class="tex">\text{MSE} = \text{bias}^2 + \text{variance}</span>. A slightly biased estimator with much lower variance can win. This is the logic of ridge regression, shrinkage and Bayesian priors.</p>
+<h3>Why divide by n − 1?</h3>
+<p>This is asked constantly. The sample variance uses <span class="tex">n-1</span>:</p>
+<div class="texd">s^2 = \frac{1}{n-1}\sum (x_i - \bar x)^2</div>
+<ol class="walk">
+<li>We want the average squared distance from the <strong>true</strong> mean <span class="tex">\mu</span>, but we do not know it, so we use the sample mean <span class="tex">\bar x</span>.</li>
+<li><span class="tex">\bar x</span> is by construction the point <em>closest</em> to our data. So distances from it are too small.</li>
+<li>How much too small? <span class="tex">E\left[\sum (x_i - \bar x)^2\right] = (n-1)\sigma^2</span>, not <span class="tex">n\sigma^2</span>.</li>
+<li>Dividing by <span class="tex">n-1</span> corrects exactly for that. We say one <strong>degree of freedom</strong> was used up estimating the mean.</li>
+</ol>
+<pre data-lang="text" data-file="Example: see the shortfall with two values"><code>True distribution: a fair coin scored 0 or 1.   True variance = 0.25
+Samples of size 2, equally likely:
+  (0,0): sum of squares about its mean = 0
+  (0,1): (0-½)² + (1-½)² = 0.5
+  (1,0): 0.5
+  (1,1): 0
+Average sum of squares = 0.25
+Divide by n = 2      -&gt; 0.125    half the truth
+Divide by n - 1 = 1  -&gt; 0.25     correct</code></pre>
+<p>A subtlety that impresses: <span class="tex">s^2</span> is unbiased for the variance, but <span class="tex">s</span> is still slightly too low for the standard deviation, because the square root is a curve (Jensen's inequality). For large <span class="tex">n</span> none of this matters.</p>
+<h2>Maximum likelihood</h2>
+<p>The <strong>likelihood</strong> is the probability of the data you saw, viewed as a function of the parameter. <strong>Maximum likelihood estimation</strong> (MLE) picks the parameter that makes your data least surprising.</p>
+<figure class="ix"><svg viewBox="0 0 760 96" role="img" aria-label="The recipe for any maximum likelihood question."><defs><marker id="mkestimation1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M180 52L198 52" marker-end="url(#mkestimation1)"/><path class="ln" d="M365 52L383 52" marker-end="url(#mkestimation1)"/><path class="ln" d="M550 52L568 52" marker-end="url(#mkestimation1)"/><g data-t="1 Write the model" data-d="State the distribution of one observation, given the parameter."><rect class="b" x="15" y="20" width="165" height="64" rx="10"/><text class="h" x="97.5" y="49" text-anchor="middle">1 Write the model</text><text class="sm" x="97.5" y="65" text-anchor="middle">probability of one point</text></g><g data-t="2 Multiply" data-d="The likelihood is the product over all data points."><rect class="b" x="200" y="20" width="165" height="64" rx="10"/><text class="h" x="282.5" y="49" text-anchor="middle">2 Multiply</text><text class="sm" x="282.5" y="65" text-anchor="middle">independent points</text></g><g data-t="3 Take the log" data-d="The logarithm has its peak in the same place and avoids tiny numbers."><rect class="a" x="385" y="20" width="165" height="64" rx="10"/><text class="h" x="467.5" y="49" text-anchor="middle">3 Take the log</text><text class="sm" x="467.5" y="65" text-anchor="middle">products become sums</text></g><g data-t="4 Maximise" data-d="Solve by hand if possible, otherwise by gradient steps. Check the boundary if the range depends on the parameter."><rect class="t" x="570" y="20" width="165" height="64" rx="10"/><text class="h" x="652.5" y="49" text-anchor="middle">4 Maximise</text><text class="sm" x="652.5" y="65" text-anchor="middle">derivative = 0</text></g></svg><figcaption>The recipe for any maximum likelihood question.</figcaption></figure>
+<pre data-lang="text" data-file="Example: MLE of a conversion rate"><code>Data: k buyers among n visitors.
+Likelihood       L(p)  = p^k (1-p)^(n-k)
+Log-likelihood   l(p)  = k ln p + (n-k) ln(1-p)
+Derivative       k/p - (n-k)/(1-p) = 0
+Solve            k(1-p) = (n-k)p   -&gt;   p = k/n</code></pre>
+<p>The same recipe gives <span class="tex">\hat\lambda = \bar x</span> for Poisson, <span class="tex">\hat\lambda = 1/\bar x</span> for exponential, and for a normal <span class="tex">\hat\mu = \bar x</span>, <span class="tex">\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2</span>. That last one divides by <span class="tex">n</span>, so the MLE is biased. MLE does not promise to be unbiased.</p>
+<h3>When calculus fails: the uniform</h3>
+<pre data-lang="text" data-file="Example: data uniform on 0 to θ. Observed 3, 7, 5. What is θ?"><code>Likelihood = (1/θ)^3 if θ &gt;= 7, and 0 otherwise.
+It falls as θ grows, so take the smallest allowed value: θ = max = 7.
+The derivative is never zero. The answer sits on the boundary.
+
+This is biased low: E[max] = n/(n+1) θ. Correct it: (n+1)/n x max = 4/3 x 7 = 9.33</code></pre>
+<p>The discrete version is the <strong>German tank problem</strong>: from serial numbers, with maximum <span class="tex">m</span> among <span class="tex">k</span> sampled, the best unbiased estimate of the total is <span class="tex">m + m/k - 1</span>. With a maximum of 60 from 4 tanks, that gives 74.</p>
+<h3>Loss functions are likelihoods</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Assume the outcome is</th>
+<th>Maximising likelihood means minimising</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal with constant variance</td>
+<td>squared error</td>
+<td>linear regression</td>
+</tr>
+<tr>
+<td>Laplace (heavier tails)</td>
+<td>absolute error, giving the median</td>
+<td>robust regression</td>
+</tr>
+<tr>
+<td>Bernoulli</td>
+<td>binary cross-entropy</td>
+<td>logistic regression</td>
+</tr>
+<tr>
+<td>Categorical</td>
+<td>cross-entropy</td>
+<td>softmax classifiers, language models</td>
+</tr>
+<tr>
+<td>Poisson</td>
+<td>Poisson deviance</td>
+<td>count models</td>
+</tr>
+</tbody>
+</table>
+<p>A language model is trained to maximise the probability of the next token in its corpus. Its loss is the average negative log-likelihood, and <strong>perplexity</strong> is <span class="tex">e^{\text{loss}}</span>.</p>
+<pre data-lang="python" data-file="mle.py"><code>import numpy as np
+from scipy.optimize import minimize
+rng = np.random.default_rng(2)
+
+# Session lengths in minutes, gamma distributed. No closed form for the shape.
+x = rng.gamma(shape=2.5, scale=4.0, size=800)
+
+from scipy.special import gammaln
+def nll(t):
+    k, s = np.exp(t)                                    # exp keeps both positive
+    return -np.sum((k - 1) * np.log(x) - x / s - gammaln(k) - k * np.log(s))
+
+fit = minimize(nll, x0=[0.0, 0.0])
+k, s = np.exp(fit.x)
+from statsmodels.tools.numdiff import approx_hess
+cov = np.linalg.inv(approx_hess(fit.x, nll))            # inverse of the observed Fisher information
+se = np.sqrt(np.diag(cov)) * np.exp(fit.x)     # delta method: back to the original scale
+print(f"shape {k:.2f} +/- {1.96*se[0]:.2f}   scale {s:.2f} +/- {1.96*se[1]:.2f}   (truth 2.50, 4.00)")
+
+# Why divide by n-1: average of both versions over many samples of size 5, true variance 9
+v = np.var(rng.normal(0, 3, (200_000, 5)), axis=1)
+print(f"divide by n: {v.mean():.2f}    divide by n-1: {(v * 5 / 4).mean():.2f}    truth 9")</code></pre>
+<pre data-lang="text" data-file="output"><code>shape 2.36 +/- 0.22   scale 4.11 +/- 0.42   (truth 2.50, 4.00)
+divide by n: 7.20    divide by n-1: 9.00    truth 9</code></pre>
+<h2>How precise is the MLE? Fisher information</h2>
+<p><strong>Fisher information</strong> measures how sharply the log-likelihood peaks. A sharp peak means the data pins the parameter down.</p>
+<div class="texd">I(\theta) = -E\left[\frac{\partial^2 \ell}{\partial \theta^2}\right] \qquad \hat\theta \approx N\!\left(\theta,\ \frac{1}{I(\theta)}\right)</div>
+<ul>
+<li>For large samples, the MLE is approximately normal, centred on the truth, with this variance.</li>
+<li><strong>Cramér-Rao bound:</strong> no unbiased estimator can have variance below <span class="tex">1/I(\theta)</span>. The MLE reaches it as <span class="tex">n</span> grows, which is the formal reason it is the default.</li>
+<li>For a Bernoulli, <span class="tex">I = \frac{n}{p(1-p)}</span>, so the variance is <span class="tex">p(1-p)/n</span>, the formula you already know.</li>
+<li><strong>Invariance:</strong> the MLE of <span class="tex">g(\theta)</span> is <span class="tex">g(\hat\theta)</span>. The MLE of the odds is <span class="tex">\hat p/(1-\hat p)</span>.</li>
+</ul>
+<h2>Adding a prior: MAP</h2>
+<p><strong>Maximum a posteriori</strong> (MAP) estimation maximises likelihood times prior. In logs, the prior becomes a penalty:</p>
+<div class="texd">\hat\theta_{MAP} = \arg\max\ \big[\ell(\theta) + \log p(\theta)\big]</div>
+<p>A normal prior centred on zero gives <span class="tex">-\lambda\theta^2</span>, which is <strong>ridge</strong> (L2). A Laplace prior gives <span class="tex">-\lambda|\theta|</span>, which is <strong>lasso</strong> (L1). So regularisation is a prior belief that coefficients are small. With lots of data the likelihood dominates, and MAP and MLE agree.</p>
+<pre data-lang="text" data-file="Example: three visitors, none converted"><code>MLE:                          0/3 = 0%        absurd as a forecast
+MAP with prior Beta(2, 20):   (0+2-1) / (3+2+20-2) = 1/23 = 4.3%
+Laplace smoothing:            (0+1) / (3+2) = 20%      a uniform prior, far too strong here</code></pre>
+<h2>Other ideas worth one sentence each</h2>
+<ul>
+<li><strong>Method of moments:</strong> set the sample mean and variance equal to their formulas and solve. Quick, less efficient, and a good starting point for MLE.</li>
+<li><strong>Sufficient statistic:</strong> a summary that keeps all the information about the parameter. For conversions, <span class="tex">(k, n)</span> is enough, and the order of visits adds nothing.</li>
+<li><strong>EM algorithm:</strong> MLE with hidden variables. Guess the hidden labels (E step), fit as if they were known (M step), repeat. It fits Gaussian mixtures. It can stop at a local peak, so use several starts.</li>
+<li><strong>James-Stein shrinkage:</strong> when estimating three or more means at once, pulling them all toward a common value beats estimating each separately, in total squared error.</li>
+</ul>
+<div class="say"><h4>Say it in the interview: "likelihood versus probability"</h4>
+<p>"Same formula, different thing held fixed. With probability, the parameter is fixed and I ask how likely various data are: a fair coin gives 7 heads in 10 flips 12% of the time. With likelihood, the data is fixed at 7 heads, and I ask how well different parameters explain it. p = 0.7 explains it best, so that is the maximum likelihood estimate. A likelihood is not a probability distribution over the parameter. To get one I need a prior and Bayes' rule."</p></div>
+<h2>Going deeper</h2>
+<h3>The proof that n − 1 is exact</h3>
+<div class="texd">\sum (x_i - \bar x)^2 = \sum (x_i - \mu)^2 - n(\bar x - \mu)^2</div>
+<p>Take expectations: <span class="tex">n\sigma^2 - n \cdot \frac{\sigma^2}{n} = (n-1)\sigma^2</span>. The lost <span class="tex">\sigma^2</span> is precisely the variance of the sample mean. The same accounting in a regression with <span class="tex">k</span> coefficients gives the divisor <span class="tex">n - k</span>.</p>
+<p>A twist to mention: dividing by <span class="tex">n+1</span> gives the smallest <strong>mean squared error</strong> for normal data. "Unbiased" and "best" are different goals.</p>
+<h3>Why the MLE is approximately normal</h3>
+<ol class="walk">
+<li>The slope of the log-likelihood (the <strong>score</strong>) is zero at <span class="tex">\hat\theta</span>, and has mean zero at the true <span class="tex">\theta</span>.</li>
+<li>Expand the score in a straight line around the truth: <span class="tex">0 \approx \ell'(\theta) + (\hat\theta - \theta)\,\ell''(\theta)</span>.</li>
+<li>So <span class="tex">\hat\theta - \theta \approx \ell'(\theta)/(-\ell''(\theta))</span>.</li>
+<li>The top is a sum of <span class="tex">n</span> independent terms: normal, with variance <span class="tex">I(\theta)</span>. The bottom settles at <span class="tex">I(\theta)</span>.</li>
+<li>The ratio is normal with variance <span class="tex">I/I^2 = 1/I</span>.</li>
+</ol>
+<h3>Three tests from one likelihood</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Measures</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wald</td>
+<td>Horizontal distance: <span class="tex">(\hat\theta-\theta_0)/SE</span></td>
+<td>The fitted full model</td>
+</tr>
+<tr>
+<td>Likelihood ratio</td>
+<td>Vertical drop: <span class="tex">2(\ell(\hat\theta)-\ell(\theta_0)) \sim \chi^2</span></td>
+<td>Both models</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>Slope at <span class="tex">\theta_0</span></td>
+<td>Only the null model</td>
+</tr>
+</tbody>
+</table>
+<p>They agree in large samples. In small ones, the likelihood ratio is usually the most reliable, because it does not depend on how you write the parameter. The Wald test on <span class="tex">p</span> and on <span class="tex">\log</span> odds can disagree. The Wilson interval for a proportion is the score test turned inside out.</p>
+<pre data-lang="text" data-file="Example: 2 successes in 20, test p = 0.3"><code>Wald     (0.10 - 0.30)/sqrt(0.1 x 0.9/20)  = -2.98      p = 0.003
+Score    (0.10 - 0.30)/sqrt(0.3 x 0.7/20)  = -1.95      p = 0.051
+LR       2[2 ln(0.1/0.3) + 18 ln(0.9/0.7)] = 4.65       p = 0.031
+Exact binomial, two-sided                                p = 0.053
+The Wald test uses the noise at the estimate, not at the null, and is far too confident.</code></pre>
+<h3>When your model is wrong</h3>
+<p>MLE then converges to the parameter whose distribution is closest to the truth in KL divergence: the best wrong answer. The estimate can still be useful, but the usual standard error is not valid, because the two versions of Fisher information no longer agree. The <strong>sandwich</strong> estimator, <span class="tex">A^{-1}BA^{-1}</span>, uses the curvature (<span class="tex">A</span>) and the actual variability of the score (<span class="tex">B</span>). Robust regression standard errors are this formula.</p>
+<h3>EM by hand</h3>
+<pre data-lang="text" data-file="Example: two coins, unknown biases, and you were not told which coin was used"><code>Five sets of 10 flips. Heads: 5, 9, 8, 4, 7.   Start: A = 0.6, B = 0.5
+
+E step: how likely is each set to come from A?   ratio of 0.6^h 0.4^(10-h) to 0.5^10
+   5 heads: 0.45    9 heads: 0.80    8 heads: 0.73    4 heads: 0.35    7 heads: 0.65
+M step: weighted share of heads
+   A = (0.45x5 + 0.80x9 + 0.73x8 + 0.35x4 + 0.65x7) / (10 x 2.98) = 21.3/29.8 = 0.71
+   B = (0.55x5 + 0.20x9 + 0.27x8 + 0.65x4 + 0.35x7) / (10 x 2.02) = 11.7/20.2 = 0.58
+Repeat. It settles near A = 0.80, B = 0.52.</code></pre>
+<p>Each round is guaranteed not to lower the likelihood. K-means is the version in which every point is assigned fully to one cluster.</p>
+<h3>AIC and BIC</h3>
+<p>Adding parameters always raises the likelihood, so penalise: <span class="tex">AIC = 2k - 2\ell</span> and <span class="tex">BIC = k\ln n - 2\ell</span>. AIC estimates out-of-sample prediction error and favours slightly larger models. BIC approximates the Bayesian evidence and picks the true model when it is among the candidates and <span class="tex">n</span> is large. For <span class="tex">n &gt; 7</span>, BIC penalises more.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>"Unbiased is always better."</strong> Compare MSE.</li>
+<li><strong>Trusting an MLE from tiny samples.</strong> Its guarantees are for large <span class="tex">n</span>.</li>
+<li><strong>Perfectly separated classes.</strong> In logistic regression the likelihood keeps rising as coefficients go to infinity, so no MLE exists. Add a penalty.</li>
+<li><strong>Confusing the variance of data with the variance of the estimate.</strong></li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Estimation" data-level="1"><summary><span>Derive the MLE for the rate of an exponential distribution.</span></summary>
+<div>
+<p><span class="tex">\ell(\lambda) = n\ln\lambda - \lambda\sum x_i</span>. The derivative <span class="tex">n/\lambda - \sum x_i = 0</span> gives <span class="tex">\hat\lambda = n/\sum x_i = 1/\bar x</span>. The second derivative, <span class="tex">-n/\lambda^2</span>, is negative, so it is a maximum. That also gives the standard error <span class="tex">\hat\lambda/\sqrt n</span>.</p></div></details>
+<details class="qa" data-topic="Estimation" data-level="2"><summary><span>What if some session times are censored, so you only know they lasted at least 30 minutes?</span></summary>
+<div>
+<p>A finished session contributes its density <span class="tex">\lambda e^{-\lambda x}</span>. A censored one contributes the chance of lasting that long, <span class="tex">e^{-\lambda c}</span>. The MLE becomes <span class="tex">\hat\lambda = \text{number finished} / \text{total observed time}</span>. Dropping censored sessions overstates the rate, and treating them as ending at 30 does too.</p></div></details>
+<details class="qa" data-topic="Estimation" data-level="2"><summary><span>Why do we use the log-likelihood instead of the likelihood?</span></summary>
+<div>
+<p>Three reasons. The product of many small probabilities underflows in floating point. Sums are easier to differentiate, and they allow gradients on mini-batches. And the log is increasing, so the peak does not move.</p></div></details>
+<details class="qa" data-topic="Estimation" data-level="2"><summary><span>You have two unbiased estimates of the same quantity, with variances 1 and 4. How do you combine them?</span></summary>
+<div>
+<p>Weight by inverse variance: <span class="tex">w_1 = \frac{1/1}{1/1 + 1/4} = 0.8</span> and <span class="tex">w_2 = 0.2</span>. The combined variance is <span class="tex">1/(1 + 1/4) = 0.8</span>, better than either alone. A simple average would give <span class="tex">(1+4)/4 = 1.25</span>, worse than using only the first. This rule is behind meta-analysis and the Kalman filter.</p></div></details>
+<details class="qa" data-topic="Estimation" data-level="3"><summary><span>Why is minimising cross-entropy the same as minimising KL divergence?</span></summary>
+<div>
+<p><span class="tex">H(p, q) = H(p) + KL(p \,\|\, q)</span>. The data distribution <span class="tex">p</span> does not depend on the model, so <span class="tex">H(p)</span> is a constant. Minimising cross-entropy therefore minimises the KL divergence from data to model, and it is also the negative average log-likelihood. The best achievable loss is <span class="tex">H(p)</span>, not zero.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>MSE = bias² + variance. A little bias can be a good trade.</li>
+<li>MLE: write, multiply, log, maximise. Check the boundary.</li>
+<li>Common losses are negative log-likelihoods, and penalties are log priors.</li>
+<li>Precision comes from Fisher information, the curvature at the peak.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Blitzstein and Hwang. <a href="http://probabilitybook.net">Introduction to Probability</a>. For the distributions used here. Likelihood theory is standard material in any mathematical statistics text, such as Casella and Berger, <em>Statistical Inference</em>, Chapters 6 and 7.</li>
+</ol>

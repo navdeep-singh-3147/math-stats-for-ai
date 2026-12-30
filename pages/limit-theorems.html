@@ -1,0 +1,213 @@
+<header class="ph">
+<div class="eb">Probability · 6 of 8</div><h1>Limit theorems and bounds</h1>
+<p class="lead">Why averages settle down, why they look normal, how fast, and when neither is true. Also the inequalities that give guarantees when you know almost nothing about the distribution.</p>
+<div class="meta"><span>1 runnable program</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>Interviewers ask "what is the central limit theorem?" and then "so when does it fail?" The first answer is in every blog. The second decides whether your revenue A/B test can be trusted.</p>
+<h2>Law of large numbers: averages settle</h2>
+<p>If you average independent values from the same distribution with a finite mean, the average gets as close as you like to the true mean as <span class="tex">n</span> grows.</p>
+<p>It does <strong>not</strong> say that luck balances out. After 10 heads in a row, the coin does not owe you tails. The early excess is diluted by later flips, not cancelled.</p>
+<pre data-lang="text" data-file="Example: diluted, not cancelled"><code>You start with 10 heads in 10 flips: 5 more heads than expected.
+After 1,000 more fair flips: still about 5 more heads than expected.
+Share of heads: 510/1010 = 50.5%      (it was 100%)
+After 100,000 more:  50,010/100,010 = 50.005%
+The share converges while the count of extra heads does not shrink at all.</code></pre>
+<h2>Central limit theorem: averages look normal</h2>
+<p>If the values also have a finite variance <span class="tex">\sigma^2</span>, the average of <span class="tex">n</span> of them is approximately normal, whatever the original shape:</p>
+<div class="texd">\bar X \approx N\!\left(\mu,\ \frac{\sigma^2}{n}\right)</div>
+<p>The quantity <span class="tex">\sigma/\sqrt n</span> is the <strong>standard error</strong>: the typical distance between your sample average and the truth. It is the most used number in applied statistics.</p>
+<div class="w"><header>Simulator · The distribution of an average<small>3,000 averages of n values</small></header>
+<div class="wb" id="cltSim"></div></div>
+<p>Try three things. Set order values to <span class="tex">n = 1</span>, then raise <span class="tex">n</span> and watch the right tail shrink slowly. Set conversion at 5% with <span class="tex">n = 20</span> and see that the normal curve is a poor fit. Then choose Cauchy and see that averaging does nothing.</p>
+<h3>Why <span class="tex">\sqrt n</span> matters</h3>
+<ol class="walk">
+<li>Variances of independent values add, so the variance of a sum of <span class="tex">n</span> is <span class="tex">n\sigma^2</span>.</li>
+<li>The average divides the sum by <span class="tex">n</span>, which divides the variance by <span class="tex">n^2</span>. That leaves <span class="tex">\sigma^2/n</span>.</li>
+<li>The standard deviation is the square root: <span class="tex">\sigma/\sqrt n</span>.</li>
+<li>So to halve your error you need <strong>four times</strong> the data, and for one more decimal digit, a hundred times.</li>
+</ol>
+<h2>How large must n be?</h2>
+<p>"30" is a rule for mild distributions. What matters is <strong>skewness</strong>, which measures how lopsided the data is. The skewness of an average falls like <span class="tex">\text{skew}/\sqrt n</span>, so a highly skewed metric needs a very large <span class="tex">n</span>. The code checks how often a "95%" interval really contains the truth.</p>
+<pre data-lang="python" data-file="clt_rates.py"><code>import numpy as np
+rng = np.random.default_rng(5)
+
+def coverage(draw, truth, n, reps=4000):
+    hits = 0
+    for _ in range(reps):
+        x = draw(n)
+        half = 1.96 * x.std(ddof=1) / np.sqrt(n)
+        hits += abs(x.mean() - truth) &lt;= half
+    return hits / reps
+
+cases = {
+    "exponential (skew 2)":        (lambda n: rng.exponential(1, n), 1.0),
+    "lognormal, sigma 1 (skew 6)": (lambda n: rng.lognormal(0, 1, n), np.exp(0.5)),
+    "revenue: 2% buy, lognormal":  (lambda n: (rng.random(n) &lt; .02) * rng.lognormal(7, 1, n), .02 * np.exp(7.5)),
+}
+print(f"{'real coverage of a 95% interval':32}" + "".join(f"{'n=' + str(n):&gt;9}" for n in (30, 200, 2000, 10000)))
+for name, (draw, truth) in cases.items():
+    print(f"{name:32}" + "".join(f"{coverage(draw, truth, n):9.3f}" for n in (30, 200, 2000, 10000)))</code></pre>
+<pre data-lang="text" data-file="output"><code>real coverage of a 95% interval      n=30    n=200   n=2000  n=10000
+exponential (skew 2)                0.916    0.950    0.952    0.950
+lognormal, sigma 1 (skew 6)         0.872    0.929    0.950    0.946
+revenue: 2% buy, lognormal          0.410    0.744    0.905    0.945</code></pre>
+<p>At <span class="tex">n = 30</span>, revenue per user is badly wrong: about half of those samples contain no buyers at all. By 10,000 users it is close to 95%. Say this when asked if a t-test is valid for revenue: yes at the scale of a typical A/B test, no for a small pilot.</p>
+<h2>When the theorem does not apply</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Assumption</th>
+<th>How it fails</th>
+<th>What happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finite variance</td>
+<td>Power laws with <span class="tex">\alpha \le 2</span>, ratios with a denominator near zero</td>
+<td>The average never settles into a normal</td>
+<td>Medians, capping, log scale</td>
+</tr>
+<tr>
+<td>Independence</td>
+<td>Many rows per user, time series, network effects</td>
+<td>The average is still roughly normal, but the standard error is far too small</td>
+<td>Aggregate to the independent unit, clustered or block methods</td>
+</tr>
+<tr>
+<td>Same distribution</td>
+<td>Trends, mixtures</td>
+<td>The average converges to something, perhaps not what you want</td>
+<td>Stratify, or model the change</td>
+</tr>
+<tr>
+<td>Enough data</td>
+<td>Rare events, high skew</td>
+<td>One tail is wrong</td>
+<td>Exact tests, bootstrap, larger <span class="tex">n</span></td>
+</tr>
+</tbody>
+</table>
+<p>The second row is the one that hurts in practice. Too small a standard error produces confident wrong decisions.</p>
+<h2>The delta method: standard errors of functions</h2>
+<p>If you know the standard error of <span class="tex">\bar X</span> and want the standard error of <span class="tex">g(\bar X)</span>, approximate <span class="tex">g</span> by a straight line near the mean:</p>
+<div class="texd">\mathrm{SE}\big(g(\bar X)\big) \approx |g'(\mu)|\;\mathrm{SE}(\bar X)</div>
+<pre data-lang="text" data-file="Example: interval for a log conversion rate"><code>n = 10,000, p = 0.05.   SE(p) = sqrt(0.05 x 0.95 / 10,000) = 0.00218
+g(p) = ln p, so g'(p) = 1/p = 20
+SE(ln p) = 20 x 0.00218 = 0.0436      i.e. about 4.4% relative error</code></pre>
+<p>The two-variable version gives the variance of a <strong>ratio</strong> such as clicks per view, where both the top and the bottom are random. It is the standard tool for ratio metrics in A/B tests<span class="cite" data-r="2"></span>, and it is worked through on <a href="#ab-advanced">the hard parts page</a>.</p>
+<h2>Bounds: guarantees with little information</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Inequality</th>
+<th>You know</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Markov</strong></td>
+<td><span class="tex">X \ge 0</span> and its mean</td>
+<td><span class="tex">P(X \ge a) \le E[X]/a</span></td>
+</tr>
+<tr>
+<td><strong>Chebyshev</strong></td>
+<td>mean and variance</td>
+<td><span class="tex">P(\lvert X - \mu\rvert \ge k\sigma) \le 1/k^2</span></td>
+</tr>
+<tr>
+<td><strong>Hoeffding</strong></td>
+<td>independent values in <span class="tex">[0,1]</span></td>
+<td><span class="tex">P(\lvert\bar X - \mu\rvert \ge t) \le 2e^{-2nt^2}</span></td>
+</tr>
+<tr>
+<td><strong>Union bound</strong></td>
+<td>separate probabilities</td>
+<td><span class="tex">P(\text{any of } m) \le \sum P_i</span>, no independence needed</td>
+</tr>
+<tr>
+<td><strong>Jensen</strong></td>
+<td><span class="tex">g</span> curves upward</td>
+<td><span class="tex">E[g(X)] \ge g(E[X])</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: how many labelled examples to know accuracy within 3 points, 95% sure?"><code>Hoeffding (no assumptions):  2 e^(-2n(0.03)²) &lt;= 0.05   -&gt;  n &gt;= ln(40) / 0.0018 = 2,050
+Normal approximation:        n = (1.96)² x 0.25 / 0.03²                          = 1,068
+The guarantee that holds for any distribution costs about twice the data.</code></pre>
+<p>The union bound is where Bonferroni correction comes from. If you want the chance of <em>any</em> false alarm across 20 tests to stay under 5%, run each at 0.25%.</p>
+<div class="say"><h4>Say it in the interview: "explain the central limit theorem"</h4>
+<p>"If I take many independent observations and average them, that average behaves like a draw from a normal distribution centred on the true mean, with a spread of sigma over root n, even when the raw data is not normal at all. That is what lets me put a confidence interval on the conversion rate or on mean revenue. It needs independence and finite variance. In practice I worry about two failures: many rows from the same user, which makes the error bars too narrow, and very skewed metrics such as revenue, where I need thousands of users before the approximation is good."</p></div>
+<h2>Going deeper</h2>
+<h3>A proof sketch of the central limit theorem</h3>
+<ol class="walk">
+<li>Standardise, so each <span class="tex">X_i</span> has mean 0 and variance 1. Let <span class="tex">S_n = \sum X_i/\sqrt n</span>.</li>
+<li>The moment generating function of <span class="tex">S_n</span> is <span class="tex">M(t/\sqrt n)^n</span>, because independent parts multiply.</li>
+<li>Near zero, <span class="tex">M(s) \approx 1 + \frac{s^2}{2}</span>: the mean is 0 and the second moment is 1.</li>
+<li>So <span class="tex">M(t/\sqrt n)^n \approx \left(1 + \frac{t^2}{2n}\right)^n \to e^{t^2/2}</span>.</li>
+<li>That is the moment generating function of a standard normal.</li>
+</ol>
+<p>Step 3 shows what is used: only the mean and variance survive, and everything else about the shape fades. The first term to fade is skewness, at rate <span class="tex">1/\sqrt n</span>.</p>
+<h3>How fast? A rule you can use</h3>
+<p>The error in the normal approximation is at most about <span class="tex">\frac{0.47\,E|X-\mu|^3}{\sigma^3\sqrt n}</span> (Berry-Esseen). A practical version, from experiment design, is to require at least <span class="tex">355 \times \text{skewness}^2</span> units per group before trusting a 95% interval on a mean.</p>
+<pre data-lang="text" data-file="Example: how many users before a t-test on revenue is safe?"><code>Signups (rate 10%)      skewness = (1-2p)/sqrt(p(1-p)) = 0.8/0.3 = 2.7    355 x 7.1  = 2,500
+Purchases (rate 1%)     skewness = 0.98/0.0995 = 9.85                    355 x 97   = 34,400
+Revenue, skewness 30                                                      355 x 900  = 320,000
+Capping revenue at the 99.9th percentile can bring 30 down to 8          355 x 64   = 22,700</code></pre>
+<p>Capping changes the question a little, and makes the test trustworthy with a fraction of the users.</p>
+<h3>Deriving Chebyshev and Hoeffding from one idea</h3>
+<p><strong>Markov</strong> is one line: if <span class="tex">X \ge 0</span>, then <span class="tex">X \ge a \cdot 1_{X \ge a}</span>, so <span class="tex">E[X] \ge a\,P(X \ge a)</span>. Every other bound applies Markov to a cleverly chosen quantity.</p>
+<ul>
+<li>Apply it to <span class="tex">(X-\mu)^2</span> and you get <strong>Chebyshev</strong>.</li>
+<li>Apply it to <span class="tex">e^{sX}</span> and choose the best <span class="tex">s</span>, and you get <strong>Chernoff</strong> bounds, of which <strong>Hoeffding</strong> is the version for bounded variables. The exponential is what makes the tail fall like <span class="tex">e^{-2nt^2}</span> and not like <span class="tex">1/(nt^2)</span>.</li>
+</ul>
+<pre data-lang="text" data-file="Example: the same question with three bounds"><code>1,000 fair flips. How likely are 600 or more heads?
+Markov       500/600                          &lt;= 0.83
+Chebyshev    250/100²                         &lt;= 0.025
+Hoeffding    e^(-2 x 1000 x 0.1²) = e^(-20)   &lt;= 0.000000002
+Exact                                          = 0.0000000001</code></pre>
+<p>This difference is why learning theory uses Hoeffding. With <span class="tex">M</span> models and the union bound, all validation scores are within <span class="tex">\epsilon</span> of the truth with probability <span class="tex">1-\delta</span> once <span class="tex">n \ge \frac{\ln(2M/\delta)}{2\epsilon^2}</span>. The number of models enters only through a logarithm: trying 1,000 models rather than 10 needs only about 1.8 times the validation data.</p>
+<h3>Second-order delta method</h3>
+<p>When <span class="tex">g'(\mu) = 0</span>, the linear approximation vanishes and you need the next term. It also gives the <strong>bias</strong> of a transformed average:</p>
+<div class="texd">E[g(\bar X)] \approx g(\mu) + \frac{g''(\mu)}{2}\cdot\frac{\sigma^2}{n}</div>
+<pre data-lang="text" data-file="Example: the bias of 1/mean"><code>Conversions per order average μ = 2 with sd 2, n = 25. You report 1/X̄.
+g'' (μ) = 2/μ³ = 0.25,  σ²/n = 0.16
+Bias = 0.25/2 x 0.16 = +0.02 on a true value of 0.50, about 4% too high.
+Small-sample ratios are biased, not just noisy.</code></pre>
+<h2>Traps</h2>
+<ul>
+<li><strong>"With enough data, the data becomes normal."</strong> Only the sampling distribution of the average does.</li>
+<li><strong>Confusing standard deviation with standard error.</strong> Standard deviation describes people. Standard error describes your estimate, and shrinks with <span class="tex">n</span>.</li>
+<li><strong>Using <span class="tex">n</span> = rows.</strong> Use the number of independent units.</li>
+<li><strong>Believing that a long run of losses must turn.</strong> That is the gambler's fallacy.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Limit theorems" data-level="1"><summary><span>What is the difference between standard deviation and standard error?</span></summary>
+<div>
+<p>Standard deviation measures how much individual values vary, and does not shrink as you collect more. Standard error measures how much the <em>sample mean</em> would vary between repeated samples: <span class="tex">s/\sqrt n</span>. With order values that have a standard deviation of ₹500, a sample of 100 orders gives a standard error of ₹50.</p></div></details>
+<details class="qa" data-topic="Limit theorems" data-level="2"><summary><span>You flip a coin 1,000 times and get 550 heads. Is it fair?</span></summary>
+<div>
+<p>Under fairness the count has mean 500 and standard deviation <span class="tex">\sqrt{1000 \times 0.25} = 15.8</span>. So <span class="tex">z = 50/15.8 = 3.16</span>, a two-sided p-value of about 0.0016. This is strong evidence against fairness. But if you were given a coin from someone's pocket, your prior that it is biased is tiny, so you might still think it is probably fair. Offering both views is a strong answer.</p></div></details>
+<details class="qa" data-topic="Limit theorems" data-level="2"><summary><span>Two hospitals: one has 15 births a day, the other 45. Which has more days on which over 60% of babies are boys?</span></summary>
+<div>
+<p>The smaller one. The standard error of a proportion is <span class="tex">0.5/\sqrt n</span>, which is 12.9 points for 15 births and 7.5 for 45. Small samples produce extreme rates in both directions. That is why the best <em>and</em> worst schools, stores or counties in a ranking are usually the small ones.</p></div></details>
+<details class="qa" data-topic="Limit theorems" data-level="3"><summary><span>Your metric is a ratio of two averages and the denominator is often near zero. What goes wrong and what would you do?</span></summary>
+<div>
+<p>The ratio's distribution becomes heavy-tailed (a ratio of two centred normals is Cauchy), so the delta method and t-tests fail. I would redefine the metric, for example as total numerator over total denominator, use Fieller intervals or a bootstrap over users, or model the numerator with the denominator as a covariate.</p></div></details>
+<details class="qa" data-topic="Limit theorems" data-level="3"><summary><span>Why does the bootstrap fail for the maximum of a sample?</span></summary>
+<div>
+<p>The bootstrap resamples the observed values, so it can never produce a value above the sample maximum, and the resampled maximum equals it with probability <span class="tex">1 - (1-1/n)^n \to 63\%</span>. The true sampling distribution is nothing like that. The bootstrap works for smooth functions of averages, and fails for extremes, very heavy tails and parameters on a boundary.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Averages converge at rate <span class="tex">1/\sqrt n</span>. Four times the data halves the error.</li>
+<li>The theorem is about averages, and needs independence and finite variance.</li>
+<li>Skewed metrics need thousands of units, not 30.</li>
+<li>Hoeffding and the union bound give distribution-free guarantees.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Blitzstein and Hwang. <a href="http://probabilitybook.net">Introduction to Probability</a>. Chapter 10, "Inequalities and limit theorems".</li>
+<li>Deng, Knoblich and Lu. <a href="https://arxiv.org/abs/1803.06336">Applying the delta method in metric analytics</a>. KDD 2018. Four worked uses from Microsoft's experimentation platform, including ratio and quantile metrics.</li>
+</ol>

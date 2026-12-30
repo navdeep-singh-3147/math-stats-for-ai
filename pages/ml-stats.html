@@ -1,0 +1,308 @@
+<header class="ph">
+<div class="eb">Applied · 4 of 6</div><h1>Statistics for machine learning</h1>
+<p class="lead">The statistical ideas inside every model you train and evaluate: why models overfit, what each metric really estimates, whether a probability can be trusted, how uncertain a test score is, and how to notice that the world has changed.</p>
+<div class="meta"><span>4 runnable programs</span><span>1 simulator</span></div></header>
+<h2>The question behind this page</h2>
+<p>Your classifier has an AUC of 0.95, and the fraud team says 9 out of 10 alerts are wrong. Both are true. If you can explain why without notes, you understand prevalence, thresholds and precision, which is what the question tests.</p>
+<h2>Bias, variance and overfitting</h2>
+<p>Imagine training the same model on many different samples of the same size. For one input <span class="tex">x</span>:</p>
+<div class="texd">E\big[(y - \hat f(x))^2\big] = \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\mathrm{Var}(\hat f(x))}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}</div>
+<p><strong>Bias</strong>: the average prediction misses the truth, because the model is too simple. <strong>Variance</strong>: predictions jump around with the training sample, because the model is too flexible. <strong>Noise</strong>: cannot be reduced by any model.</p>
+<pre data-lang="python" data-file="biasvar.py"><code>import numpy as np
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+rng = np.random.default_rng(41)
+f = lambda x: np.sin(3 * x) + 0.5 * x
+grid = np.linspace(0, 3, 60)[:, None]; noise = 0.4
+
+def decompose(make, reps=120, n=150):
+    P = []
+    for _ in range(reps):
+        x = rng.uniform(0, 3, (n, 1)); y = f(x[:, 0]) + rng.normal(0, noise, n)
+        P.append(make().fit(x, y).predict(grid))
+    P = np.array(P); b2 = np.mean((P.mean(0) - f(grid[:, 0])) ** 2); v = np.mean(P.var(0))
+    return b2, v, b2 + v + noise ** 2
+
+print(f"{'model':28}{'bias^2':&gt;8}{'variance':&gt;10}{'expected error':&gt;16}")
+for name, m in {"tree, depth 1": lambda: DecisionTreeRegressor(max_depth=1),
+                "tree, depth 4": lambda: DecisionTreeRegressor(max_depth=4),
+                "tree, unlimited depth": lambda: DecisionTreeRegressor(),
+                "forest of 100 deep trees": lambda: RandomForestRegressor(100, n_jobs=-1)}.items():
+    print(f"{name:28}" + "{:8.3f}{:10.3f}{:16.3f}".format(*decompose(m)))</code></pre>
+<pre data-lang="text" data-file="output"><code>model                         bias^2  variance  expected error
+tree, depth 1                  0.191     0.029           0.380
+tree, depth 4                  0.003     0.053           0.216
+tree, unlimited depth          0.002     0.161           0.323
+forest of 100 deep trees       0.001     0.076           0.236</code></pre>
+<p>A forest averages many high-variance, low-bias trees, keeping the low bias and cutting the variance. <strong>Boosting</strong> goes the other way: it adds many small high-bias models, each correcting what is left.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train error high, validation error similar</td>
+<td>Bias</td>
+<td>Richer model, better features, less regularisation</td>
+</tr>
+<tr>
+<td>Train error low, validation error much higher</td>
+<td>Variance</td>
+<td>More data, regularisation, simpler model, averaging</td>
+</tr>
+<tr>
+<td>Validation good, production bad</td>
+<td>Leakage, drift, or a different population</td>
+<td>Check the features at prediction time, and the split</td>
+</tr>
+</tbody>
+</table>
+<h2>Metrics as probabilities</h2>
+<p>Every classification metric is a conditional probability. Say it as one and you cannot confuse them.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Metric</th>
+<th>Is the probability</th>
+<th>Depends on prevalence?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recall (sensitivity, TPR)</td>
+<td><span class="tex">P(\text{flagged} \mid \text{positive})</span></td>
+<td>No</td>
+</tr>
+<tr>
+<td>False positive rate</td>
+<td><span class="tex">P(\text{flagged} \mid \text{negative})</span></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td><span class="tex">P(\text{positive} \mid \text{flagged})</span></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>AUC</td>
+<td><span class="tex">P(\text{score of a random positive} &gt; \text{score of a random negative})</span></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<div class="w"><header>Simulator · Threshold, prevalence, precision<small>left: score distributions, right: ROC</small></header>
+<div class="wb" id="rocSim"></div></div>
+<pre data-lang="text" data-file="Example: the fraud team&#x27;s complaint"><code>Prevalence 0.5%. At the chosen threshold, recall = 80%, false positive rate = 4%.
+Out of 100,000 orders: 500 fraud, 99,500 honest.
+True alerts   500 x 0.80       = 400
+False alerts  99,500 x 0.04    = 3,980
+Precision     400 / 4,380      = 9.1%      so 9 of 10 alerts are wrong
+AUC can still be 0.95. It never looks at prevalence.</code></pre>
+<p>For rare positives, look at the <strong>precision-recall</strong> curve and at precision among the number of alerts the team can handle. A random classifier has a PR-AUC equal to the prevalence, so 0.30 is excellent when prevalence is 0.5%.</p>
+<h3>Choosing the threshold</h3>
+<p>If a missed fraud costs <span class="tex">C_{FN}</span> and a false alarm costs <span class="tex">C_{FP}</span>, flag when the calibrated probability exceeds</p>
+<div class="texd">p^* = \frac{C_{FP}}{C_{FP} + C_{FN}}</div>
+<p>With a ₹50 review cost and an average loss of ₹4,000 per missed fraud, the threshold is <span class="tex">50/4050 = 1.2\%</span>, far below 0.5. The formula assumes the probabilities are honest, which brings us to calibration.</p>
+<h2>Calibration: do the probabilities mean anything?</h2>
+<p>A model is <strong>calibrated</strong> if, among cases given a 70% probability, about 70% are positive. AUC does not check this: square every score and AUC stays the same.</p>
+<pre data-lang="python" data-file="calib.py"><code>import numpy as np
+from sklearn.metrics import roc_auc_score, brier_score_loss, log_loss
+from scipy.optimize import minimize_scalar
+rng = np.random.default_rng(43)
+sig = lambda z: 1 / (1 + np.exp(-z))
+
+true_logit = rng.normal(-1, 1.2, 40_000)
+y = rng.random(40_000) &lt; sig(true_logit)
+raw = 2.5 * true_logit                                  # ranks perfectly, far too confident
+
+def ece(p, y, bins=10):
+    b = np.minimum((p * bins).astype(int), bins - 1)
+    return sum(abs(p[b == k].mean() - y[b == k].mean()) * np.mean(b == k) for k in range(bins) if np.any(b == k))
+def report(name, p): print(f"{name:20} AUC {roc_auc_score(y[V], p):.3f}   Brier {brier_score_loss(y[V], p):.3f}   log loss {log_loss(y[V], p):.3f}   ECE {ece(p, y[V]):.3f}")
+
+C, V = slice(0, 10_000), slice(10_000, None)            # calibration set, test set
+T = minimize_scalar(lambda t: log_loss(y[C], sig(raw[C] / t)), bounds=(.1, 10), method="bounded").x
+report("overconfident", sig(raw[V]))
+report(f"temperature T={T:.2f}", sig(raw[V] / T))</code></pre>
+<pre data-lang="text" data-file="output"><code>overconfident        AUC 0.770   Brier 0.191   log loss 0.660   ECE 0.130
+temperature T=2.47   AUC 0.770   Brier 0.171   log loss 0.514   ECE 0.006</code></pre>
+<p><strong>Temperature scaling</strong> divides all logits by one number fitted on held-out data. The ranking, and so the AUC and accuracy at the matching threshold, does not change. Guo and colleagues tested deep networks on image and document classification, found that modern ones were poorly calibrated, usually too confident, and that this one-parameter fix was often the most effective of those they compared<span class="cite" data-r="1"></span>.</p>
+<ul>
+<li><strong>Platt scaling</strong> fits a logistic curve. <strong>Isotonic regression</strong> fits any rising curve and needs more data.</li>
+<li><strong>Log loss</strong> and the <strong>Brier score</strong> (mean squared error of probabilities) are <strong>proper scoring rules</strong>: you get the best expected score only by reporting your true belief. Accuracy is not one.</li>
+<li>If you oversample positives in training, the probabilities are inflated. Correct by multiplying the odds by (true odds / training odds).</li>
+</ul>
+<h2>How sure are you of that test score?</h2>
+<p>An accuracy of 91% on 1,000 examples has a standard error of <span class="tex">\sqrt{0.91 \times 0.09/1000} = 0.9</span> points, so 89.2% to 92.8%. A model at 92% is not clearly better.</p>
+<ul>
+<li><strong>Compare on the same examples</strong> with McNemar's test or a paired bootstrap. It is far more sensitive than comparing two separate scores.</li>
+<li><strong>Cross-validation folds are not independent</strong>, since they share training data. The spread of 5 fold scores understates the uncertainty.</li>
+<li><strong>You tuned on it, so it is not a test set.</strong> Keep a final set untouched, or use nested cross-validation.</li>
+<li><strong>Resample the right unit.</strong> Many rows per patient or per user need a grouped split and a grouped bootstrap.</li>
+</ul>
+<h2>Information measures</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Formula</th>
+<th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entropy</td>
+<td><span class="tex">H(p) = -\sum p\log p</span></td>
+<td>Average surprise; the fewest bits per outcome</td>
+</tr>
+<tr>
+<td>Cross-entropy</td>
+<td><span class="tex">H(p,q) = -\sum p\log q</span></td>
+<td>Average surprise if you believe <span class="tex">q</span> but reality is <span class="tex">p</span></td>
+</tr>
+<tr>
+<td>KL divergence</td>
+<td><span class="tex">\sum p\log\frac{p}{q} = H(p,q) - H(p)</span></td>
+<td>The extra cost of believing <span class="tex">q</span>. Never negative, not symmetric</td>
+</tr>
+<tr>
+<td>Mutual information</td>
+<td><span class="tex">H(Y) - H(Y \mid X)</span></td>
+<td>How much knowing <span class="tex">X</span> reduces uncertainty about <span class="tex">Y</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: information gain in a decision tree"><code>100 customers, 50 churn.                Entropy = 1 bit
+Split on "contract type":
+  Monthly: 60 customers, 45 churn (75%)   entropy 0.811
+  Yearly:  40 customers,  5 churn (12.5%) entropy 0.544
+After the split: 0.6 x 0.811 + 0.4 x 0.544 = 0.704
+Information gain = 1 - 0.704 = 0.296 bits. The tree picks the split with the largest gain.</code></pre>
+<p><strong>Forward or reverse KL?</strong> Minimising <span class="tex">KL(p \| q)</span> makes <span class="tex">q</span> cover everywhere <span class="tex">p</span> has mass (this is maximum likelihood). Minimising <span class="tex">KL(q \| p)</span> makes <span class="tex">q</span> settle on one mode, as in variational inference.</p>
+<h2>Drift: has the world changed?</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Type</th>
+<th>What changed</th>
+<th>Example</th>
+<th>Detect with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covariate shift</td>
+<td><span class="tex">P(X)</span></td>
+<td>A new city launches</td>
+<td>Feature distributions</td>
+</tr>
+<tr>
+<td>Label shift</td>
+<td><span class="tex">P(Y)</span></td>
+<td>Fraud doubles in the festive season</td>
+<td>Prediction rates, labels</td>
+</tr>
+<tr>
+<td>Concept drift</td>
+<td><span class="tex">P(Y \mid X)</span></td>
+<td>Fraudsters change tactics</td>
+<td>Performance on fresh labels only</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>population stability index</strong> (PSI) sums <span class="tex">(a_i - e_i)\ln(a_i/e_i)</span> over bins. Common rules of thumb read below 0.1 as stable and above 0.25 as a real shift.</p>
+<pre data-lang="python" data-file="drift.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(47)
+def psi(ref, new, bins=10):
+    q = np.quantile(ref, np.linspace(0, 1, bins + 1)[1:-1])
+    e, a = (np.bincount(np.searchsorted(q, x), minlength=bins) / len(x) + 1e-6 for x in (ref, new))
+    return np.sum((a - e) * np.log(a / e))
+ref = rng.normal(0, 1, 100_000)
+for label, x in {"no change": rng.normal(0, 1, 100_000), "mean + 0.03 sd": rng.normal(.03, 1, 100_000),
+                 "mean + 0.6 sd": rng.normal(.6, 1, 100_000)}.items():
+    print(f"{label:16} KS p-value {stats.ks_2samp(ref, x).pvalue:8.1e}   PSI {psi(ref, x):.3f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>no change        KS p-value  5.9e-02   PSI 0.000
+mean + 0.03 sd   KS p-value  2.4e-08   PSI 0.001
+mean + 0.6 sd    KS p-value  0.0e+00   PSI 0.338</code></pre>
+<p>The middle row is the lesson. With 100,000 rows, a tiny harmless change is "highly significant". Alert on the <em>size</em> of the shift, weighted by how much the model relies on that feature, and not on a p-value.</p>
+<div class="say"><h4>Say it in the interview: "explain the bias-variance trade-off"</h4>
+<p>"Imagine retraining on many samples. Bias is how far the average prediction is from the truth, and variance is how much predictions change between samples. A straight line fitted to a curve has high bias. A tree grown to single leaves has high variance. Total error is bias squared plus variance plus noise, so the best model balances them. In practice I read it from the learning curves: a high training error means bias, and a large gap to validation means variance. Very large neural networks complicate the picture, because test error can fall again past the point where they fit the training data perfectly, which is called double descent."</p></div>
+<h2>Going deeper</h2>
+<h3>Deriving the bias-variance decomposition</h3>
+<p>Let <span class="tex">\bar f(x) = E[\hat f(x)]</span>. Write <span class="tex">y - \hat f = (y - f) + (f - \bar f) + (\bar f - \hat f)</span>, square it, and take expectations. The three cross terms vanish: the noise has mean zero and is independent of the training set, and <span class="tex">\hat f - \bar f</span> has mean zero by definition. What is left is noise + bias² + variance. This tidy sum is special to squared error. For 0-1 loss the parts interact, and more variance can even <em>reduce</em> the error where the average prediction is on the wrong side.</p>
+<h3>AUC equals a probability: the proof, and its standard error</h3>
+<p>The ROC curve plots TPR against FPR. The area is <span class="tex">\int TPR\,d(FPR)</span>: as the threshold passes the score <span class="tex">s</span> of a random negative, TPR is the chance that a random positive scores above <span class="tex">s</span>. Averaging over negatives gives <span class="tex">P(S^+ &gt; S^-)</span>. Ties count one half.</p>
+<p>An approximate standard error (Hanley-McNeil) shows what drives the precision: mostly the <strong>smaller class</strong>.</p>
+<pre data-lang="python" data-file="auc_se.py"><code>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(127)
+def se(auc, pos, neg):
+    q1, q2 = auc / (2 - auc), 2 * auc ** 2 / (1 + auc)
+    return np.sqrt((auc * (1 - auc) + (pos - 1) * (q1 - auc ** 2) + (neg - 1) * (q2 - auc ** 2)) / (pos * neg))
+d = np.sqrt(2) * stats.norm.ppf(0.85)
+for pos, neg in ((50, 950), (50, 100_000), (500, 9_500)):
+    m = min(neg, 5000); sims = [stats.mannwhitneyu(rng.normal(d, 1, pos), rng.normal(0, 1, m)).statistic / (pos * m) for _ in range(800)]
+    print(f"{pos:&gt;4} positives, {neg:&gt;7,} negatives:  AUC 0.85 +/- {1.96 * se(.85, pos, neg):.3f}   simulated +/- {1.96 * np.std(sims):.3f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>  50 positives,     950 negatives:  AUC 0.85 +/- 0.068   simulated +/- 0.055
+  50 positives, 100,000 negatives:  AUC 0.85 +/- 0.067   simulated +/- 0.054
+ 500 positives,   9,500 negatives:  AUC 0.85 +/- 0.021   simulated +/- 0.017</code></pre>
+<p>A hundred times more negatives hardly helps. Collect positives.</p>
+<h3>Calibration and ranking can be separated</h3>
+<p>The Brier score splits into <strong>calibration − resolution + base-rate uncertainty</strong>. Resolution is how far the groups' true rates spread from the average. A model that always predicts the base rate is perfectly calibrated and useless. That is why calibration should always be reported beside AUC or log loss.</p>
+<p><strong>ECE has problems of its own</strong>: it depends on the number of bins, and is biased upwards in small samples, because random deviations never cancel. Use equal-count bins, state the number, and compare with the ECE of a perfectly calibrated model on the same sample size.</p>
+<h3>Thresholds with limited capacity</h3>
+<p>If reviewers can handle 200 cases a day, the cost formula no longer applies. Rank by <strong>expected value saved</strong> (probability × amount) and take the top 200. Ranking by probability alone sends reviewers to many small, certain frauds and misses the large, likely ones.</p>
+<h3>Learning curves and extrapolation</h3>
+<p>Validation error often follows <span class="tex">a + b\,n^{-c}</span>. Fit it on subsets of the data and you can forecast what twice the data will buy.</p>
+<pre data-lang="text" data-file="Example: should we label 50,000 more?"><code>n = 5,000: 14.0%    10,000: 12.0%    20,000: 10.6%    40,000: 9.6%
+Gains per doubling: 2.0, 1.4, 1.0, so each is about 0.7 of the last
+Next doubling (80,000):  9.6 - 0.7 = 8.9%
+Floor if this continues: 9.6 - 0.7/(1 - 0.7) = 7.3%
+If the product needs 5%, more of the same data will not get there. Change the features or the model.</code></pre>
+<h3>Correcting for covariate shift</h3>
+<p>If only <span class="tex">P(X)</span> changed, reweight training rows by <span class="tex">w(x) = p_{new}(x)/p_{old}(x)</span>. You do not need either density: train a classifier to tell old rows from new, and use its odds, <span class="tex">\frac{P(\text{new}\mid x)}{P(\text{old}\mid x)}</span>, scaled by the sample sizes. The AUC of that classifier is itself a good drift alarm: 0.5 means that nothing has changed. If a few weights are huge, the new region was barely seen in training, and no reweighting can invent the missing data.</p>
+<h3>Double descent</h3>
+<p>As parameters increase, test error falls, rises to a peak near the point where the model can just fit the training data exactly, then <strong>falls again</strong>. At the peak there is only one way to fit the data, and it is erratic. Beyond it there are many, and gradient descent tends to find a smooth one. The classical U-shaped curve is the left part of a longer story. Regularisation tuned well largely removes the peak.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Accuracy on imbalanced data.</strong> At 0.5% fraud, "never fraud" scores 99.5%.</li>
+<li><strong>Comparing PR-AUC across datasets</strong> with different prevalence.</li>
+<li><strong>Target leakage</strong>: a feature filled in after the outcome. A suspiciously high AUC is the first sign.</li>
+<li><strong>Averaging metrics over folds with few positives.</strong> Pool the predictions instead.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="ML statistics" data-level="1"><summary><span>Your model's AUC is 0.5. And if it is 0.2?</span></summary>
+<div>
+<p>0.5 means it ranks no better than chance. 0.2 means it ranks <em>worse</em> than chance, consistently, so flipping the score gives 0.8. In practice, 0.2 suggests that labels were swapped or that a relationship reversed between training and test.</p></div></details>
+<details class="qa" data-topic="ML statistics" data-level="2"><summary><span>Explain bagging through the variance of an average.</span></summary>
+<div>
+<p>Averaging <span class="tex">B</span> trees, each with variance <span class="tex">\sigma^2</span> and pairwise correlation <span class="tex">\rho</span>, gives variance <span class="tex">\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2</span>. More trees remove only the second term. Random forests also lower <span class="tex">\rho</span> by trying a random subset of features at each split. Bias stays that of one tree, so the trees are grown deep.</p></div></details>
+<details class="qa" data-topic="ML statistics" data-level="2"><summary><span>What share of rows is left out of a bootstrap sample? Why is it useful?</span></summary>
+<div>
+<p><span class="tex">(1 - 1/n)^n \to e^{-1} \approx 36.8\%</span>. Those out-of-bag rows act as a validation set for the tree that did not see them, so a random forest gets an honest error estimate with no separate split.</p></div></details>
+<details class="qa" data-topic="ML statistics" data-level="2"><summary><span>You trained on data balanced 50/50. Production has 1% positives. The model outputs 0.8. What is the real probability?</span></summary>
+<div>
+<p>Correct the odds. Model odds: <span class="tex">0.8/0.2 = 4</span>. Training odds were 1, true odds are <span class="tex">0.01/0.99 = 0.0101</span>. Corrected odds: <span class="tex">4 \times 0.0101 = 0.0404</span>, so the probability is 3.9%.</p></div></details>
+<details class="qa" data-topic="ML statistics" data-level="3"><summary><span>How can you estimate offline how a new ranking policy would perform, using logs from the old one?</span></summary>
+<div>
+<p>Inverse propensity scoring: average <span class="tex">r_i \times \frac{\pi_{new}(a_i \mid x_i)}{\pi_{old}(a_i \mid x_i)}</span>. It is unbiased if the old policy gave every relevant action some chance, and you logged those probabilities. Variance explodes when the policies differ a lot. Fixes: clip the weights (some bias), self-normalise, or use a doubly robust estimator that adds a reward model. If the old policy was deterministic, the data contains no information about the actions it never took.</p></div></details>
+<details class="qa" data-topic="ML statistics" data-level="3"><summary><span>Why does L2 regularisation help even if the true weights are not small?</span></summary>
+<div>
+<p>It trades bias for variance. For one standardised coefficient, ridge gives <span class="tex">\hat\beta/(1 + \lambda/n)</span>. For small <span class="tex">\lambda</span> the bias squared grows like <span class="tex">\lambda^2</span> while variance falls like <span class="tex">\lambda</span>, so there is always some <span class="tex">\lambda &gt; 0</span> that lowers the total error. The best value is roughly the noise variance over the squared coefficient, so larger true weights call for less shrinkage.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>State each metric as a conditional probability. Only precision depends on prevalence.</li>
+<li>AUC checks ranking, and calibration checks honesty. You need both to set a threshold by cost.</li>
+<li>Put an interval on every test score, and compare models on the same rows.</li>
+<li>Judge drift by size, not by p-value.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Guo, Pleiss, Sun and Weinberger. <a href="https://arxiv.org/abs/1706.04599">On calibration of modern neural networks</a>. ICML 2017.</li>
+<li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/calibration.html">Probability calibration</a>. Platt scaling and isotonic regression in practice.</li>
+</ol>

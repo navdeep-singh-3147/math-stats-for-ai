@@ -1,0 +1,115 @@
+<header class="ph">
+<div class="eb">Get started</div><h1>Introduction</h1>
+<p class="lead">Statistics and probability from first principles to senior interview level: one concept per page, each with the mechanism, worked examples, code that was run, traps, and the words to say out loud.</p>
+<div class="meta"><span>Start here</span></div></header>
+<h2>What these docs prepare you for</h2>
+<p>Interviewers ask about statistics in four different ways, and most people prepare for only one of them.</p>
+<ol>
+<li><strong>Compute it.</strong> "What is the expected number of flips to see two heads in a row?" There is one right number.</li>
+<li><strong>Explain it.</strong> "Explain a p-value to a product manager." You need correct words, not formulas.</li>
+<li><strong>Apply it.</strong> "Checkout conversion rose 2% but average order value fell. Do you ship?" There is no single right answer, only good reasoning.</li>
+<li><strong>Defend it.</strong> "Why a t-test there? What if users are not independent?" This is the follow-up that separates levels.</li>
+</ol>
+<p>Every topic page here covers all four. The Interviews section then lets you rehearse them.</p>
+<figure class="ix"><svg viewBox="0 0 760 242" role="img" aria-label="The six sections and how they build on each other. Click a box."><defs><marker id="mkintro1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path class="ln" d="M130 125L163 55" marker-end="url(#mkintro1)"/><path class="ln" d="M130 125L163 195" marker-end="url(#mkintro1)"/><path class="ln" d="M295 55L328 125" marker-end="url(#mkintro1)"/><path class="ln" d="M295 195L328 125" marker-end="url(#mkintro1)"/><path class="ln" d="M450 125L483 125" marker-end="url(#mkintro1)"/><path class="ln" d="M605 125L638 125" marker-end="url(#mkintro1)"/><g data-t="Get started" data-d="How to structure an answer out loud, and what each type of company tests."><rect class="b" x="20" y="90" width="110" height="70" rx="10"/><text class="h" x="75" y="122" text-anchor="middle">Get started</text><text class="sm" x="75" y="138" text-anchor="middle">2 pages</text></g><g data-t="Probability" data-d="Counting, Bayes, random variables, distributions, limit theorems, random processes and puzzles. Everything a quant or ML screen asks."><rect class="t" x="165" y="20" width="130" height="70" rx="10"/><text class="h" x="230" y="52" text-anchor="middle">Probability</text><text class="sm" x="230" y="68" text-anchor="middle">8 pages</text></g><g data-t="Statistics" data-d="Sampling, estimation, intervals, tests, Bayesian inference, regression, time series. Going from data back to the truth."><rect class="t" x="165" y="160" width="130" height="70" rx="10"/><text class="h" x="230" y="192" text-anchor="middle">Statistics</text><text class="sm" x="230" y="208" text-anchor="middle">8 pages</text></g><g data-t="Applied" data-d="A/B testing, causal inference, statistics for ML and LLM systems, simulation. Where senior interviews spend most of their time."><rect class="a" x="330" y="90" width="120" height="70" rx="10"/><text class="h" x="390" y="122" text-anchor="middle">Applied</text><text class="sm" x="390" y="138" text-anchor="middle">6 pages</text></g><g data-t="Interviews" data-d="Scenarios with full answers, mock interviews with follow-ups, betting games, the question bank and the drill."><rect class="r" x="485" y="90" width="120" height="70" rx="10"/><text class="h" x="545" y="122" text-anchor="middle">Interviews</text><text class="sm" x="545" y="138" text-anchor="middle">5 pages</text></g><g data-t="Practice" data-d="Study plan, formula sheet, glossary."><rect class="bx" x="640" y="90" width="105" height="70" rx="10"/><text class="h" x="692.5" y="122" text-anchor="middle">Practice</text><text class="sm" x="692.5" y="138" text-anchor="middle">3 pages</text></g></svg><figcaption>The six sections and how they build on each other. Click a box.</figcaption></figure>
+<h2>Probability first, then statistics</h2>
+<p>Learn probability first. The two subjects ask opposite questions about the same world, and the second depends on the first.</p>
+<pre data-lang="text" data-file="The same coin, asked in both directions"><code>Probability   You KNOW the coin is fair. What data will you see?
+              P(8 or more heads in 10 flips) = 56/1024 = 5.5%
+
+Statistics    You SAW 8 heads in 10 flips. What can you say about the coin?
+              The p-value for "is it fair?" is that same 5.5%, doubled for two sides: 11%.</code></pre>
+<p>The statistics answer is a probability calculation, run on an assumed truth. This is true throughout:</p>
+<table class="stack">
+<thead>
+<tr>
+<th>To understand this in statistics</th>
+<th>You first need this from probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard error, confidence interval</td>
+<td>Variance of a sum, central limit theorem</td>
+</tr>
+<tr>
+<td>p-value, power</td>
+<td>Distributions, conditional probability</td>
+</tr>
+<tr>
+<td>Maximum likelihood</td>
+<td>The formula of each distribution</td>
+</tr>
+<tr>
+<td>Bayesian inference</td>
+<td>Bayes' rule, Beta and Gamma</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Expectation, covariance, conditional expectation</td>
+</tr>
+<tr>
+<td>Clustered errors in A/B tests</td>
+<td>Law of total variance</td>
+</tr>
+</tbody>
+</table>
+<p>You do not need <em>all</em> of probability first. Counting, Bayes, random variables, distributions and limit theorems are enough to begin statistics. Random walks, Markov chains and the puzzles can wait, unless you are interviewing for quant roles, where they come early.</p>
+<h2>How each topic page is built</h2>
+<ol class="walk">
+<li><strong>The question behind the topic</strong>, in a situation you could meet at work.</li>
+<li><strong>How it works, step by step</strong>, in plain words. A technical term is explained where it first appears.</li>
+<li><strong>Worked examples</strong> in boxes right under the idea they explain, with every line of arithmetic shown.</li>
+<li><strong>Code that was run.</strong> Every Python block with a file name was executed when this site was built, and the output shown below it is the real output.</li>
+<li><strong>A simulator</strong>, where seeing the behaviour is faster than reading about it.</li>
+<li><strong>Say it in the interview</strong>: a spoken answer of about 30 seconds.</li>
+<li><strong>Traps</strong>: what candidates get wrong and what the interviewer asks next.</li>
+<li><strong>Practice questions</strong> with hidden answers. Say yours aloud before you open one.</li>
+<li><strong>Going deeper</strong>, just before the traps: derivations, proofs and the harder follow-ups. Skip it on a first reading, and return to it for senior, research or quant interviews.</li>
+</ol>
+<h2>Conventions</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Notation</th>
+<th>Read it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">P(A)</span></td>
+<td>the probability that event <span class="tex">A</span> happens</td>
+</tr>
+<tr>
+<td><span class="tex">P(A \mid B)</span></td>
+<td>the probability of <span class="tex">A</span>, given that we know <span class="tex">B</span> happened</td>
+</tr>
+<tr>
+<td><span class="tex">E[X]</span>, <span class="tex">\mathrm{Var}(X)</span></td>
+<td>the long-run average of <span class="tex">X</span>; the average squared distance from that average</td>
+</tr>
+<tr>
+<td><span class="tex">X \sim \text{Poisson}(\lambda)</span></td>
+<td><span class="tex">X</span> follows the Poisson distribution with rate <span class="tex">\lambda</span></td>
+</tr>
+<tr>
+<td><span class="tex">\hat\theta</span></td>
+<td>an estimate, computed from data, of the unknown true value <span class="tex">\theta</span></td>
+</tr>
+<tr>
+<td><span class="tex">\Phi(z)</span></td>
+<td>the probability that a standard normal value is below <span class="tex">z</span></td>
+</tr>
+<tr>
+<td><span class="tex">\bar X</span>, <span class="tex">s</span>, <span class="tex">n</span></td>
+<td>sample mean, sample standard deviation, sample size</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Data in the examples</strong> is made up unless a source is cited, but sized like real product data.</li>
+<li><strong>Code</strong> needs Python with NumPy, SciPy and occasionally statsmodels or scikit-learn. Random seeds are fixed, so you should get close to the same output.</li>
+<li><strong>Keyboard:</strong> <code>Ctrl</code> or <code>⌘</code> + <code>.</code> toggles the sidebar. The search box finds page titles and headings.</li>
+</ul>
+<div class="tip"><h4>Where to go next</h4>
+<p>Read <a href="#answer-method">How to answer out loud</a> first; it takes ten minutes and applies to every other page. If your interview is less than two weeks away, go to the <a href="#study-plan">Study plan</a> and pick the short track.</p></div>
