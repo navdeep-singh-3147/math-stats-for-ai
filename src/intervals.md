@@ -1,4 +1,4 @@
-eb: Statistics · 3 of 8
+eb: Statistics · 3 of 11
 title: Confidence intervals and bootstrap
 lead: An estimate without a range is half an answer. This page covers what a confidence interval really claims, how to build one for means, proportions, differences and awkward metrics, and how the bootstrap gives you an interval when no formula exists.
 meta: Runnable: intervals.py | 1 simulator
@@ -136,6 +136,71 @@ The **BCa** version corrects for bias and skew and is worth naming. `scipy.stats
 | Tolerance | What range holds 95% of *individuals*, with stated confidence? | settles similarly |
 
 In the delivery example above, telling a customer "28 to 36 minutes" would be a mistake, because that range is for the average. Their single delivery needs the prediction interval, $32 \pm 2.13 \times 8\sqrt{1 + 1/16}$, or about 14 to 50 minutes.
+
+## Worked by hand
+
+### Interval 1: a proportion
+
+**120 of 400 users clicked.**
+
+```text Solution
+Estimate         120/400                      = 0.30
+Standard error   sqrt(0.30 x 0.70 / 400)      = 0.0229
+Margin           1.96 x 0.0229                = 0.045
+Interval         0.30 ± 0.045                 = 25.5% to 34.5%
+Say it           "About 30% clicked. The real rate is plausibly between 25% and 35%."
+```
+
+### Interval 2: the difference between two averages
+
+**Team A: 50 tickets, mean 32 minutes, sd 10. Team B: 60 tickets, mean 28, sd 12.**
+
+```text Solution
+Difference       32 - 28                          = 4 minutes
+Standard error   sqrt(10²/50 + 12²/60)
+                 = sqrt(2.0 + 2.4)                = 2.10
+Margin           1.98 x 2.10                      = 4.2      (t with about 108 degrees of freedom)
+Interval         4 ± 4.2                          = -0.2 to 8.2 minutes
+Say it           "B looks faster, by about 4 minutes. But the data also allows no difference."
+```
+
+Each team brings its own noise, so the noises add. This is why a difference is always less certain than either average alone.
+
+### Interval 3: paired data
+
+**Five users, page load time before and after a fix.**
+
+| User | Before | After | Drop |
+|---|---|---|---|
+| 1 | 900 | 850 | 50 |
+| 2 | 400 | 370 | 30 |
+| 3 | 1,200 | 1,140 | 60 |
+| 4 | 650 | 610 | 40 |
+| 5 | 500 | 480 | 20 |
+
+```text Solution: use only the last column
+Mean drop        200/5                            = 40 ms
+sd of drops      squares 100+100+400+0+400 = 1000, /4 = 250, root = 15.8
+Standard error   15.8 / sqrt(5)                   = 7.07
+Margin           t with 4 df = 2.776,  x 7.07     = 19.6
+Interval         40 ± 19.6                        = 20 to 60 ms
+```
+
+If you had treated before and after as two separate groups, the standard error would be about 200 ms, and you would see nothing. Users differ from each other far more than the fix changed anything.
+
+### The bootstrap with paper slips
+
+You have five order values: 200, 300, 300, 500, 1,200. What is the uncertainty of the median?
+
+:::walk
+1. Write each value on a slip and put the five slips in a bowl.
+2. Draw one, note it, **put it back**. Do this five times. Example: 300, 1200, 200, 300, 500.
+3. The median of that draw is 300. Write it down.
+4. Repeat. Another draw: 500, 1200, 500, 200, 1200, median 500.
+5. After thousands of repeats, sort the medians and cut off 2.5% at each end. That is your interval.
+:::
+
+Putting the slip back is essential. Without it, every draw would be the same five numbers and the median would never change.
 
 ## Going deeper
 

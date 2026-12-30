@@ -1,4 +1,4 @@
-eb: Applied · 6 of 6
+eb: Applied · 7 of 7
 title: Simulation and sampling
 lead: Coding interviews ask you to generate randomness, and hard probability becomes easy once you can simulate it. This page covers the standard algorithms, each short enough to write on a whiteboard, with the proof you will be asked for.
 meta: Runnable: samplers.py, montecarlo.py, metropolis.py
@@ -146,6 +146,75 @@ Too small a step accepts nearly everything and hardly moves. Too large a step is
 :::say Say it in the interview: "how would you verify your analytical answer?"
 "I'd simulate it. I write a function that plays the game once and returns 1 if the event happened, run it a million times, and compare the average with my formula. The standard error is at most 0.5 over root a million, or 0.05 points, so agreement to three decimals is convincing. If they disagree, I shrink the problem until I can list every outcome by hand and see which is wrong. It's usually my reading of the question."
 :::
+
+## Worked by hand
+
+### Simulation in three sentences
+
+Write code that plays the game **once** and says yes or no. Run it many times. The share of yes answers is your probability.
+
+```python first_sim.py
+import random
+random.seed(5)
+
+def play_once():
+    """Two dice: is the sum 9 or more?"""
+    return random.randint(1, 6) + random.randint(1, 6) >= 9
+
+for n in (10, 100, 10_000, 1_000_000):
+    share = sum(play_once() for _ in range(n)) / n
+    print(f"{n:>9,} games: {share:.4f}")
+print("exact answer: 10/36 =", round(10 / 36, 4))
+```
+
+With few games the answer jumps around. The typical error is $\sqrt{p(1-p)/n}$: about 14 points with 10 games, and 0.04 points with a million.
+
+### Turn a uniform number into anything
+
+Your computer gives uniform numbers between 0 and 1. You want weather: sunny 50%, cloudy 30%, rainy 20%.
+
+```text Lay the probabilities side by side on a line from 0 to 1
+0 ------------ 0.5 -------- 0.8 ----- 1
+     sunny         cloudy      rainy
+
+Draw 0.37 -> sunny       Draw 0.62 -> cloudy       Draw 0.91 -> rainy
+```
+
+A wider stretch catches more numbers, exactly in proportion. The points 0.5, 0.8, 1 are the CDF, so you are reading the CDF backwards. That is the **inverse transform**. For an exponential wait with mean 10 minutes, the same idea gives $-10\ln(U)$: a draw of 0.5 becomes 6.9 minutes.
+
+### Rejection sampling with a dartboard
+
+You want random points in a circle, but can only throw at a square. Throw at the square, and ignore every dart that lands outside the circle. The darts that remain are spread evenly over the circle, because each spot in the square was equally likely.
+
+The circle covers $\pi/4 = 78.5\%$ of the square, so you waste about one dart in five. In 10 dimensions, a ball fills only 0.25% of its box, and you would waste 399 of every 400. That is why other methods exist.
+
+### The first steps of a Metropolis walk
+
+Target: value A should appear three times as often as value B.
+
+```text Rule: propose the other value. Better? Always move. Worse? Move with probability 1/3.
+Step 1   at B    propose A    better                      -> move to A
+Step 2   at A    propose B    worse, draw 0.72 > 0.33     -> stay at A     (write A again)
+Step 3   at A    propose B    worse, draw 0.15 < 0.33     -> move to B
+Step 4   at B    propose A    better                      -> move to A
+Record: A, A, B, A                   already 3 to 1. In the long run it is exact.
+```
+
+You never needed the probabilities 75% and 25%, only their *ratio*. In real problems the ratio is easy and the probabilities are impossible, which is why this method is so useful.
+
+### Reservoir sampling with three names
+
+Keep one name at random from a list whose length you do not know.
+
+```text Follow the rule: the i-th name replaces the kept one with probability 1/i
+Asha arrives     keep Asha (probability 1)
+Ravi arrives     swap with probability 1/2
+Meera arrives    swap with probability 1/3
+
+P(Meera kept) = 1/3
+P(Ravi kept)  = 1/2 x 2/3 = 1/3        he entered, then survived Meera
+P(Asha kept)  = 1/2 x 2/3 = 1/3        she survived both
+```
 
 ## Going deeper
 

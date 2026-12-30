@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Applied · 1 of 6</div><h1>A/B testing, end to end</h1>
+<div class="eb">Applied · 1 of 7</div><h1>A/B testing, end to end</h1>
 <p class="lead">The full life of an experiment, from a vague idea to a launch decision, in the order an interviewer will walk you through it. One worked case runs through the page.</p>
 <div class="meta"><span>2 runnable programs</span><span>2 simulators</span></div></header>
 <h2>The case we will use</h2>
@@ -152,6 +152,92 @@ carts per user (diag)      1.992 -&gt;   1.811   -9.12%  [-10.38%, -7.87%]   p &
 </table>
 <div class="say"><h4>Say it in the interview: closing the case</h4>
 <p>"The split is healthy. Orders per user rose by about 2.6%, somewhere between 1.2% and 4%. Margin moved with it, and the diagnostics match the mechanism: fewer carts, better completion. I'd ship. I'd keep a 5% holdback for two months, because seeing fees early might train people to look for free-delivery restaurants, and that would take longer than two weeks to show. What would change my mind is evidence that margin per user in the holdback comparison starts to fall."</p></div>
+<h2>Worked by hand</h2>
+<h3>From raw rows to a decision</h3>
+<p>You receive a table with one row per user. Here is what to do with it, in order.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>user_id</th>
+<th>group</th>
+<th>country</th>
+<th>orders</th>
+<th>revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>control</td>
+<td>IN</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>102</td>
+<td>treatment</td>
+<td>IN</td>
+<td>1</td>
+<td>450</td>
+</tr>
+<tr>
+<td>103</td>
+<td>treatment</td>
+<td>US</td>
+<td>2</td>
+<td>1,900</td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li><strong>One row per user?</strong> Count rows and distinct users. If a user appears twice, or in both groups, stop and fix it.</li>
+<li><strong>Count the groups.</strong> 50,120 and 49,880. Expected 50,000 each: chi-square = 0.58, <span class="tex">p = 0.45</span>. A healthy split.</li>
+<li><strong>Summarise each group.</strong> Buyers: 2,506 (5.00%) and 2,644 (5.30%).</li>
+<li><strong>Difference</strong>: 0.30 points, a relative lift of 6%.</li>
+<li><strong>Standard error</strong>: √(0.05 × 0.95/50,120 + 0.053 × 0.947/49,880) = 0.00140.</li>
+<li><strong>Interval</strong>: 0.30 ± 1.96 × 0.14 = 0.03 to 0.57 points. <strong>z</strong> = 2.15, <span class="tex">p = 0.03</span>.</li>
+<li><strong>Guardrails</strong>: refunds and load time unchanged.</li>
+<li><strong>Decide</strong>, and say it in words.</li>
+</ol>
+<pre data-lang="text" data-file="The message you send"><code>"The new page raised conversion from 5.0% to 5.3%. The true gain is probably between 0.03 and 0.57 points.
+ At our volume that is somewhere between 300 and 5,700 extra buyers per million visitors.
+ Refunds and speed did not change. I recommend launching, and keeping 5% on the old page for a month."</code></pre>
+<h3>Choosing the metric: three wrong turns</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Proposed metric</th>
+<th>What goes wrong</th>
+<th>Better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clicks on the new button</td>
+<td>It is new, so of course people click it</td>
+<td>Completed purchases per user</td>
+</tr>
+<tr>
+<td>Conversion among users who opened the page</td>
+<td>The change may alter who opens it</td>
+<td>Per user assigned to the test</td>
+</tr>
+<tr>
+<td>Total revenue</td>
+<td>One big order decides it</td>
+<td>Revenue per user, extreme values capped</td>
+</tr>
+</tbody>
+</table>
+<h3>Why peeking breaks a test</h3>
+<p>Think of flipping a fair coin and claiming that it is biased. If you must decide after exactly 100 flips, you are rarely fooled. But if you may stop <em>whenever heads are ahead by enough</em>, sooner or later a lucky streak appears, and you stop right there. You have not found a biased coin. You have waited for luck.</p>
+<h3>How long will it take? A back-of-envelope method</h3>
+<pre data-lang="text" data-file="Example: will this test be possible?"><code>Conversion 4%, and you want to detect a 10% relative lift: from 4.0% to 4.4%
+Variance            0.04 x 0.96                      = 0.0384
+Effect squared      0.004²                           = 0.000016
+Users per group     16 x 0.0384 / 0.000016           = 38,400
+Both groups         76,800
+At 5,000 visitors a day:  15.4 days, so run 3 full weeks.</code></pre>
 <h2>Going deeper</h2>
 <h3>Writing the analysis plan</h3>
 <p>One page, written before launch. In an interview, offering to write this is a strong sign of experience.</p>

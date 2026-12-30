@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Statistics · 8 of 8</div><h1>Time series and survival</h1>
+<div class="eb">Statistics · 11 of 11</div><h1>Time series and survival</h1>
 <p class="lead">Two topics where the usual "independent rows" rule fails. Time series values depend on yesterday, and survival data contains people whose story has not finished yet. Both appear in forecasting, churn and quant interviews.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
 <h2>The question behind this page</h2>
@@ -117,6 +117,110 @@ for t in np.unique(T[left == 1]):
 </ul>
 <div class="say"><h4>Say it in the interview: "how would you estimate customer lifetime?"</h4>
 <p>"Averaging the lifetimes of customers who left is biased low, because the longest-lived are still active. This is censored data, so I'd use a Kaplan-Meier curve to see retention by month, including current customers for as long as we have observed them. Then I'd compare segments, and use a Cox model if I need drivers. For lifetime value I'd multiply the monthly survival by margin and discount it, and I'd be explicit about how I extrapolate beyond the oldest cohort, because that's where most of the uncertainty is."</p></div>
+<h2>Worked by hand</h2>
+<h3>Split a series into trend, season and leftovers</h3>
+<p>Two weeks of daily orders, with one obvious weekend bump.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+<th>Week average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Week 1</strong></td>
+<td>90</td>
+<td>95</td>
+<td>95</td>
+<td>100</td>
+<td>110</td>
+<td>140</td>
+<td>140</td>
+<td>110</td>
+</tr>
+<tr>
+<td><strong>Week 2</strong></td>
+<td>100</td>
+<td>104</td>
+<td>106</td>
+<td>110</td>
+<td>120</td>
+<td>151</td>
+<td>149</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li><strong>Trend</strong>: the weekly average rose from 110 to 120. Averaging over a full week removes the weekday pattern.</li>
+<li><strong>Season</strong>: divide each day by its week's average. Saturday: 140/110 = 1.27 and 151/120 = 1.26, so Saturdays run about 27% above average. Monday: 0.82 and 0.83.</li>
+<li><strong>Leftover</strong>: whatever trend × season does not explain. This is where you look for real events.</li>
+<li><strong>Forecast next Saturday</strong>: the next weekly average is about 130, times 1.265 = 164.</li>
+</ol>
+<p>If next Saturday brings 140, it equals an earlier Saturday and still is a bad day: 15% under what trend and season predict.</p>
+<h3>Exponential smoothing in one line</h3>
+<p>New level = part of today's value + the rest of the old level. With a weight of 0.3:</p>
+<pre data-lang="text" data-file="Example: following a level"><code>Start at 100.   Actual values: 110, 120, 90
+After 110:   0.3 x 110 + 0.7 x 100   = 103.0
+After 120:   0.3 x 120 + 0.7 x 103   = 108.1
+After  90:   0.3 x  90 + 0.7 x 108.1 = 102.7      this is the forecast for tomorrow</code></pre>
+<p>A large weight reacts fast and is jumpy. A small one is calm and late. Choose the weight that would have forecast the past best.</p>
+<h3>Is my forecast any good?</h3>
+<p>Always compare with the simplest rule: "same as this day last week".</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Day</th>
+<th>Actual</th>
+<th>Your model</th>
+<th>Error</th>
+<th>Last week's value</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>100</td>
+<td>98</td>
+<td>2</td>
+<td>90</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>110</td>
+<td>115</td>
+<td>5</td>
+<td>104</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>150</td>
+<td>141</td>
+<td>9</td>
+<td>142</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Your average error is 5.3, and the simple rule's is 8. The model earns its place. If it had been the other way round, use the simple rule and drop the model.</p>
+<h3>Kaplan-Meier with a story</h3>
+<p>Ten customers join together. You watch for six months.</p>
+<pre data-lang="text" data-file="Follow the survivors"><code>Month 2:  1 leaves out of 10.            Survival = 9/10                = 0.90
+Month 3:  2 move abroad (not churn).     No change. Only 7 are now being watched.
+Month 4:  1 leaves out of 7.             Survival = 0.90 x 6/7          = 0.77
+Month 6:  2 leave out of 6.              Survival = 0.77 x 4/6          = 0.51</code></pre>
+<p>The two who moved abroad counted fully until month 3, and then left the calculation. Calling them churned would give a survival of 0.40, and ignoring them from the start would waste three months of good behaviour.</p>
 <h2>Going deeper</h2>
 <h3>Where the AR(1) numbers come from</h3>
 <p>For <span class="tex">x_t = \phi x_{t-1} + \varepsilon_t</span> with <span class="tex">|\phi| &lt; 1</span>: taking variances, <span class="tex">V = \phi^2V + \sigma^2</span>, so <span class="tex">V = \sigma^2/(1-\phi^2)</span>. The correlation at lag <span class="tex">k</span> is <span class="tex">\phi^k</span>. The forecast <span class="tex">k</span> steps ahead is <span class="tex">\phi^k x_t</span>, and its error variance grows as <span class="tex">\sigma^2(1 + \phi^2 + \dots + \phi^{2(k-1)})</span> up to <span class="tex">V</span>. So for a stationary series, uncertainty <strong>levels off</strong>. For a random walk (<span class="tex">\phi = 1</span>), it grows without limit, like <span class="tex">\sqrt k</span>. Look at how a vendor's forecast band widens, and you can tell which one it assumes.</p>

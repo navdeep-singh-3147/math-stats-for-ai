@@ -132,6 +132,66 @@ Any programme that is given to the worst performers needs a control group. In an
 "An extreme result is usually part skill and part luck. The luck does not repeat, so the next result tends to be nearer the average, even if nothing changed. If we pick the ten worst stores, act, and see improvement, I cannot credit the action until I compare with similar stores that we left alone."
 :::
 
+## Worked by hand
+
+### A joint table, end to end
+
+Two servers, A and B. $X$ is the number of failures of A today, and $Y$ of B.
+
+| | $Y=0$ | $Y=1$ | Total for $X$ |
+|---|---|---|---|
+| $X=0$ | 0.60 | 0.10 | 0.70 |
+| $X=1$ | 0.10 | 0.20 | 0.30 |
+| **Total for $Y$** | 0.70 | 0.30 | 1.00 |
+
+```text Every question you can be asked about it
+P(both fail)           the cell                         0.20
+P(at least one)        1 - 0.60                         0.40
+P(B fails | A fails)   0.20 / 0.30                      66.7%     against 30% overall
+Independent?           0.30 x 0.30 = 0.09, not 0.20     no
+E[X], E[Y]             0.30, 0.30
+E[XY]                  only the (1,1) cell counts: 1 x 1 x 0.20 = 0.20
+Covariance             0.20 - 0.30 x 0.30               0.11
+Correlation            0.11 / (0.30 x 0.70)             0.52      each variance is 0.3 x 0.7
+```
+
+The practical reading: these are not two independent backups. When one fails, the other probably has too.
+
+### A continuous example, without fear
+
+**$X$ and $Y$ are two random points on 0 to 1. What is the chance that $Y$ is more than twice $X$?**
+
+:::walk
+1. **Draw the square.** $X$ goes across and $Y$ goes up. Its area is 1, so area *is* probability.
+2. **Draw the line** $y = 2x$. It starts at the corner (0, 0) and reaches the top at $x = 0.5$.
+3. **Find the right side.** "$Y$ more than $2X$" is above the line: a triangle with corners (0, 0), (0, 1) and (0.5, 1).
+4. **Area** = ½ × 0.5 × 1 = 0.25. So the answer is 25%.
+:::
+
+If the density were not flat, you would integrate over that same triangle. The drawing is the same, and only the last step changes.
+
+### The tower rule on real money
+
+**Weekend days are 2 in 7. Average sales are ₹90,000 on weekends and ₹50,000 on weekdays. What is the average day?**
+
+```text Average of averages, weighted by how often each occurs
+(2/7) x 90,000 + (5/7) x 50,000 = 25,714 + 35,714 = ₹61,429
+Wrong: (90,000 + 50,000) / 2 = ₹70,000. It treats weekends as half of all days.
+```
+
+### Splitting the variance
+
+Same shop: the standard deviation is ₹10,000 *within* each type of day. How variable is a random day?
+
+```text Within plus between
+Within    10,000²                                             = 100,000,000
+Between   (2/7)(90,000 - 61,429)² + (5/7)(50,000 - 61,429)²   = 326,530,612
+Total     426,530,612      standard deviation                 = ₹20,653
+77% of the variation is simply weekend against weekday.
+```
+
+If you forecast without knowing the day of the week, you are off by about ₹20,650. If you know it, by about ₹10,000. That is the value of one good feature.
+
 ## Going deeper
 
 ### Deriving the law of total variance

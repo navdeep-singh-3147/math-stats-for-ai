@@ -1,4 +1,4 @@
-eb: Applied · 1 of 6
+eb: Applied · 1 of 7
 title: A/B testing, end to end
 lead: The full life of an experiment, from a vague idea to a launch decision, in the order an interviewer will walk you through it. One worked case runs through the page.
 meta: Runnable: ab_analysis.py | 2 simulators
@@ -146,6 +146,58 @@ The interval for a relative change here treats the baseline as fixed. With this 
 :::say Say it in the interview: closing the case
 "The split is healthy. Orders per user rose by about 2.6%, somewhere between 1.2% and 4%. Margin moved with it, and the diagnostics match the mechanism: fewer carts, better completion. I'd ship. I'd keep a 5% holdback for two months, because seeing fees early might train people to look for free-delivery restaurants, and that would take longer than two weeks to show. What would change my mind is evidence that margin per user in the holdback comparison starts to fall."
 :::
+
+## Worked by hand
+
+### From raw rows to a decision
+
+You receive a table with one row per user. Here is what to do with it, in order.
+
+| user_id | group | country | orders | revenue |
+|---|---|---|---|---|
+| 101 | control | IN | 0 | 0 |
+| 102 | treatment | IN | 1 | 450 |
+| 103 | treatment | US | 2 | 1,900 |
+
+:::walk
+1. **One row per user?** Count rows and distinct users. If a user appears twice, or in both groups, stop and fix it.
+2. **Count the groups.** 50,120 and 49,880. Expected 50,000 each: chi-square = 0.58, $p = 0.45$. A healthy split.
+3. **Summarise each group.** Buyers: 2,506 (5.00%) and 2,644 (5.30%).
+4. **Difference**: 0.30 points, a relative lift of 6%.
+5. **Standard error**: √(0.05 × 0.95/50,120 + 0.053 × 0.947/49,880) = 0.00140.
+6. **Interval**: 0.30 ± 1.96 × 0.14 = 0.03 to 0.57 points. **z** = 2.15, $p = 0.03$.
+7. **Guardrails**: refunds and load time unchanged.
+8. **Decide**, and say it in words.
+:::
+
+```text The message you send
+"The new page raised conversion from 5.0% to 5.3%. The true gain is probably between 0.03 and 0.57 points.
+ At our volume that is somewhere between 300 and 5,700 extra buyers per million visitors.
+ Refunds and speed did not change. I recommend launching, and keeping 5% on the old page for a month."
+```
+
+### Choosing the metric: three wrong turns
+
+| Proposed metric | What goes wrong | Better |
+|---|---|---|
+| Clicks on the new button | It is new, so of course people click it | Completed purchases per user |
+| Conversion among users who opened the page | The change may alter who opens it | Per user assigned to the test |
+| Total revenue | One big order decides it | Revenue per user, extreme values capped |
+
+### Why peeking breaks a test
+
+Think of flipping a fair coin and claiming that it is biased. If you must decide after exactly 100 flips, you are rarely fooled. But if you may stop *whenever heads are ahead by enough*, sooner or later a lucky streak appears, and you stop right there. You have not found a biased coin. You have waited for luck.
+
+### How long will it take? A back-of-envelope method
+
+```text Example: will this test be possible?
+Conversion 4%, and you want to detect a 10% relative lift: from 4.0% to 4.4%
+Variance            0.04 x 0.96                      = 0.0384
+Effect squared      0.004²                           = 0.000016
+Users per group     16 x 0.0384 / 0.000016           = 38,400
+Both groups         76,800
+At 5,000 visitors a day:  15.4 days, so run 3 full weeks.
+```
 
 ## Going deeper
 

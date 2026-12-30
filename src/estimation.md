@@ -1,4 +1,4 @@
-eb: Statistics · 2 of 8
+eb: Statistics · 2 of 11
 title: Estimation and likelihood
 lead: How to turn data into a best guess for an unknown quantity, how to say which guess is better, and why maximum likelihood is the idea under almost every model you train, from logistic regression to language models.
 meta: Runnable: mle.py
@@ -156,6 +156,61 @@ Laplace smoothing:            (0+1) / (3+2) = 20%      a uniform prior, far too 
 :::say Say it in the interview: "likelihood versus probability"
 "Same formula, different thing held fixed. With probability, the parameter is fixed and I ask how likely various data are: a fair coin gives 7 heads in 10 flips 12% of the time. With likelihood, the data is fixed at 7 heads, and I ask how well different parameters explain it. p = 0.7 explains it best, so that is the maximum likelihood estimate. A likelihood is not a probability distribution over the parameter. To get one I need a prior and Bayes' rule."
 :::
+
+## Worked by hand
+
+### See a likelihood with your own eyes
+
+You flip a coin 10 times and get 7 heads. Try some values of $p$ and ask how well each explains the data. The likelihood is $\binom{10}{7}p^7(1-p)^3$.
+
+| If $p$ were | Chance of exactly 7 heads |
+|---|---|
+| 0.3 | 0.9% |
+| 0.5 | 11.7% |
+| 0.6 | 21.5% |
+| **0.7** | **26.7%** |
+| 0.8 | 20.1% |
+| 0.9 | 5.7% |
+
+The largest is at 0.7, which is 7/10. That is maximum likelihood: try every possible truth, and keep the one under which your data is least surprising. Calculus only saves you from trying them all.
+
+Notice that 0.6 and 0.8 are nearly as good. With 10 flips you cannot rule them out. With 700 heads in 1,000, the likelihood at 0.6 would be practically zero. A narrower peak means more certainty.
+
+### Full derivation for a Poisson rate
+
+Tickets per hour over 5 hours: 3, 5, 2, 6, 4. What is the rate $\lambda$?
+
+:::walk
+1. **Probability of one hour**: $e^{-\lambda}\lambda^{x}/x!$.
+2. **Multiply the five**: $e^{-5\lambda}\,\lambda^{3+5+2+6+4}$, times a constant with no $\lambda$ in it.
+3. **Take the log**: $-5\lambda + 20\ln\lambda$ + constant.
+4. **Derivative equals zero**: $-5 + 20/\lambda = 0$.
+5. **Solve**: $\lambda = 20/5 = 4$, the ordinary average.
+6. **Standard error**: $\sqrt{\lambda/n} = \sqrt{4/5} = 0.89$. So roughly 2.2 to 5.8 tickets an hour. Five hours is not much data.
+:::
+
+### Bias and variance with numbers
+
+Three people estimate a true value of 100, many times each.
+
+| | Average guess | Spread (sd) | Bias² | Variance | MSE |
+|---|---|---|---|---|---|
+| Anil | 100 | 10 | 0 | 100 | **100** |
+| Bina | 104 | 3 | 16 | 9 | **25** |
+| Chetan | 110 | 1 | 100 | 1 | **101** |
+
+Anil is right on average and rarely close. Chetan is very consistent and always wrong. Bina is a little off and nearly always near. If you can have only one guess, ask Bina. This is why a slightly biased model, such as ridge regression, often predicts better.
+
+### MAP: adding what you already knew
+
+Same coin, 7 heads in 10. But coins are usually fair, so start with a prior worth 20 imaginary flips, 10 of each.
+
+```text Combine real and imaginary flips
+Data only (MLE)             7 / 10                    = 0.70
+With the prior, on average  (7 + 10) / (10 + 20)      = 0.57
+After 700 heads in 1,000    (700 + 10) / (1000 + 20)  = 0.696
+The prior matters when data is scarce, and fades when it is plentiful.
+```
 
 ## Going deeper
 

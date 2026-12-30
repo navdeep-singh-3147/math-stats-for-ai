@@ -88,7 +88,7 @@ if __name__=='__main__':
         n=build(f);tot+=n
         if f.stem in sel or not sel:print(f'{f.stem:18}{n:7}')
     if any(f.stem=='bank' for f in (ROOT/'src').glob('*.md')):
-        ORDER=['Counting','Bayes','Expectation','Distributions','Joint','Limit theorems','Processes','Puzzles','Sampling','Estimation','Intervals','Testing','Choosing tests','Bayesian','Regression','Time series','A/B testing','A/B advanced','Causal','ML statistics','LLM statistics','Simulation','Cases','Betting games']
+        ORDER=['Math basics','Counting','Bayes','Expectation','Distributions','Joint','Limit theorems','Processes','Puzzles','Sampling','Estimation','Intervals','Testing','Choosing tests','ANOVA and design','Bayesian','Multivariate','Regression','Count models','Time series','A/B testing','A/B advanced','Bandits','Causal','ML statistics','LLM statistics','Simulation','Cases','Betting games']
         assert {b['t'] for b in BANK}<=set(ORDER),{b['t'] for b in BANK}-set(ORDER)
         h=(OUT/'bank.html').read_text();head=h[:h.index('<h2>Questions</h2>')]
         for t in ORDER:

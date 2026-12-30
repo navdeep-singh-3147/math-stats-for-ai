@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Statistics · 2 of 8</div><h1>Estimation and likelihood</h1>
+<div class="eb">Statistics · 2 of 11</div><h1>Estimation and likelihood</h1>
 <p class="lead">How to turn data into a best guess for an unknown quantity, how to say which guess is better, and why maximum likelihood is the idea under almost every model you train, from logistic regression to language models.</p>
 <div class="meta"><span>1 runnable program</span></div></header>
 <h2>The question behind this page</h2>
@@ -166,6 +166,102 @@ Laplace smoothing:            (0+1) / (3+2) = 20%      a uniform prior, far too 
 </ul>
 <div class="say"><h4>Say it in the interview: "likelihood versus probability"</h4>
 <p>"Same formula, different thing held fixed. With probability, the parameter is fixed and I ask how likely various data are: a fair coin gives 7 heads in 10 flips 12% of the time. With likelihood, the data is fixed at 7 heads, and I ask how well different parameters explain it. p = 0.7 explains it best, so that is the maximum likelihood estimate. A likelihood is not a probability distribution over the parameter. To get one I need a prior and Bayes' rule."</p></div>
+<h2>Worked by hand</h2>
+<h3>See a likelihood with your own eyes</h3>
+<p>You flip a coin 10 times and get 7 heads. Try some values of <span class="tex">p</span> and ask how well each explains the data. The likelihood is <span class="tex">\binom{10}{7}p^7(1-p)^3</span>.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>If <span class="tex">p</span> were</th>
+<th>Chance of exactly 7 heads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.3</td>
+<td>0.9%</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>11.7%</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>21.5%</td>
+</tr>
+<tr>
+<td><strong>0.7</strong></td>
+<td><strong>26.7%</strong></td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>20.1%</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>5.7%</td>
+</tr>
+</tbody>
+</table>
+<p>The largest is at 0.7, which is 7/10. That is maximum likelihood: try every possible truth, and keep the one under which your data is least surprising. Calculus only saves you from trying them all.</p>
+<p>Notice that 0.6 and 0.8 are nearly as good. With 10 flips you cannot rule them out. With 700 heads in 1,000, the likelihood at 0.6 would be practically zero. A narrower peak means more certainty.</p>
+<h3>Full derivation for a Poisson rate</h3>
+<p>Tickets per hour over 5 hours: 3, 5, 2, 6, 4. What is the rate <span class="tex">\lambda</span>?</p>
+<ol class="walk">
+<li><strong>Probability of one hour</strong>: <span class="tex">e^{-\lambda}\lambda^{x}/x!</span>.</li>
+<li><strong>Multiply the five</strong>: <span class="tex">e^{-5\lambda}\,\lambda^{3+5+2+6+4}</span>, times a constant with no <span class="tex">\lambda</span> in it.</li>
+<li><strong>Take the log</strong>: <span class="tex">-5\lambda + 20\ln\lambda</span> + constant.</li>
+<li><strong>Derivative equals zero</strong>: <span class="tex">-5 + 20/\lambda = 0</span>.</li>
+<li><strong>Solve</strong>: <span class="tex">\lambda = 20/5 = 4</span>, the ordinary average.</li>
+<li><strong>Standard error</strong>: <span class="tex">\sqrt{\lambda/n} = \sqrt{4/5} = 0.89</span>. So roughly 2.2 to 5.8 tickets an hour. Five hours is not much data.</li>
+</ol>
+<h3>Bias and variance with numbers</h3>
+<p>Three people estimate a true value of 100, many times each.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Average guess</th>
+<th>Spread (sd)</th>
+<th>Bias²</th>
+<th>Variance</th>
+<th>MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anil</td>
+<td>100</td>
+<td>10</td>
+<td>0</td>
+<td>100</td>
+<td><strong>100</strong></td>
+</tr>
+<tr>
+<td>Bina</td>
+<td>104</td>
+<td>3</td>
+<td>16</td>
+<td>9</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>Chetan</td>
+<td>110</td>
+<td>1</td>
+<td>100</td>
+<td>1</td>
+<td><strong>101</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Anil is right on average and rarely close. Chetan is very consistent and always wrong. Bina is a little off and nearly always near. If you can have only one guess, ask Bina. This is why a slightly biased model, such as ridge regression, often predicts better.</p>
+<h3>MAP: adding what you already knew</h3>
+<p>Same coin, 7 heads in 10. But coins are usually fair, so start with a prior worth 20 imaginary flips, 10 of each.</p>
+<pre data-lang="text" data-file="Combine real and imaginary flips"><code>Data only (MLE)             7 / 10                    = 0.70
+With the prior, on average  (7 + 10) / (10 + 20)      = 0.57
+After 700 heads in 1,000    (700 + 10) / (1000 + 20)  = 0.696
+The prior matters when data is scarce, and fades when it is plentiful.</code></pre>
 <h2>Going deeper</h2>
 <h3>The proof that n − 1 is exact</h3>
 <div class="texd">\sum (x_i - \bar x)^2 = \sum (x_i - \mu)^2 - n(\bar x - \mu)^2</div>

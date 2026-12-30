@@ -1,4 +1,4 @@
-eb: Applied · 4 of 6
+eb: Applied · 5 of 7
 title: Statistics for machine learning
 lead: The statistical ideas inside every model you train and evaluate: why models overfit, what each metric really estimates, whether a probability can be trusted, how uncertain a test score is, and how to notice that the world has changed.
 meta: Runnable: biasvar.py, calib.py, drift.py | 1 simulator
@@ -170,6 +170,75 @@ The middle row is the lesson. With 100,000 rows, a tiny harmless change is "high
 :::say Say it in the interview: "explain the bias-variance trade-off"
 "Imagine retraining on many samples. Bias is how far the average prediction is from the truth, and variance is how much predictions change between samples. A straight line fitted to a curve has high bias. A tree grown to single leaves has high variance. Total error is bias squared plus variance plus noise, so the best model balances them. In practice I read it from the learning curves: a high training error means bias, and a large gap to validation means variance. Very large neural networks complicate the picture, because test error can fall again past the point where they fit the training data perfectly, which is called double descent."
 :::
+
+## Worked by hand
+
+### Every classification metric from one table
+
+A model checked 1,000 emails.
+
+| | Predicted spam | Predicted fine | Total |
+|---|---|---|---|
+| **Really spam** | 80 (true positive) | 20 (missed) | 100 |
+| **Really fine** | 45 (false alarm) | 855 (true negative) | 900 |
+| **Total** | 125 | 875 | 1,000 |
+
+```text Say each one as a question
+Accuracy    of all emails, how many right?               (80 + 855)/1000 = 93.5%
+Precision   of those marked spam, how many really are?    80/125          = 64%
+Recall      of real spam, how much did we catch?          80/100          = 80%
+FPR         of fine emails, how many were wrongly hit?    45/900          = 5%
+F1          2 x 0.64 x 0.80 / (0.64 + 0.80)                              = 0.711
+Baseline    always say "fine"                             900/1000        = 90% accuracy
+```
+
+93.5% accuracy sounds excellent until you see that doing nothing scores 90%.
+
+### AUC by counting pairs
+
+Five customers with their scores. Two churned.
+
+```text Churned: 0.9, 0.4.    Stayed: 0.7, 0.3, 0.2
+Compare every churned with every stayed customer:
+0.9 beats 0.7, 0.3, 0.2         3 wins
+0.4 beats 0.3, 0.2 but not 0.7  2 wins
+AUC = 5 wins out of 6 pairs = 0.83
+```
+
+So if you pick one churner and one stayer at random, the model ranks them correctly 83% of the time.
+
+### Checking calibration by hand
+
+Group the predictions and compare what was promised with what happened.
+
+| Predicted chance | Cases | Average predicted | Really happened | Gap |
+|---|---|---|---|---|
+| 0 to 20% | 500 | 10% | 11% | 1 |
+| 20 to 50% | 300 | 35% | 25% | 10 |
+| 50 to 100% | 200 | 75% | 55% | 20 |
+
+ECE is the average gap, weighted by the number of cases: 0.5 × 1 + 0.3 × 10 + 0.2 × 20 = 7.5 points. This model is too confident at the top. When it says 75%, believe 55%.
+
+### Overfitting explained by an exam
+
+One student memorises last year's answers. Another learns the subject. On last year's paper, the first scores 100% and the second 85%. On a *new* paper, the first scores 45% and the second 83%.
+
+- The old paper is the **training error**, and the new one the **test error**.
+- The first student has high **variance**: change the paper and the score collapses.
+- A student who always answers "42" has high **bias**: consistent, and consistently wrong.
+- Using the test paper for revision is **leakage**. The score no longer means anything.
+
+### PSI by hand
+
+Did the age mix of users change since training?
+
+| Age group | Training share | Now | (Now − Train) × ln(Now/Train) |
+|---|---|---|---|
+| 18–30 | 50% | 40% | (−0.10)(−0.223) = 0.022 |
+| 31–50 | 30% | 30% | 0 |
+| 51+ | 20% | 30% | (0.10)(0.405) = 0.041 |
+
+PSI = 0.063, below 0.1. A small shift: note it, and do not retrain because of it alone.
 
 ## Going deeper
 

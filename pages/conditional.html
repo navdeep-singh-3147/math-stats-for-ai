@@ -96,6 +96,64 @@ Independent, but conditionally dependent
 <p>The second pattern is the cause of Berkson's paradox on the <a href="#sampling">Sampling</a> page and of collider bias on the <a href="#causal">Causal inference</a> page.</p>
 <div class="say"><h4>Say it in the interview: "explain Bayes' theorem to a non-technical person"</h4>
 <p>"It is a rule for changing your mind by the right amount. You start with how likely something was before the evidence, and you scale that by how much more often you would see this evidence if it were true than if it were false. If a rare disease affects 1 in 1,000 people and a test has a 5% false alarm rate, then out of 1,000 people about 50 healthy ones and 1 sick one test positive. So a positive result means about a 2% chance, not 95%. Strong evidence can still leave you unsure when the thing was rare to begin with."</p></div>
+<h2>Worked by hand</h2>
+<h3>Start from a table of counts</h3>
+<p>Any conditional probability question about two yes/no facts can be put in a 2 by 2 table. Here are 1,000 customers.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Used a coupon</th>
+<th>No coupon</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returned the item</strong></td>
+<td>30</td>
+<td>50</td>
+<td>80</td>
+</tr>
+<tr>
+<td><strong>Kept the item</strong></td>
+<td>170</td>
+<td>750</td>
+<td>920</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>200</td>
+<td>800</td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Reading the same table four ways"><code>P(return)                 all returns / everyone              80 / 1000  = 8%
+P(return and coupon)      one cell / everyone                 30 / 1000  = 3%
+P(return | coupon)        look only at the coupon column      30 / 200   = 15%
+P(coupon | return)        look only at the return row         30 / 80    = 37.5%</code></pre>
+<p>The word after "given" tells you which row or column to keep. It becomes the bottom of the fraction. The last two answers use the same 30 people and differ only in the bottom.</p>
+<p><strong>Are they independent?</strong> If they were, the return rate would be the same with and without a coupon. It is 15% against 6.25% (50/800), so they are not.</p>
+<h3>The chain rule: several steps in a row</h3>
+<p>To get the probability that several things all happen, go one at a time, updating what is left:</p>
+<div class="texd">P(A, B, C) = P(A)\,P(B \mid A)\,P(C \mid A, B)</div>
+<pre data-lang="text" data-file="Example: three hearts in a row from a deck"><code>First heart     13/52         13 hearts in 52 cards
+Second heart    12/51         one heart and one card fewer
+Third heart     11/50
+Product         0.25 x 0.2353 x 0.22 = 1.29%</code></pre>
+<p>A language model writes a sentence in exactly this way: the probability of the sentence is the product of each word's probability given the words before it.</p>
+<h3>Total probability: add up the routes</h3>
+<p>If something can happen by several routes, find the chance of each route and add.</p>
+<pre data-lang="text" data-file="Example: what share of all deliveries are late?"><code>Route           Share of orders     Late on this route     Share x late
+Own drivers          50%                  4%                  2.0%
+Partner A            30%                 10%                  3.0%
+Partner B            20%                 15%                  3.0%
+                                              Total late      8.0%
+
+Turn it around with Bayes: a delivery was late. Was it Partner B?
+3.0 / 8.0 = 37.5%, although Partner B carries only 20% of orders.</code></pre>
+<p>You add the routes to get the bottom of the fraction, and take the route you care about for the top. Every Bayes problem follows these two moves.</p>
 <h2>Going deeper</h2>
 <h3>Why the odds form works</h3>
 <p>Write Bayes' rule for <span class="tex">H</span> and again for not-<span class="tex">H</span>, then divide. Both have the same <span class="tex">P(E)</span> underneath, so it cancels:</p>

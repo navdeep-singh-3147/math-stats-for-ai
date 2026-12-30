@@ -105,6 +105,34 @@ Five friends finish a race in random order. P(Asha beats Ravi)?
 What is the chance Asha beats Ravi AND Ravi beats Meera?
   3! = 6 orders of the three are equally likely, one works.             1/6</code></pre>
 <p>The second example surprises people. The tenth person has a lower chance <em>if we already know the first nine lost</em>, but before anyone looks, all positions are equal.</p>
+<h2>Worked by hand</h2>
+<h3>Why we divide by k!</h3>
+<p>Choose 2 people from Asha, Ravi and Meera. Write down every ordered choice first.</p>
+<pre data-lang="text" data-file="Listing the choices"><code>Ordered:   Asha-Ravi   Ravi-Asha   Asha-Meera   Meera-Asha   Ravi-Meera   Meera-Ravi     6 choices
+As teams:  {Asha, Ravi}            {Asha, Meera}             {Ravi, Meera}               3 teams
+
+Each team appears 2 times, once for each order of its 2 people.
+So teams = 6 / 2 = 3.   With groups of 3, each would appear 3 x 2 x 1 = 6 times, so divide by 6.</code></pre>
+<p>That is all <span class="tex">\binom nk</span> is: count with order, then divide by the number of ways to order one group.</p>
+<h3>A longer question, one step at a time</h3>
+<p><strong>A team of 5 is chosen from 7 engineers and 6 analysts. What is the chance that it has exactly 3 engineers?</strong></p>
+<ol class="walk">
+<li><strong>Does order matter?</strong> No, a team is a group. Use <span class="tex">\binom nk</span>.</li>
+<li><strong>Count all teams.</strong> 13 people, choose 5: <span class="tex">\binom{13}{5} = 1287</span>.</li>
+<li><strong>Count the good teams in two independent choices.</strong> 3 engineers from 7: <span class="tex">\binom73 = 35</span>. Then 2 analysts from 6: <span class="tex">\binom62 = 15</span>.</li>
+<li><strong>Multiply the choices.</strong> Every engineer trio can go with every analyst pair: <span class="tex">35 \times 15 = 525</span>.</li>
+<li><strong>Divide.</strong> <span class="tex">525/1287 = 40.8\%</span>.</li>
+<li><strong>Check.</strong> The parts must sum to all 5 people (3 + 2) and to all groups (7 + 6 = 13). They do.</li>
+</ol>
+<p>This pattern, "some from here and some from there, without putting back", has a name: the <strong>hypergeometric</strong> distribution.</p>
+<h3>When to add and when to multiply</h3>
+<ul>
+<li><strong>Multiply</strong> when you do one thing <em>and then</em> another: 4 shirts and 3 trousers make 12 outfits.</li>
+<li><strong>Add</strong> when you do one thing <em>or</em> another, and they cannot both happen: travel by one of 4 trains or one of 3 flights, 7 ways.</li>
+</ul>
+<pre data-lang="text" data-file="Example: passwords of 4 or 5 digits"><code>4 digits:   10 x 10 x 10 x 10       = 10,000        multiply inside a password
+5 digits:   10 x 10 x 10 x 10 x 10  = 100,000
+Either:     10,000 + 100,000        = 110,000       add, a password has one length only</code></pre>
 <h2>Going deeper</h2>
 <h3>Deriving inclusion-exclusion, and the exact matching answer</h3>
 <p>An outcome that lies in exactly <span class="tex">m</span> of the events is counted <span class="tex">\binom m1 - \binom m2 + \binom m3 - \dots</span> times by the formula. The binomial theorem says <span class="tex">(1-1)^m = 0</span>, so that alternating sum is exactly 1. Every outcome is counted once, which proves the formula for any number of events.</p>

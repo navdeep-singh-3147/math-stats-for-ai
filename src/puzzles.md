@@ -115,6 +115,33 @@ Miss on purpose. If A kills C, B then shoots at A with a 1/2 chance. If A kills 
 Flip twice. HT means heads, TH means tails, and otherwise repeat. HT and TH both have probability $p(1-p)$. The expected number of flips is $2/(2p(1-p)) = 1/(p(1-p))$, which is 4 for a fair coin and 11.1 for $p = 0.1$. This is von Neumann's trick, and it relies on the flips being independent.
 :::
 
+## Attacking a puzzle you have never seen
+
+This is what to do with your first two minutes. Here is a full example, with the thinking written out.
+
+**"You roll a die repeatedly and add up the numbers. What is the chance that the running total hits exactly 100 at some point?"**
+
+:::walk
+1. **Restate it.** Totals jump by 1 to 6. Some totals are skipped. Is 100 landed on or jumped over?
+2. **Make it small.** What is the chance of hitting a total of 1? Only by rolling a 1 first: 1/6. A total of 2? Roll a 2, or a 1 and a 1: 1/6 + 1/36 = 7/36.
+3. **Look for a recursion.** To hit $n$, you must have been at $n-1$, ..., $n-6$, and rolled the right number: $h(n) = \frac16[h(n-1) + \dots + h(n-6)]$.
+4. **Think about large $n$.** The start no longer matters, so $h(n)$ settles to a constant. What constant?
+5. **Use an average.** A roll moves you 3.5 steps on average. So in the long run you land on 1 in every 3.5 totals: 2/7 ≈ 28.6%.
+6. **Check.** $h(6)$ is 36%, and $h(20)$ is about 28.6%. The guess holds.
+:::
+
+The steps that did the work were "make it small" and "think about large". They work on most puzzles.
+
+### Five questions to ask when you are stuck
+
+| Ask | Because |
+|---|---|
+| What if there were only 2 or 3 of them? | You can list everything and see the pattern |
+| What if there were a million? | Details vanish and the main effect shows |
+| What does not change? | A fixed quantity can answer the question by itself |
+| Can I swap two things without changing the problem? | Then they have equal probability |
+| What happens just before the end? | Last-step reasoning often gives an equation |
+
 ## Checking answers with code
 
 If you can simulate it, you can check it. Practise describing the simulation in one sentence, because offering one is a strong way to finish an answer.

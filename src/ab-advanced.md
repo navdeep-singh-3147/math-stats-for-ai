@@ -1,4 +1,4 @@
-eb: Applied · 2 of 6
+eb: Applied · 2 of 7
 title: A/B testing, the hard parts
 lead: What senior interviews ask after you have described a clean experiment. Variance reduction, ratio metrics, users who affect each other, long-term effects, and running hundreds of tests.
 meta: Runnable: cuped.py, ratio.py
@@ -138,6 +138,62 @@ A two-week test can point the wrong way. Showing more ads raises revenue now and
 :::say Say it in the interview: "how would you test a new surge pricing algorithm?"
 "Not with a user-level split, because riders share drivers and prices change supply for everyone. I'd use a switchback: randomise city by 30-minute or hour slots between algorithms, with a short buffer at each change so leftover effects do not mix. The unit of analysis is the city-slot, and I'd use the same slot in the previous week as a covariate to cut noise. Primary metric: completed trips or contribution per slot. Guardrails: wait time and driver earnings. Slot length is a trade-off: longer slots reduce carry-over but give fewer units. I'd use historical data to simulate and choose. It won't show whether drivers change their habits, so I'd follow with a longer city-level rollout."
 :::
+
+## Worked by hand
+
+### CUPED on six users
+
+Before the test, users already differed. $X$ is last month's orders, and $Y$ is orders during the test.
+
+| User | Group | X (before) | Y (during) |
+|---|---|---|---|
+| 1 | Control | 2 | 3 |
+| 2 | Control | 6 | 6 |
+| 3 | Control | 10 | 11 |
+| 4 | Treatment | 1 | 3 |
+| 5 | Treatment | 5 | 7 |
+| 6 | Treatment | 9 | 10 |
+
+```text Step by step
+Plain averages of Y      control 6.67,  treatment 6.67        difference 0.00
+But treatment users started lower:  X averages 6 against 5
+θ (slope of Y on X)      about 0.92
+Adjusted Y               Y - 0.92 x (X - 5.5)
+   control average       6.67 - 0.92 x (6 - 5.5) = 6.21
+   treatment average     6.67 - 0.92 x (5 - 5.5) = 7.13
+Adjusted difference      +0.92 orders
+```
+
+The plain comparison hid the gain, because treatment happened to get quieter users. CUPED asks a fairer question: did each group do better *than its own past suggests*? With thousands of users the averages of $X$ would be almost equal, and the main benefit is less noise.
+
+### Why rows are not people: a tiny example
+
+Click rate, with views as rows. Two users per group.
+
+```text Same totals, very different certainty
+Group A:  user 1 clicked 50 of 100 views.   user 2 clicked 0 of 100 views.     Total 50/200 = 25%
+Treating 200 views as independent:   sqrt(0.25 x 0.75/200)  = 3 points of error
+In truth you met TWO people: one loves it, one ignores it. The next person could be either.
+Spread between users: 50% and 0%, so the standard error is 25 points.
+```
+
+Ask "if I repeated this, what would be drawn again?" The answer is users, so users are the unit.
+
+### Interference in a story
+
+100 riders and 10 drivers. You give a discount to 50 riders.
+
+| | Before | With the test |
+|---|---|---|
+| Treated riders get a ride | 5 of 50 | 7 of 50 |
+| Control riders get a ride | 5 of 50 | 3 of 50 |
+| **All rides** | **10** | **10** |
+
+The test reports 14% against 6%: "the discount more than doubles rides!" In truth, no extra ride happened. Treated riders took them from control riders, because there are only 10 drivers. A switchback test, with the whole city on or off, would show 10 against 10.
+
+### The winner's curse with dice
+
+Ten teams test ten ideas. All are worthless, and each result is pure luck, like rolling a die. The best team rolled a 6. If you launch that idea and roll again, you expect 3.5, not 6. The idea did not get worse. It was picked *because* it was lucky. Always expect a winner to shrink, and re-test the big ones.
 
 ## Going deeper
 

@@ -125,6 +125,74 @@ Shrink the steps of a random walk and speed them up, and you get **Brownian moti
 "It is a model of something that moves between states, where the next move depends only on where it is now. I would use one for customer lifecycle: active, dormant, cancelled. From the monthly transition rates I can compute expected lifetime and see which transition is worth improving. The assumption to check is that history does not matter. If a customer dormant for six months is less likely to return than one dormant for one, I would split dormant into several states."
 :::
 
+## Worked by hand
+
+### Two days of weather, by hand
+
+After a sunny day, tomorrow is sunny with probability 0.8. After a rainy day, sunny with probability 0.4. **Today is sunny. What is the chance that the day after tomorrow is sunny?**
+
+```text Add up the two routes
+Sunny -> Sunny -> Sunny    0.8 x 0.8 = 0.64
+Sunny -> Rainy -> Sunny    0.2 x 0.4 = 0.08
+Total                                  0.72
+```
+
+Multiplying the transition matrix by itself does this sum for every pair of states at once. Keep going, and the starting day matters less and less.
+
+| Days ahead | Sunny if today is sunny | Sunny if today is rainy |
+|---|---|---|
+| 1 | 0.800 | 0.400 |
+| 2 | 0.720 | 0.560 |
+| 3 | 0.688 | 0.624 |
+| 5 | 0.670 | 0.660 |
+| Long run | 0.667 | 0.667 |
+
+**Finding 0.667 directly.** In the long run, the days that switch from sunny to rainy must balance those that switch back: $0.2s = 0.4(1-s)$, so $s = 2/3$.
+
+### Expected lifetime, by hand
+
+A user on a free trial each week either subscribes (30%), leaves (20%), or stays on trial (50%). **How long does the trial last, and what share subscribes?**
+
+```text One equation for each question
+Weeks:       E = 1 + 0.5 E            ->  E = 2 weeks
+Subscribes:  p = 0.3 + 0.5 p          ->  p = 0.6
+
+A shortcut for p: when the user finally moves, it is 30 against 20, so 30/50 = 60%.
+```
+
+"1 +" counts the week you are living through now. The rest is what happens if you are still there.
+
+### Gambler's ruin with small numbers
+
+You have ₹2, stop at ₹4 or ₹0, and win each ₹1 bet with probability 0.4.
+
+```text Write one line for each amount
+h1 = 0.4 h2                  from ₹1 a loss means ruin
+h2 = 0.4 h3 + 0.6 h1
+h3 = 0.4 x 1 + 0.6 h2        from ₹3 a win means done
+
+Put h1 and h3 into the middle line:
+h2 = 0.4 (0.4 + 0.6 h2) + 0.6 (0.4 h2) = 0.16 + 0.48 h2
+h2 = 0.16 / 0.52 = 30.8%
+
+Formula: r = 0.6/0.4 = 1.5     (1.5² - 1)/(1.5⁴ - 1) = 1.25/4.0625 = 30.8%
+Betting the whole ₹2 at once:  40%
+```
+
+### A Poisson process question in four parts
+
+**Messages arrive at 6 per hour.**
+
+```text Solution
+Expected in 20 minutes                6 x 1/3                   = 2
+P(none in 20 minutes)                 e^(-2)                    = 13.5%
+Average wait for the next one         60/6                      = 10 minutes
+You already waited 15 minutes.
+   How much longer on average?        still 10 minutes          (no memory)
+A third are urgent. Urgent rate?      6 x 1/3                   = 2 per hour
+P(at least one urgent in an hour)     1 - e^(-2)                = 86.5%
+```
+
 ## Going deeper
 
 ### Solving gambler's ruin yourself

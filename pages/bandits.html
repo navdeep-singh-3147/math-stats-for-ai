@@ -1,0 +1,171 @@
+<header class="ph">
+<div class="eb">Applied · 3 of 7</div><h1>Bandits: learning while earning</h1>
+<p class="lead">An A/B test learns first and earns later. A bandit does both at once, by sending more traffic to whatever is working. This page explains the main algorithms with small numbers, when to use them, and when they mislead you.</p>
+<div class="meta"><span>2 runnable programs</span></div></header>
+<h2>The question behind this page</h2>
+<p>You have ten headlines for a news story that will be read for six hours. An A/B test would finish tomorrow, when nobody cares. You need to find a good headline <em>while people are reading</em>. The name comes from slot machines ("one-armed bandits"): several machines, unknown payouts, limited coins.</p>
+<h2>Explore or exploit</h2>
+<p>At every visit you face one choice.</p>
+<ul>
+<li><strong>Exploit</strong>: show the option that looks best so far, and earn now.</li>
+<li><strong>Explore</strong>: show another one, and learn something that may help later.</li>
+</ul>
+<p>Only exploiting can lock you onto a lucky early leader. Only exploring wastes traffic on losers. Every bandit algorithm is a rule for balancing the two.</p>
+<p><strong>Regret</strong> measures how well it did: how much you lost compared with always showing the best option, if you had known it.</p>
+<pre data-lang="text" data-file="Example: regret of an A/B test"><code>Headline A clicks 10%, headline B 8%.   10,000 visitors, split equally.
+Always the best:   10,000 x 10%                 = 1,000 clicks
+A/B test:          5,000 x 10% + 5,000 x 8%     =   900 clicks
+Regret                                          =   100 clicks, the price of learning</code></pre>
+<h2>Three algorithms, from simple to clever</h2>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 550 181" style="width:550px" role="img" aria-label="How each algorithm decides what to show next."><defs><marker id="mkbandits1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M116.4 90.5C133.9 90.5 133.9 27.5 151.4 27.5" marker-end="url(#mkbandits1)"/><path class="ed" d="M116.4 90.5H151.4" marker-end="url(#mkbandits1)"/><path class="ed" d="M116.4 90.5C133.9 90.5 133.9 153.5 151.4 153.5" marker-end="url(#mkbandits1)"/><path class="ed" d="M289.3 27.5C306.8 27.5 306.8 90.5 324.3 90.5" marker-end="url(#mkbandits1)"/><path class="ed" d="M289.3 90.5H324.3" marker-end="url(#mkbandits1)"/><path class="ed" d="M289.3 153.5C306.8 153.5 306.8 90.5 324.3 90.5" marker-end="url(#mkbandits1)"/><path class="ed" d="M424.4 90.5H459.4" marker-end="url(#mkbandits1)"/><g class="nd n-bx" data-t="New visitor" data-d="The same decision, made thousands of times."><rect x="2.0" y="65.0" width="112.4" height="51.0" rx="9"/><text class="nt" x="58.2" y="87.0" text-anchor="middle">New visitor</text><text class="ns" x="58.2" y="102.0" text-anchor="middle">what to show?</text></g><g class="nd n-b" data-t="Epsilon-greedy" data-d="90% of the time show the best so far. 10% of the time show a random one."><rect x="154.4" y="2.0" width="132.9" height="51.0" rx="9"/><text class="nt" x="220.8" y="24.0" text-anchor="middle">Epsilon-greedy</text><text class="ns" x="220.8" y="39.0" text-anchor="middle">flip a coin</text></g><g class="nd n-a" data-t="UCB" data-d="Give each option its average plus a bonus for being little known, and show the highest."><rect x="154.4" y="65.0" width="132.9" height="51.0" rx="9"/><text class="nt" x="220.8" y="87.0" text-anchor="middle">UCB</text><text class="ns" x="220.8" y="102.0" text-anchor="middle">be optimistic</text></g><g class="nd n-t" data-t="Thompson" data-d="Draw one plausible rate for each option from its posterior, and show the highest draw."><rect x="154.4" y="128.0" width="132.9" height="51.0" rx="9"/><text class="nt" x="220.8" y="150.0" text-anchor="middle">Thompson</text><text class="ns" x="220.8" y="165.0" text-anchor="middle">draw a guess</text></g><g class="nd n-t" data-t="Show it" data-d="Observe the result."><rect x="327.3" y="65.0" width="95.1" height="51.0" rx="9"/><text class="nt" x="374.8" y="87.0" text-anchor="middle">Show it</text><text class="ns" x="374.8" y="102.0" text-anchor="middle">click or not</text></g><g class="nd n-bx" data-t="Update" data-d="Add one view, and a click if there was one. Then the next visitor arrives."><rect x="462.4" y="65.0" width="85.7" height="51.0" rx="9"/><text class="nt" x="505.3" y="87.0" text-anchor="middle">Update</text><text class="ns" x="505.3" y="102.0" text-anchor="middle">counts</text></g></svg></div><figcaption>How each algorithm decides what to show next.</figcaption></figure>
+<h3>1. Epsilon-greedy</h3>
+<p>Show the current best 90% of the time and a random option 10% of the time. It takes three lines of code and is a decent start. Its weakness: it goes on wasting 10% forever, and explores hopeless options as often as promising ones.</p>
+<h3>2. UCB: optimism when unsure</h3>
+<p><strong>UCB</strong> stands for upper confidence bound. Score each option by "how good could it plausibly be?":</p>
+<div class="texd">\text{score}_i = \bar x_i + \sqrt{\frac{2\ln t}{n_i}}</div>
+<p>The first part is its average so far. The second is a bonus that shrinks as you show it more (<span class="tex">n_i</span>), and grows slowly with total time (<span class="tex">t</span>).</p>
+<pre data-lang="text" data-file="Example: after 100 visitors"><code>          Shown    Clicks    Average    Bonus sqrt(2 ln 100 / n)     Score
+A            80        16      0.20       0.34                        0.54
+B            20         3      0.15       0.68                        0.83    &lt;- show B
+A looks better. But B has hardly been tried and might be much better. Test it.</code></pre>
+<p>If B is good, you win. If it is bad, its average falls, and you stop. Either way the doubt shrinks.</p>
+<h3>3. Thompson sampling</h3>
+<p>Keep a Beta distribution for each option. For every visitor, draw one random value from each, and show the option with the highest draw.</p>
+<pre data-lang="text" data-file="Example: the same data, starting from Beta(1, 1)"><code>A: Beta(17, 65)   centred near 0.21, narrow
+B: Beta(4, 18)    centred near 0.18, wide
+
+Visitor 101:   draw A = 0.19, draw B = 0.27     -&gt; show B
+Visitor 102:   draw A = 0.22, draw B = 0.14     -&gt; show A
+B is shown in proportion to the chance that it is really the better one, about one time in three.</code></pre>
+<p>It needs no tuning, copes with delayed results, and works well in practice, so it is the usual default.</p>
+<pre data-lang="python" data-file="bandit_race.py"><code>import numpy as np
+rng = np.random.default_rng(179)
+true = np.array([0.05, 0.05, 0.06, 0.08]); K, T, runs = 4, 10_000, 200
+
+def play(rule):
+    n = np.zeros((runs, K)); w = np.zeros((runs, K)); R = np.arange(runs)
+    for t in range(T):
+        if t &lt; K: a = np.full(runs, t)
+        elif rule == "equal split": a = np.full(runs, t % K)
+        elif rule == "greedy": a = (w / n).argmax(1)
+        elif rule == "epsilon 10%": a = np.where(rng.random(runs) &lt; .1, rng.integers(0, K, runs), (w / n).argmax(1))
+        elif rule == "UCB": a = (w / n + np.sqrt(2 * np.log(t + 1) / n)).argmax(1)
+        elif rule == "UCB, small bonus": a = (w / n + np.sqrt(2 * .08 * .92 * np.log(t + 1) / n)).argmax(1)
+        else: a = rng.beta(w + 1, n - w + 1).argmax(1)
+        n[R, a] += 1; w[R, a] += rng.random(runs) &lt; true[a]
+    return (n * (true.max() - true)).sum(1), n[:, 3] / T
+
+print(f"{'rule':20}{'clicks lost':&gt;12}{'worst 10% of runs':&gt;20}{'traffic to the best':&gt;22}")
+for r in ("equal split", "greedy", "epsilon 10%", "UCB", "UCB, small bonus", "Thompson"):
+    lost, share = play(r); print(f"{r:20}{lost.mean():12.0f}{np.quantile(lost, .9):20.0f}{share.mean():22.0%}")</code></pre>
+<pre data-lang="text" data-file="output"><code>rule                 clicks lost   worst 10% of runs   traffic to the best
+equal split                  200                 200                   25%
+greedy                       275                 300                    7%
+epsilon 10%                   69                 183                   73%
+UCB                          161                 171                   39%
+UCB, small bonus              66                  89                   74%
+Thompson                      45                  69                   82%</code></pre>
+<p>Read the "worst 10%" column. Pure greed can lock on to a poor option and never recover. Textbook UCB explores too much here, because its bonus is built for outcomes anywhere from 0 to 1, while click rates vary far less. Scaling the bonus to the real spread helps a great deal.</p>
+<h2>Contextual bandits: the best option depends on who</h2>
+<p>Perhaps students prefer one headline and professionals another. A <strong>contextual bandit</strong> learns a model that predicts the reward from the visitor's features and the option. Then it explores using the uncertainty of that model. This is the simplest useful form of personalisation, and the step between A/B testing and full reinforcement learning.</p>
+<pre data-lang="python" data-file="contextual.py"><code>import numpy as np
+rng = np.random.default_rng(181); T = 20_000
+rate = {("student", "A"): .10, ("student", "B"): .04, ("professional", "A"): .04, ("professional", "B"): .09}
+def run(context):
+    c = {}; clicks = 0
+    for _ in range(T):
+        who = "student" if rng.random() &lt; .5 else "professional"
+        key = lambda x: (who if context else "all", x)
+        x = max("AB", key=lambda x: rng.beta(*c.get(key(x), (1, 1))))
+        y = rng.random() &lt; rate[who, x]; clicks += y
+        a, b = c.get(key(x), (1, 1)); c[key(x)] = (a + y, b + 1 - y)
+    return clicks / T
+print(f"one best headline for everybody: {np.mean([run(False) for _ in range(20)]):.2%}")
+print(f"best headline for each kind    : {np.mean([run(True) for _ in range(20)]):.2%}   (ideal 9.50%)")</code></pre>
+<pre data-lang="text" data-file="output"><code>one best headline for everybody: 6.83%
+best headline for each kind    : 9.48%   (ideal 9.50%)</code></pre>
+<p>For everybody together, A and B look nearly the same (7.0% against 6.5%). Knowing who is reading is worth over a third more clicks.</p>
+<h2>Bandit or A/B test?</h2>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>A/B test</th>
+<th>Bandit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>Know the effect precisely</td>
+<td>Earn the most along the way</td>
+</tr>
+<tr>
+<td>Traffic</td>
+<td>Fixed split</td>
+<td>Moves to the leader</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Product decisions, several metrics, long-term effects</td>
+<td>Headlines, ads, promotions, many short-lived options</td>
+</tr>
+<tr>
+<td>Result arrives</td>
+<td>May be weeks later</td>
+<td>Should be quick</td>
+</tr>
+<tr>
+<td>At the end</td>
+<td>A trustworthy estimate for every option</td>
+<td>Good for the winner, poor for the losers</td>
+</tr>
+</tbody>
+</table>
+<div class="warn"><h4>Three ways a bandit misleads you</h4>
+<p><strong>Biased averages.</strong> Options that start unlucky are dropped, and their low average is never corrected. Do not read a bandit's losing averages as facts.</p>
+<p><strong>Changing times.</strong> If option B happened to get more traffic at the weekend, when everybody clicks more, B looks better than it is. Compare within the same period, or keep a small fixed random share.</p>
+<p><strong>A narrow reward.</strong> It will maximise precisely what you measure. Reward clicks and you get clickbait.</p></div>
+<h2>Running one safely</h2>
+<ol class="walk">
+<li><strong>Reward</strong>: something quick that matters. If purchases are slow, use a proxy that you have checked against them.</li>
+<li><strong>Minimum share</strong>: never let an option fall below, say, 2%. This keeps learning alive and allows for change.</li>
+<li><strong>Log the probability</strong> with which each option was shown. With it you can later estimate how any other rule would have done.</li>
+<li><strong>Batch updates</strong>: update each hour and not after each visitor. Thompson sampling handles this well.</li>
+<li><strong>Forget slowly</strong>: if tastes change, discount old data, for example by 1% a day.</li>
+<li><strong>Hold out</strong> a small random group, to prove that the bandit beats a simple rule.</li>
+</ol>
+<div class="say"><h4>Say it in the interview: "when would you use a bandit instead of an A/B test?"</h4>
+<p>"When the cost of showing a worse option during the test matters more than knowing exactly how much worse it is. Headlines, promotions and ad creatives fit: many options, quick feedback, and a short life. I'd use Thompson sampling with a minimum share for each option. For a product change that we'll live with for years, I'd use an A/B test, because I need unbiased effects on several metrics, including slow ones like retention. A bandit's estimates for the losing options are unreliable, since it stops collecting data on them."</p></div>
+<h2>Traps</h2>
+<ul>
+<li><strong>Using ordinary p-values on bandit data.</strong> The sample sizes depended on the results, so they are not valid.</li>
+<li><strong>Delayed feedback.</strong> If purchases arrive after three days, the bandit first learns that everything fails.</li>
+<li><strong>Too many options for the traffic.</strong> With 1,000 visitors a day, 50 options never get a fair chance.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Bandits" data-level="1"><summary><span>What is regret?</span></summary>
+<div>
+<p>The reward you lost by not always choosing the best option, if you had known it. A good algorithm's regret grows more and more slowly, because it makes mistakes less and less often.</p></div></details>
+<details class="qa" data-topic="Bandits" data-level="2"><summary><span>Epsilon-greedy explores 10% of the time, forever. How would you improve it?</span></summary>
+<div>
+<p>Lower the exploration rate over time, for example <span class="tex">\epsilon = c/t</span>, or explore only options that could still plausibly be the best, which leads to UCB or Thompson sampling. If tastes change, keep a small constant share of exploration after all.</p></div></details>
+<details class="qa" data-topic="Bandits" data-level="2"><summary><span>A bandit ran for a week. Option A had 95% of the traffic with an 8% click rate, and B had 5% with 5%. Your manager says "B is 3 points worse". Is that right?</span></summary>
+<div>
+<p>B is probably worse, but not by a known 3 points. It lost traffic <em>because</em> it started badly, so its average is biased downward, and it has little data. It may also have been shown at different times. For a reliable size of the difference, run a short fixed split.</p></div></details>
+<details class="qa" data-topic="Bandits" data-level="3"><summary><span>Why does Thompson sampling show an option exactly as often as its probability of being the best?</span></summary>
+<div>
+<p>Each draw is one plausible version of the truth, given the data. In that version, one option is the best, and we show it. So option <span class="tex">i</span> is chosen exactly when <span class="tex">i</span> is the best in the drawn version, which happens with the posterior probability that <span class="tex">i</span> is the best. As evidence builds, that probability goes to one for the true winner, and exploration fades without a tuning knob.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Explore to learn, exploit to earn. Regret measures the balance.</li>
+<li>Thompson sampling is the usual default. Keep a minimum share for each option.</li>
+<li>Bandits suit many short-lived options with quick feedback.</li>
+<li>Do not trust a bandit's averages for the options that it dropped.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Russo, Van Roy, Kazerouni, Osband and Wen. <a href="https://arxiv.org/abs/1707.02038">A tutorial on Thompson sampling</a>. Starts from the click-or-no-click case used here, then covers recommendation and other problems, and says when the method does not work well.</li>
+<li>Johari, Pekelis and Walsh. <a href="https://arxiv.org/abs/1512.04922">Always valid inference</a>. Why ordinary p-values fail when the sample size depends on the results, and how to repair them for A/B tests.</li>
+</ol>

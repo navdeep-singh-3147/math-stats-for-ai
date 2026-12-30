@@ -190,6 +190,43 @@ What to do: report median and percentiles, cap extreme values (winsorise),
 or analyse the log if a ratio is what you care about.</code></pre>
 <div class="say"><h4>Say it in the interview: "when would you use Poisson instead of binomial?"</h4>
 <p>"Binomial when I have a fixed number of trials and count successes, such as 40 buyers out of 1,000 visitors. Poisson when I count events in a window and there is no natural 'number of trials', such as tickets per hour. They meet when the number of trials is large and the chance is small: 10,000 visitors at 0.04% is almost exactly Poisson with rate 4. With Poisson I would always compare the mean and variance, because real counts are usually overdispersed and then I would use a negative binomial."</p></div>
+<h2>Worked by hand</h2>
+<p>One complete question for each distribution you are most likely to meet.</p>
+<h3>Binomial: exactly 2 of 5</h3>
+<p><strong>A sales call succeeds 20% of the time. What is the chance of exactly 2 successes in 5 calls?</strong></p>
+<pre data-lang="text" data-file="Solution"><code>One particular order, such as S S F F F:   0.2 x 0.2 x 0.8 x 0.8 x 0.8 = 0.2² x 0.8³ = 0.02048
+How many orders have 2 S and 3 F?          C(5,2) = 10
+Answer                                     10 x 0.02048 = 20.5%</code></pre>
+<p>The formula is only this: (chance of one order) × (number of orders).</p>
+<h3>Geometric: how long to wait</h3>
+<p><strong>Each candidate is suitable with probability 10%. What is the chance of needing more than 15 interviews?</strong></p>
+<p>"More than 15" means the first 15 all failed: <span class="tex">0.9^{15} = 20.6\%</span>. The average wait is <span class="tex">1/0.1 = 10</span>. So planning for the average leaves you short one time in five.</p>
+<h3>Hypergeometric: without putting back</h3>
+<p><strong>A batch of 20 has 4 faulty units. You test 5. What is the chance that you find none?</strong></p>
+<pre data-lang="text" data-file="Solution"><code>Good units 16. Choose all 5 from them:   C(16,5) / C(20,5) = 4368 / 15504 = 28.2%
+With a huge batch at the same 20% rate:  0.8^5 = 32.8%       (binomial)
+Not putting back matters when you sample a large part of the batch.</code></pre>
+<h3>Exponential: time until</h3>
+<p><strong>A server fails on average once in 40 days. What is the chance that it survives 30 days?</strong></p>
+<p><span class="tex">P(T &gt; 30) = e^{-30/40} = 47.2\%</span>. The <em>median</em> life is <span class="tex">40 \times \ln 2 = 27.7</span> days, shorter than the average, because a few long lives pull the average up.</p>
+<h3>Normal: both directions</h3>
+<p><strong>Weights of packets are normal with mean 500 g and standard deviation 8 g.</strong></p>
+<pre data-lang="text" data-file="Forward: from a value to a probability"><code>P(under 490 g)?     z = (490 - 500) / 8 = -1.25     P(Z &lt; -1.25) = 10.6%
+
+Backward: from a probability to a value
+Which weight do only 5% fall below?    z for the lowest 5% = -1.645
+weight = 500 + (-1.645) x 8 = 486.8 g
+
+Between two values
+P(492 to 508)?      z from -1 to 1                  = 68.3%</code></pre>
+<p>The backward question is the one used for setting limits, thresholds and stock levels. Turn the probability into <span class="tex">z</span>, then use value = mean + <span class="tex">z</span> × sd.</p>
+<h3>Poisson: more than one way to ask</h3>
+<p><strong>A page gets 2 errors an hour on average.</strong></p>
+<pre data-lang="text" data-file="Solution"><code>P(exactly 0)           e^(-2)                        = 13.5%
+P(exactly 1)           2 x e^(-2)                    = 27.1%
+P(2 or more)           1 - 13.5% - 27.1%             = 59.4%
+P(none in 3 hours)     rate becomes 6:  e^(-6)       = 0.25%</code></pre>
+<p>Always change the rate to match the time window before using the formula.</p>
 <h2>Going deeper</h2>
 <h3>From binomial to Poisson, step by step</h3>
 <p>Split an hour into <span class="tex">n</span> tiny slots, each with an event with probability <span class="tex">\lambda/n</span>. Then</p>

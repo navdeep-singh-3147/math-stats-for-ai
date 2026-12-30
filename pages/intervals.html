@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Statistics · 3 of 8</div><h1>Confidence intervals and bootstrap</h1>
+<div class="eb">Statistics · 3 of 11</div><h1>Confidence intervals and bootstrap</h1>
 <p class="lead">An estimate without a range is half an answer. This page covers what a confidence interval really claims, how to build one for means, proportions, differences and awkward metrics, and how the bootstrap gives you an interval when no formula exists.</p>
 <div class="meta"><span>2 runnable programs</span><span>1 simulator</span></div></header>
 <h2>The question behind this page</h2>
@@ -174,6 +174,83 @@ revenue per session          33.8   95% interval   31.6 to   36.1</code></pre>
 </tbody>
 </table>
 <p>In the delivery example above, telling a customer "28 to 36 minutes" would be a mistake, because that range is for the average. Their single delivery needs the prediction interval, <span class="tex">32 \pm 2.13 \times 8\sqrt{1 + 1/16}</span>, or about 14 to 50 minutes.</p>
+<h2>Worked by hand</h2>
+<h3>Interval 1: a proportion</h3>
+<p><strong>120 of 400 users clicked.</strong></p>
+<pre data-lang="text" data-file="Solution"><code>Estimate         120/400                      = 0.30
+Standard error   sqrt(0.30 x 0.70 / 400)      = 0.0229
+Margin           1.96 x 0.0229                = 0.045
+Interval         0.30 ± 0.045                 = 25.5% to 34.5%
+Say it           "About 30% clicked. The real rate is plausibly between 25% and 35%."</code></pre>
+<h3>Interval 2: the difference between two averages</h3>
+<p><strong>Team A: 50 tickets, mean 32 minutes, sd 10. Team B: 60 tickets, mean 28, sd 12.</strong></p>
+<pre data-lang="text" data-file="Solution"><code>Difference       32 - 28                          = 4 minutes
+Standard error   sqrt(10²/50 + 12²/60)
+                 = sqrt(2.0 + 2.4)                = 2.10
+Margin           1.98 x 2.10                      = 4.2      (t with about 108 degrees of freedom)
+Interval         4 ± 4.2                          = -0.2 to 8.2 minutes
+Say it           "B looks faster, by about 4 minutes. But the data also allows no difference."</code></pre>
+<p>Each team brings its own noise, so the noises add. This is why a difference is always less certain than either average alone.</p>
+<h3>Interval 3: paired data</h3>
+<p><strong>Five users, page load time before and after a fix.</strong></p>
+<table class="stack">
+<thead>
+<tr>
+<th>User</th>
+<th>Before</th>
+<th>After</th>
+<th>Drop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>900</td>
+<td>850</td>
+<td>50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>400</td>
+<td>370</td>
+<td>30</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1,200</td>
+<td>1,140</td>
+<td>60</td>
+</tr>
+<tr>
+<td>4</td>
+<td>650</td>
+<td>610</td>
+<td>40</td>
+</tr>
+<tr>
+<td>5</td>
+<td>500</td>
+<td>480</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Solution: use only the last column"><code>Mean drop        200/5                            = 40 ms
+sd of drops      squares 100+100+400+0+400 = 1000, /4 = 250, root = 15.8
+Standard error   15.8 / sqrt(5)                   = 7.07
+Margin           t with 4 df = 2.776,  x 7.07     = 19.6
+Interval         40 ± 19.6                        = 20 to 60 ms</code></pre>
+<p>If you had treated before and after as two separate groups, the standard error would be about 200 ms, and you would see nothing. Users differ from each other far more than the fix changed anything.</p>
+<h3>The bootstrap with paper slips</h3>
+<p>You have five order values: 200, 300, 300, 500, 1,200. What is the uncertainty of the median?</p>
+<ol class="walk">
+<li>Write each value on a slip and put the five slips in a bowl.</li>
+<li>Draw one, note it, <strong>put it back</strong>. Do this five times. Example: 300, 1200, 200, 300, 500.</li>
+<li>The median of that draw is 300. Write it down.</li>
+<li>Repeat. Another draw: 500, 1200, 500, 200, 1200, median 500.</li>
+<li>After thousands of repeats, sort the medians and cut off 2.5% at each end. That is your interval.</li>
+</ol>
+<p>Putting the slip back is essential. Without it, every draw would be the same five numbers and the median would never change.</p>
 <h2>Going deeper</h2>
 <h3>Every interval is a set of tests</h3>
 <p>A 95% interval is the set of values a 5% test would <em>not</em> reject. This <strong>duality</strong> explains three things: why "zero is outside the interval" equals "p &lt; 0.05", why Wilson (from the score test) beats Wald for proportions, and how to build an interval for anything you can test.</p>

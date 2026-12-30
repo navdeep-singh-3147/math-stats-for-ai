@@ -1,4 +1,4 @@
-eb: Statistics · 7 of 8
+eb: Statistics · 9 of 11
 title: Linear and logistic regression
 lead: The model interviewers use to test depth. What least squares does, what each assumption buys you, how to read coefficients aloud, how to diagnose problems, and what changes for logistic regression and regularisation.
 meta: Runnable: ols.py, collinear.py | 1 simulator
@@ -174,6 +174,75 @@ Both are cases of the **generalised linear model**: pick a distribution (normal,
 :::say Say it in the interview: "your coefficient has the wrong sign. Why?"
 "Four candidates. Multicollinearity: two predictors carry the same information, so credit is split unstably. I'd check VIFs. An omitted confounder: for example, marketing spend looks harmful because we spend more when sales are weak. Then the sign is a real association but not a causal effect. A controlled mediator: I may have included something the variable works through. Or an error in the data, such as units or coding. I'd refit with and without the suspects, plot the raw relationship, and decide whether we need prediction or explanation, since the first only matters for explanation."
 :::
+
+## Worked by hand
+
+### Finish the small example: is the slope real?
+
+At the top of this page we fitted orders = 7.1 + 4.3 × spend to five points. Now measure how good the fit is.
+
+| Spend | Orders | Predicted | Residual | Residual² |
+|---|---|---|---|---|
+| 1 | 12 | 11.4 | 0.6 | 0.36 |
+| 2 | 15 | 15.7 | −0.7 | 0.49 |
+| 3 | 21 | 20.0 | 1.0 | 1.00 |
+| 4 | 22 | 24.3 | −2.3 | 5.29 |
+| 5 | 30 | 28.6 | 1.4 | 1.96 |
+
+:::walk
+1. **Unexplained variation** (sum of the last column): 9.1.
+2. **Total variation** (orders around their mean of 20): 64 + 25 + 1 + 4 + 100 = 194.
+3. **R²** = 1 − 9.1/194 = 0.953. Spend explains 95% of the variation in orders.
+4. **Typical miss**: √(9.1/3) = 1.74 orders. We divide by 5 − 2, because we estimated two numbers.
+5. **Standard error of the slope**: 1.74/√10 = 0.551, where 10 is the sum of squares of spend.
+6. **t-statistic**: 4.3/0.551 = 7.81 with 3 degrees of freedom, $p = 0.004$.
+7. **Interval**: 4.3 ± 3.18 × 0.551 = 2.5 to 6.1 orders per ₹1,000.
+:::
+
+### How to read a regression table aloud
+
+Here is typical software output for house prices, in ₹ lakh.
+
+| | Coefficient | Std. error | t | p |
+|---|---|---|---|---|
+| Intercept | 12.0 | 5.0 | 2.4 | 0.018 |
+| Area (100 sq ft) | 4.0 | 0.5 | 8.0 | <0.001 |
+| Age (years) | −0.6 | 0.2 | −3.0 | 0.003 |
+| Metro nearby (1 = yes) | 15.0 | 6.0 | 2.5 | 0.014 |
+| Balcony (1 = yes) | 2.0 | 4.0 | 0.5 | 0.62 |
+
+```text Reading each line
+Area      For two homes of the same age, metro access and balcony, 100 sq ft more goes with ₹4 lakh more.
+Age       Each extra year goes with ₹0.6 lakh less, other things equal.
+Metro     Homes near a metro cost about ₹15 lakh more. Interval: 15 ± 12, so 3 to 27.
+Balcony   No clear effect. It could be -6 to +10. That is "we cannot tell", not "balconies are worthless".
+
+Predict: 1,000 sq ft, 10 years old, metro, no balcony
+12 + 4 x 10 - 0.6 x 10 + 15 + 0 = ₹61 lakh
+```
+
+### Categories with more than two values
+
+For the cities Mumbai, Delhi and Pune, make two columns, not three. Pune is the baseline.
+
+| City | is_Mumbai | is_Delhi |
+|---|---|---|
+| Mumbai | 1 | 0 |
+| Delhi | 0 | 1 |
+| Pune | 0 | 0 |
+
+If the coefficients are +30 and +18, Mumbai is ₹30 lakh above Pune, Delhi is ₹18 lakh above Pune, and Mumbai is ₹12 lakh above Delhi. A third column would add nothing, since it can be worked out from the other two, and the model would have no unique answer.
+
+### "Holding other things fixed", shown with numbers
+
+Coffee drinkers have more heart disease: 12% against 6%. But look inside.
+
+| | Coffee | No coffee |
+|---|---|---|
+| **Smokers** | 15% (700 people) | 15% (100 people) |
+| **Non-smokers** | 5% (300 people) | 5% (900 people) |
+
+Within each row, coffee makes no difference. Coffee drinkers simply include more smokers. A regression with coffee *and* smoking gives coffee a coefficient of about zero. That is what "controlling for" does: it compares like with like.
 
 ## Going deeper
 

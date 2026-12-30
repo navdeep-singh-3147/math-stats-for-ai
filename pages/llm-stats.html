@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Applied · 5 of 6</div><h1>Statistics for LLM systems</h1>
+<div class="eb">Applied · 6 of 7</div><h1>Statistics for LLM systems</h1>
 <p class="lead">Where classical statistics meets agents, retrieval and judges. How sampling works, how to compare two prompts honestly, how much to trust an LLM judge, and how reliability multiplies along a chain of steps.</p>
 <div class="meta"><span>3 runnable programs</span><span>1 simulator</span></div></header>
 <h2>The question behind this page</h2>
@@ -140,6 +140,105 @@ corrected with 400 labels      average 0.699   spread 0.021   (truth 0.7)
 </ul>
 <div class="say"><h4>Say it in the interview: "how do you know your new prompt is better?"</h4>
 <p>"I run both on the same fixed set of questions, drawn from production traffic and past failures. I look at the questions where they disagree, because only those carry information, and use McNemar's test or a paired bootstrap for the interval. If the judge is a model, I first check it against a few hundred human labels, with kappa and its two error rates. I report the difference with its interval, plus cost and latency. And I'd confirm with an online test, since offline questions never fully match what users ask."</p></div>
+<h2>Worked by hand</h2>
+<h3>Softmax and temperature with three words</h3>
+<p>The model gives scores: "tea" 2, "coffee" 1, "juice" 0.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Score</th>
+<th><span class="tex">e^{score}</span></th>
+<th>Probability at <span class="tex">T=1</span></th>
+<th>At <span class="tex">T=0.5</span></th>
+<th>At <span class="tex">T=2</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tea</td>
+<td>2</td>
+<td>7.39</td>
+<td>66.5%</td>
+<td>86.7%</td>
+<td>50.6%</td>
+</tr>
+<tr>
+<td>coffee</td>
+<td>1</td>
+<td>2.72</td>
+<td>24.5%</td>
+<td>11.7%</td>
+<td>30.7%</td>
+</tr>
+<tr>
+<td>juice</td>
+<td>0</td>
+<td>1.00</td>
+<td>9.0%</td>
+<td>1.6%</td>
+<td>18.6%</td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li>Raise <span class="tex">e</span> to each score. That makes everything positive.</li>
+<li>Add them up: 11.11.</li>
+<li>Divide each by the sum. Now they are probabilities.</li>
+<li>For temperature, divide the scores by <span class="tex">T</span> first. At <span class="tex">T=0.5</span> the scores become 4, 2, 0, so the gaps grow and the favourite wins more. At <span class="tex">T=2</span> they become 1, 0.5, 0, and the choice is more even.</li>
+</ol>
+<p><strong>Top-p = 0.9</strong> at <span class="tex">T=1</span>: tea (66.5%) + coffee (24.5%) = 91%, enough. Juice is dropped, and the rest are rescaled to 73% and 27%.</p>
+<h3>Cross-entropy and perplexity for one sentence</h3>
+<p>The model gave the correct next words these probabilities: 0.5, 0.25, 0.8, 0.1.</p>
+<pre data-lang="text" data-file="Solution"><code>Surprise of each word, -ln(p):     0.693    1.386    0.223    2.303
+Average (the loss):                4.605 / 4   = 1.151
+Perplexity:                        e^1.151     = 3.16
+Reading: on average, as unsure as choosing among about 3 equally likely words.
+The word it gave only 10% causes half of the total loss.</code></pre>
+<h3>Is version B better? By hand</h3>
+<p>Both versions answered the same 100 questions. B is right on 84, A on 78.</p>
+<pre data-lang="text" data-file="Look only at the disagreements"><code>Both right 74,  both wrong 12,  only B right 10,  only A right 4
+14 questions changed. If the versions were equal, each would be a coin flip.
+Chance of 10 or more on one side out of 14, either way:    18%
+A six-point gain, and luck does this almost one time in five. Collect more questions.</code></pre>
+<h3>Cohen's kappa by hand</h3>
+<p>A person and a judge model labelled 100 answers.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Judge: good</th>
+<th>Judge: bad</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Person: good</strong></td>
+<td>60</td>
+<td>10</td>
+<td>70</td>
+</tr>
+<tr>
+<td><strong>Person: bad</strong></td>
+<td>5</td>
+<td>25</td>
+<td>30</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>65</td>
+<td>35</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Solution"><code>Agreement seen          (60 + 25)/100                    = 0.85
+Agreement by luck       both say good 0.70 x 0.65 = 0.455
+                        both say bad  0.30 x 0.35 = 0.105   total 0.56
+Kappa                   (0.85 - 0.56)/(1 - 0.56)         = 0.66
+Reading: of the agreement that luck cannot explain, they reached two thirds.</code></pre>
+<p>Now look at <em>how</em> they disagree. The judge rejects 10 good answers and accepts 5 bad ones, so it is slightly strict. Read those 15 answers. They will improve your rubric more than any statistic.</p>
 <h2>Going deeper</h2>
 <h3>Splitting the noise: questions, runs and judges</h3>
 <p>A single eval score varies for three reasons. With <span class="tex">Q</span> questions, <span class="tex">R</span> runs each and <span class="tex">J</span> judgements per run:</p>

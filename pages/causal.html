@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Applied · 3 of 6</div><h1>Causal inference</h1>
+<div class="eb">Applied · 4 of 7</div><h1>Causal inference</h1>
 <p class="lead">How to estimate the effect of something you could not randomise. Potential outcomes, drawing the causal picture, what to control for and what never to, and five methods with the assumption each one asks you to defend.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
 <h2>The question behind this page</h2>
@@ -133,6 +133,151 @@ instrumental estimate, ITT / share    3.02</code></pre>
 </ol>
 <div class="say"><h4>Say it in the interview: "how would you measure the effect of a TV campaign?"</h4>
 <p>"You cannot randomise individuals, so I'd randomise regions if marketing agrees: run the ads in some cities and not others, matched on past sales. With few cities I'd use synthetic control or difference in differences. The key assumption is that the treated cities would have kept following their comparison group, so I'd show that over the previous year and run a placebo with a fake start date. If the campaign has already gone national, the evidence is weaker: I'd use a time-series model with predictors that the campaign could not affect, and say plainly that any other event in the same weeks would be mixed in."</p></div>
+<h2>Worked by hand</h2>
+<h3>Seeing both worlds</h3>
+<p>Imagine that we could see each customer both with and without a phone call. (We never can. That is the whole problem.)</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Customer</th>
+<th>Buys if called</th>
+<th>Buys if not</th>
+<th>True effect</th>
+<th>Actually called?</th>
+<th>We see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>0</td>
+<td>+1</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D</td>
+<td>1</td>
+<td>0</td>
+<td>+1</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr>
+<td>E</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>No</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Compare truth and appearance"><code>True average effect          (0+0+1+1+0+0)/6     = +0.33
+What the data shows          called 3/3, not called 0/3     = +1.00
+Why?  Sales staff called the keen customers. A and B would have bought anyway.</code></pre>
+<p>The gap between 1.00 and 0.33 is <strong>selection bias</strong>. Randomly choosing whom to call would spread customers like A and B evenly over both groups.</p>
+<h3>Matching by hand</h3>
+<p>Did a training course raise sales? Those who took it were more experienced. So compare each person with someone who has the <em>same</em> experience.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Experience</th>
+<th>Took it: sales</th>
+<th>Did not: sales</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 year</td>
+<td>20</td>
+<td>18</td>
+<td>+2</td>
+</tr>
+<tr>
+<td>3 years</td>
+<td>30</td>
+<td>27</td>
+<td>+3</td>
+</tr>
+<tr>
+<td>5 years</td>
+<td>42</td>
+<td>38</td>
+<td>+4</td>
+</tr>
+</tbody>
+</table>
+<p>The average difference is +3. A raw comparison, where course-takers are mostly 5-year people, might show +15. Matching fixes experience, but not <em>motivation</em>, which nobody recorded. Always name what you could not match on.</p>
+<h3>Difference in differences, drawn in words</h3>
+<ol class="walk">
+<li>Pune's sales went from 100 to 130 after new packaging. Is the effect +30?</li>
+<li>Nagpur, with the old packaging, went from 80 to 95 in the same months. So +15 would have happened anyway: a festival, perhaps.</li>
+<li>The effect is 30 − 15 = <strong>+15</strong>.</li>
+<li><strong>Check the assumption</strong>: did the two cities move in step in the months <em>before</em>? If Pune was already growing faster, the answer is wrong.</li>
+</ol>
+<h3>Instrument: a lottery you did not run</h3>
+<p>A bank offers a savings app. You want its effect on savings, but careful people choose it. By chance, half the customers got a reminder SMS.</p>
+<pre data-lang="text" data-file="Follow the SMS, not the choice"><code>                        SMS       No SMS     Difference
+Installed the app       40%         20%        20 points
+Average savings      ₹5,400      ₹5,000          ₹400
+
+The SMS raised savings by ₹400 on average, but it changed behaviour for only 20% of people.
+So for those it moved, the app's effect is 400 / 0.20 = ₹2,000.</code></pre>
+<p>This works only if the SMS affects savings <em>through the app alone</em>. If the message itself reminded people to save, the answer is too high.</p>
+<h3>Regression discontinuity in one picture of numbers</h3>
+<p>Students with 60 marks or more get a scholarship. Look closely at the line.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Marks</th>
+<th>57</th>
+<th>58</th>
+<th>59</th>
+<th><strong>60</strong></th>
+<th>61</th>
+<th>62</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Finish the degree</strong></td>
+<td>70%</td>
+<td>71%</td>
+<td>72%</td>
+<td><strong>81%</strong></td>
+<td>82%</td>
+<td>83%</td>
+</tr>
+</tbody>
+</table>
+<p>Marks raise completion by 1 point each. Between 59 and 60 it jumps by 9. One of those is the extra mark, so the scholarship adds about 8 points. A student with 59 and one with 60 are practically the same, and that is what makes the comparison fair.</p>
 <h2>Going deeper</h2>
 <h3>What identification needs, stated precisely</h3>
 <table class="stack">

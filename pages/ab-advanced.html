@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Applied · 2 of 6</div><h1>A/B testing, the hard parts</h1>
+<div class="eb">Applied · 2 of 7</div><h1>A/B testing, the hard parts</h1>
 <p class="lead">What senior interviews ask after you have described a clean experiment. Variance reduction, ratio metrics, users who affect each other, long-term effects, and running hundreds of tests.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
 <h2>The question behind this page</h2>
@@ -98,6 +98,103 @@ Effective sample = 100,000 / 5.9 = about 17,000</code></pre>
 </ul>
 <div class="say"><h4>Say it in the interview: "how would you test a new surge pricing algorithm?"</h4>
 <p>"Not with a user-level split, because riders share drivers and prices change supply for everyone. I'd use a switchback: randomise city by 30-minute or hour slots between algorithms, with a short buffer at each change so leftover effects do not mix. The unit of analysis is the city-slot, and I'd use the same slot in the previous week as a covariate to cut noise. Primary metric: completed trips or contribution per slot. Guardrails: wait time and driver earnings. Slot length is a trade-off: longer slots reduce carry-over but give fewer units. I'd use historical data to simulate and choose. It won't show whether drivers change their habits, so I'd follow with a longer city-level rollout."</p></div>
+<h2>Worked by hand</h2>
+<h3>CUPED on six users</h3>
+<p>Before the test, users already differed. <span class="tex">X</span> is last month's orders, and <span class="tex">Y</span> is orders during the test.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>User</th>
+<th>Group</th>
+<th>X (before)</th>
+<th>Y (during)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Control</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Control</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Control</td>
+<td>10</td>
+<td>11</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Treatment</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Treatment</td>
+<td>5</td>
+<td>7</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Treatment</td>
+<td>9</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Step by step"><code>Plain averages of Y      control 6.67,  treatment 6.67        difference 0.00
+But treatment users started lower:  X averages 6 against 5
+θ (slope of Y on X)      about 0.92
+Adjusted Y               Y - 0.92 x (X - 5.5)
+   control average       6.67 - 0.92 x (6 - 5.5) = 6.21
+   treatment average     6.67 - 0.92 x (5 - 5.5) = 7.13
+Adjusted difference      +0.92 orders</code></pre>
+<p>The plain comparison hid the gain, because treatment happened to get quieter users. CUPED asks a fairer question: did each group do better <em>than its own past suggests</em>? With thousands of users the averages of <span class="tex">X</span> would be almost equal, and the main benefit is less noise.</p>
+<h3>Why rows are not people: a tiny example</h3>
+<p>Click rate, with views as rows. Two users per group.</p>
+<pre data-lang="text" data-file="Same totals, very different certainty"><code>Group A:  user 1 clicked 50 of 100 views.   user 2 clicked 0 of 100 views.     Total 50/200 = 25%
+Treating 200 views as independent:   sqrt(0.25 x 0.75/200)  = 3 points of error
+In truth you met TWO people: one loves it, one ignores it. The next person could be either.
+Spread between users: 50% and 0%, so the standard error is 25 points.</code></pre>
+<p>Ask "if I repeated this, what would be drawn again?" The answer is users, so users are the unit.</p>
+<h3>Interference in a story</h3>
+<p>100 riders and 10 drivers. You give a discount to 50 riders.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Before</th>
+<th>With the test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treated riders get a ride</td>
+<td>5 of 50</td>
+<td>7 of 50</td>
+</tr>
+<tr>
+<td>Control riders get a ride</td>
+<td>5 of 50</td>
+<td>3 of 50</td>
+</tr>
+<tr>
+<td><strong>All rides</strong></td>
+<td><strong>10</strong></td>
+<td><strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The test reports 14% against 6%: "the discount more than doubles rides!" In truth, no extra ride happened. Treated riders took them from control riders, because there are only 10 drivers. A switchback test, with the whole city on or off, would show 10 against 10.</p>
+<h3>The winner's curse with dice</h3>
+<p>Ten teams test ten ideas. All are worthless, and each result is pure luck, like rolling a die. The best team rolled a 6. If you launch that idea and roll again, you expect 3.5, not 6. The idea did not get worse. It was picked <em>because</em> it was lucky. Always expect a winner to shrink, and re-test the big ones.</p>
 <h2>Going deeper</h2>
 <h3>Why the CUPED formula is optimal</h3>
 <p>Take <span class="tex">Y_{adj} = Y - \theta(X - E[X])</span>. Its variance is <span class="tex">\sigma_Y^2 - 2\theta\sigma_{XY} + \theta^2\sigma_X^2</span>, a parabola in <span class="tex">\theta</span>. The minimum is at <span class="tex">\theta = \sigma_{XY}/\sigma_X^2</span>, the regression slope, and the value there is <span class="tex">\sigma_Y^2(1-\rho^2)</span>. Any other <span class="tex">\theta</span> remains unbiased, only less efficient. So using a slightly wrong <span class="tex">\theta</span> is safe.</p>

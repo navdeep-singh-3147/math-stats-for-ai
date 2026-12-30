@@ -1,4 +1,4 @@
-eb: Statistics · 1 of 8
+eb: Statistics · 1 of 11
 title: Sampling, bias and paradoxes
 lead: Most wrong conclusions come from how the data was collected, not from the formula applied to it. This page covers describing data honestly, the ways a sample can mislead, missing data, and the three paradoxes interviewers love.
 meta: Runnable: simpson.py
@@ -141,6 +141,61 @@ This is also called restriction of range. It appears whenever you analyse only a
 ### Regression to the mean
 
 Extreme values are followed by more ordinary ones. It is explained with numbers on the [Joint distributions](#joint) page. Suspect it whenever a group was *chosen because* it was extreme.
+
+## Worked by hand
+
+### Describe one small dataset completely
+
+Eleven delivery times in minutes, already sorted: 18, 20, 21, 22, 24, 25, 27, 28, 30, 34, 81.
+
+:::walk
+1. **Mean**: the sum is 330, so 330/11 = 30.0.
+2. **Median**: the 6th of 11 values, 25.
+3. **Quartiles**: the middle of the lower five values is 21. The middle of the upper five is 30.
+4. **IQR** (the spread of the middle half): 30 − 21 = 9.
+5. **Outlier rule**: anything above 30 + 1.5 × 9 = 43.5, or below 21 − 13.5 = 7.5. So 81 is flagged.
+6. **Standard deviation**: 17.5 with the 81, and 4.9 without it.
+:::
+
+```text What to say about it
+"A typical delivery takes 25 minutes, and half of them take between 21 and 30.
+ One took 81 minutes and pulls the average up to 30. I would look into that one,
+ and report the median with the 90th percentile."
+```
+
+### Standard deviation, slowly
+
+Four numbers: 4, 6, 8, 10. The mean is 7.
+
+| Value | Distance from 7 | Squared |
+|---|---|---|
+| 4 | −3 | 9 |
+| 6 | −1 | 1 |
+| 8 | 1 | 1 |
+| 10 | 3 | 9 |
+
+The squares add to 20. Divide by $n-1 = 3$ to get the variance, 6.67. The square root is 2.58. We square so that negative and positive distances do not cancel, and take the root at the end to get back to the original units.
+
+### Correcting a sample that is out of balance
+
+A survey has 80 answers from men and 20 from women. Your customers are half and half. Satisfaction is 70% among the men and 90% among the women.
+
+```text Weight each group by its true share
+As collected     (80 x 70% + 20 x 90%) / 100 = 74%
+Corrected        0.5 x 70% + 0.5 x 90%       = 80%
+Each man counts 50/80 = 0.625 of a person, and each woman 50/20 = 2.5.
+```
+
+The 20 women now carry half the answer, so the result is more uncertain than 100 balanced answers would be. The correction is also only as good as those 20 women are typical.
+
+### Four stories, four names
+
+| Story | Name | Question to ask |
+|---|---|---|
+| "Users who contacted support are less happy" | Selection | Who chooses to be in this group? |
+| "All our successful startups dropped out of college" | Survivorship | Where are the failures? |
+| "Worst stores improved after training" | Regression to the mean | What did the untrained worst stores do? |
+| "Conversion fell overall but rose in every country" | Simpson's paradox | Did the mix change? |
 
 ## Going deeper
 

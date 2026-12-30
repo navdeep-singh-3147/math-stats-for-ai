@@ -1,4 +1,4 @@
-eb: Applied · 3 of 6
+eb: Applied · 4 of 7
 title: Causal inference
 lead: How to estimate the effect of something you could not randomise. Potential outcomes, drawing the causal picture, what to control for and what never to, and five methods with the assumption each one asks you to defend.
 meta: Runnable: did_iv.py, confound.py
@@ -145,6 +145,75 @@ Before you believe any observational effect, including your own:
 :::say Say it in the interview: "how would you measure the effect of a TV campaign?"
 "You cannot randomise individuals, so I'd randomise regions if marketing agrees: run the ads in some cities and not others, matched on past sales. With few cities I'd use synthetic control or difference in differences. The key assumption is that the treated cities would have kept following their comparison group, so I'd show that over the previous year and run a placebo with a fake start date. If the campaign has already gone national, the evidence is weaker: I'd use a time-series model with predictors that the campaign could not affect, and say plainly that any other event in the same weeks would be mixed in."
 :::
+
+## Worked by hand
+
+### Seeing both worlds
+
+Imagine that we could see each customer both with and without a phone call. (We never can. That is the whole problem.)
+
+| Customer | Buys if called | Buys if not | True effect | Actually called? | We see |
+|---|---|---|---|---|---|
+| A | 1 | 1 | 0 | Yes | 1 |
+| B | 1 | 1 | 0 | Yes | 1 |
+| C | 1 | 0 | +1 | Yes | 1 |
+| D | 1 | 0 | +1 | No | 0 |
+| E | 0 | 0 | 0 | No | 0 |
+| F | 0 | 0 | 0 | No | 0 |
+
+```text Compare truth and appearance
+True average effect          (0+0+1+1+0+0)/6     = +0.33
+What the data shows          called 3/3, not called 0/3     = +1.00
+Why?  Sales staff called the keen customers. A and B would have bought anyway.
+```
+
+The gap between 1.00 and 0.33 is **selection bias**. Randomly choosing whom to call would spread customers like A and B evenly over both groups.
+
+### Matching by hand
+
+Did a training course raise sales? Those who took it were more experienced. So compare each person with someone who has the *same* experience.
+
+| Experience | Took it: sales | Did not: sales | Difference |
+|---|---|---|---|
+| 1 year | 20 | 18 | +2 |
+| 3 years | 30 | 27 | +3 |
+| 5 years | 42 | 38 | +4 |
+
+The average difference is +3. A raw comparison, where course-takers are mostly 5-year people, might show +15. Matching fixes experience, but not *motivation*, which nobody recorded. Always name what you could not match on.
+
+### Difference in differences, drawn in words
+
+:::walk
+1. Pune's sales went from 100 to 130 after new packaging. Is the effect +30?
+2. Nagpur, with the old packaging, went from 80 to 95 in the same months. So +15 would have happened anyway: a festival, perhaps.
+3. The effect is 30 − 15 = **+15**.
+4. **Check the assumption**: did the two cities move in step in the months *before*? If Pune was already growing faster, the answer is wrong.
+:::
+
+### Instrument: a lottery you did not run
+
+A bank offers a savings app. You want its effect on savings, but careful people choose it. By chance, half the customers got a reminder SMS.
+
+```text Follow the SMS, not the choice
+                        SMS       No SMS     Difference
+Installed the app       40%         20%        20 points
+Average savings      ₹5,400      ₹5,000          ₹400
+
+The SMS raised savings by ₹400 on average, but it changed behaviour for only 20% of people.
+So for those it moved, the app's effect is 400 / 0.20 = ₹2,000.
+```
+
+This works only if the SMS affects savings *through the app alone*. If the message itself reminded people to save, the answer is too high.
+
+### Regression discontinuity in one picture of numbers
+
+Students with 60 marks or more get a scholarship. Look closely at the line.
+
+| Marks | 57 | 58 | 59 | **60** | 61 | 62 |
+|---|---|---|---|---|---|---|
+| **Finish the degree** | 70% | 71% | 72% | **81%** | 82% | 83% |
+
+Marks raise completion by 1 point each. Between 59 and 60 it jumps by 9. One of those is the extra mark, so the scholarship adds about 8 points. A student with 59 and one with 60 are practically the same, and that is what makes the comparison fair.
 
 ## Going deeper
 

@@ -172,6 +172,74 @@ or analyse the log if a ratio is what you care about.
 "Binomial when I have a fixed number of trials and count successes, such as 40 buyers out of 1,000 visitors. Poisson when I count events in a window and there is no natural 'number of trials', such as tickets per hour. They meet when the number of trials is large and the chance is small: 10,000 visitors at 0.04% is almost exactly Poisson with rate 4. With Poisson I would always compare the mean and variance, because real counts are usually overdispersed and then I would use a negative binomial."
 :::
 
+## Worked by hand
+
+One complete question for each distribution you are most likely to meet.
+
+### Binomial: exactly 2 of 5
+
+**A sales call succeeds 20% of the time. What is the chance of exactly 2 successes in 5 calls?**
+
+```text Solution
+One particular order, such as S S F F F:   0.2 x 0.2 x 0.8 x 0.8 x 0.8 = 0.2² x 0.8³ = 0.02048
+How many orders have 2 S and 3 F?          C(5,2) = 10
+Answer                                     10 x 0.02048 = 20.5%
+```
+
+The formula is only this: (chance of one order) × (number of orders).
+
+### Geometric: how long to wait
+
+**Each candidate is suitable with probability 10%. What is the chance of needing more than 15 interviews?**
+
+"More than 15" means the first 15 all failed: $0.9^{15} = 20.6\%$. The average wait is $1/0.1 = 10$. So planning for the average leaves you short one time in five.
+
+### Hypergeometric: without putting back
+
+**A batch of 20 has 4 faulty units. You test 5. What is the chance that you find none?**
+
+```text Solution
+Good units 16. Choose all 5 from them:   C(16,5) / C(20,5) = 4368 / 15504 = 28.2%
+With a huge batch at the same 20% rate:  0.8^5 = 32.8%       (binomial)
+Not putting back matters when you sample a large part of the batch.
+```
+
+### Exponential: time until
+
+**A server fails on average once in 40 days. What is the chance that it survives 30 days?**
+
+$P(T > 30) = e^{-30/40} = 47.2\%$. The *median* life is $40 \times \ln 2 = 27.7$ days, shorter than the average, because a few long lives pull the average up.
+
+### Normal: both directions
+
+**Weights of packets are normal with mean 500 g and standard deviation 8 g.**
+
+```text Forward: from a value to a probability
+P(under 490 g)?     z = (490 - 500) / 8 = -1.25     P(Z < -1.25) = 10.6%
+
+Backward: from a probability to a value
+Which weight do only 5% fall below?    z for the lowest 5% = -1.645
+weight = 500 + (-1.645) x 8 = 486.8 g
+
+Between two values
+P(492 to 508)?      z from -1 to 1                  = 68.3%
+```
+
+The backward question is the one used for setting limits, thresholds and stock levels. Turn the probability into $z$, then use value = mean + $z$ × sd.
+
+### Poisson: more than one way to ask
+
+**A page gets 2 errors an hour on average.**
+
+```text Solution
+P(exactly 0)           e^(-2)                        = 13.5%
+P(exactly 1)           2 x e^(-2)                    = 27.1%
+P(2 or more)           1 - 13.5% - 27.1%             = 59.4%
+P(none in 3 hours)     rate becomes 6:  e^(-6)       = 0.25%
+```
+
+Always change the rate to match the time window before using the formula.
+
 ## Going deeper
 
 ### From binomial to Poisson, step by step

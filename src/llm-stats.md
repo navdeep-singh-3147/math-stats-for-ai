@@ -1,4 +1,4 @@
-eb: Applied · 5 of 6
+eb: Applied · 6 of 7
 title: Statistics for LLM systems
 lead: Where classical statistics meets agents, retrieval and judges. How sampling works, how to compare two prompts honestly, how much to trust an LLM judge, and how reliability multiplies along a chain of steps.
 meta: Runnable: eval_compare.py, judge.py | 1 simulator
@@ -140,6 +140,70 @@ Recall@k, MRR and nDCG are computed per query and then averaged. So the **query*
 :::say Say it in the interview: "how do you know your new prompt is better?"
 "I run both on the same fixed set of questions, drawn from production traffic and past failures. I look at the questions where they disagree, because only those carry information, and use McNemar's test or a paired bootstrap for the interval. If the judge is a model, I first check it against a few hundred human labels, with kappa and its two error rates. I report the difference with its interval, plus cost and latency. And I'd confirm with an online test, since offline questions never fully match what users ask."
 :::
+
+## Worked by hand
+
+### Softmax and temperature with three words
+
+The model gives scores: "tea" 2, "coffee" 1, "juice" 0.
+
+| | Score | $e^{score}$ | Probability at $T=1$ | At $T=0.5$ | At $T=2$ |
+|---|---|---|---|---|---|
+| tea | 2 | 7.39 | 66.5% | 86.7% | 50.6% |
+| coffee | 1 | 2.72 | 24.5% | 11.7% | 30.7% |
+| juice | 0 | 1.00 | 9.0% | 1.6% | 18.6% |
+
+:::walk
+1. Raise $e$ to each score. That makes everything positive.
+2. Add them up: 11.11.
+3. Divide each by the sum. Now they are probabilities.
+4. For temperature, divide the scores by $T$ first. At $T=0.5$ the scores become 4, 2, 0, so the gaps grow and the favourite wins more. At $T=2$ they become 1, 0.5, 0, and the choice is more even.
+:::
+
+**Top-p = 0.9** at $T=1$: tea (66.5%) + coffee (24.5%) = 91%, enough. Juice is dropped, and the rest are rescaled to 73% and 27%.
+
+### Cross-entropy and perplexity for one sentence
+
+The model gave the correct next words these probabilities: 0.5, 0.25, 0.8, 0.1.
+
+```text Solution
+Surprise of each word, -ln(p):     0.693    1.386    0.223    2.303
+Average (the loss):                4.605 / 4   = 1.151
+Perplexity:                        e^1.151     = 3.16
+Reading: on average, as unsure as choosing among about 3 equally likely words.
+The word it gave only 10% causes half of the total loss.
+```
+
+### Is version B better? By hand
+
+Both versions answered the same 100 questions. B is right on 84, A on 78.
+
+```text Look only at the disagreements
+Both right 74,  both wrong 12,  only B right 10,  only A right 4
+14 questions changed. If the versions were equal, each would be a coin flip.
+Chance of 10 or more on one side out of 14, either way:    18%
+A six-point gain, and luck does this almost one time in five. Collect more questions.
+```
+
+### Cohen's kappa by hand
+
+A person and a judge model labelled 100 answers.
+
+| | Judge: good | Judge: bad | Total |
+|---|---|---|---|
+| **Person: good** | 60 | 10 | 70 |
+| **Person: bad** | 5 | 25 | 30 |
+| **Total** | 65 | 35 | 100 |
+
+```text Solution
+Agreement seen          (60 + 25)/100                    = 0.85
+Agreement by luck       both say good 0.70 x 0.65 = 0.455
+                        both say bad  0.30 x 0.35 = 0.105   total 0.56
+Kappa                   (0.85 - 0.56)/(1 - 0.56)         = 0.66
+Reading: of the agreement that luck cannot explain, they reached two thirds.
+```
+
+Now look at *how* they disagree. The judge rejects 10 good answers and accepts 5 bad ones, so it is slightly strict. Read those 15 answers. They will improve your rubric more than any statistic.
 
 ## Going deeper
 

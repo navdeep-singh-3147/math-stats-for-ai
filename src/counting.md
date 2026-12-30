@@ -140,6 +140,48 @@ What is the chance Asha beats Ravi AND Ravi beats Meera?
 
 The second example surprises people. The tenth person has a lower chance *if we already know the first nine lost*, but before anyone looks, all positions are equal.
 
+## Worked by hand
+
+### Why we divide by k!
+
+Choose 2 people from Asha, Ravi and Meera. Write down every ordered choice first.
+
+```text Listing the choices
+Ordered:   Asha-Ravi   Ravi-Asha   Asha-Meera   Meera-Asha   Ravi-Meera   Meera-Ravi     6 choices
+As teams:  {Asha, Ravi}            {Asha, Meera}             {Ravi, Meera}               3 teams
+
+Each team appears 2 times, once for each order of its 2 people.
+So teams = 6 / 2 = 3.   With groups of 3, each would appear 3 x 2 x 1 = 6 times, so divide by 6.
+```
+
+That is all $\binom nk$ is: count with order, then divide by the number of ways to order one group.
+
+### A longer question, one step at a time
+
+**A team of 5 is chosen from 7 engineers and 6 analysts. What is the chance that it has exactly 3 engineers?**
+
+:::walk
+1. **Does order matter?** No, a team is a group. Use $\binom nk$.
+2. **Count all teams.** 13 people, choose 5: $\binom{13}{5} = 1287$.
+3. **Count the good teams in two independent choices.** 3 engineers from 7: $\binom73 = 35$. Then 2 analysts from 6: $\binom62 = 15$.
+4. **Multiply the choices.** Every engineer trio can go with every analyst pair: $35 \times 15 = 525$.
+5. **Divide.** $525/1287 = 40.8\%$.
+6. **Check.** The parts must sum to all 5 people (3 + 2) and to all groups (7 + 6 = 13). They do.
+:::
+
+This pattern, "some from here and some from there, without putting back", has a name: the **hypergeometric** distribution.
+
+### When to add and when to multiply
+
+- **Multiply** when you do one thing *and then* another: 4 shirts and 3 trousers make 12 outfits.
+- **Add** when you do one thing *or* another, and they cannot both happen: travel by one of 4 trains or one of 3 flights, 7 ways.
+
+```text Example: passwords of 4 or 5 digits
+4 digits:   10 x 10 x 10 x 10       = 10,000        multiply inside a password
+5 digits:   10 x 10 x 10 x 10 x 10  = 100,000
+Either:     10,000 + 100,000        = 110,000       add, a password has one length only
+```
+
 ## Going deeper
 
 ### Deriving inclusion-exclusion, and the exact matching answer

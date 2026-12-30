@@ -151,6 +151,61 @@ The second pattern is the cause of Berkson's paradox on the [Sampling](#sampling
 "It is a rule for changing your mind by the right amount. You start with how likely something was before the evidence, and you scale that by how much more often you would see this evidence if it were true than if it were false. If a rare disease affects 1 in 1,000 people and a test has a 5% false alarm rate, then out of 1,000 people about 50 healthy ones and 1 sick one test positive. So a positive result means about a 2% chance, not 95%. Strong evidence can still leave you unsure when the thing was rare to begin with."
 :::
 
+## Worked by hand
+
+### Start from a table of counts
+
+Any conditional probability question about two yes/no facts can be put in a 2 by 2 table. Here are 1,000 customers.
+
+| | Used a coupon | No coupon | Total |
+|---|---|---|---|
+| **Returned the item** | 30 | 50 | 80 |
+| **Kept the item** | 170 | 750 | 920 |
+| **Total** | 200 | 800 | 1,000 |
+
+```text Reading the same table four ways
+P(return)                 all returns / everyone              80 / 1000  = 8%
+P(return and coupon)      one cell / everyone                 30 / 1000  = 3%
+P(return | coupon)        look only at the coupon column      30 / 200   = 15%
+P(coupon | return)        look only at the return row         30 / 80    = 37.5%
+```
+
+The word after "given" tells you which row or column to keep. It becomes the bottom of the fraction. The last two answers use the same 30 people and differ only in the bottom.
+
+**Are they independent?** If they were, the return rate would be the same with and without a coupon. It is 15% against 6.25% (50/800), so they are not.
+
+### The chain rule: several steps in a row
+
+To get the probability that several things all happen, go one at a time, updating what is left:
+
+$$P(A, B, C) = P(A)\,P(B \mid A)\,P(C \mid A, B)$$
+
+```text Example: three hearts in a row from a deck
+First heart     13/52         13 hearts in 52 cards
+Second heart    12/51         one heart and one card fewer
+Third heart     11/50
+Product         0.25 x 0.2353 x 0.22 = 1.29%
+```
+
+A language model writes a sentence in exactly this way: the probability of the sentence is the product of each word's probability given the words before it.
+
+### Total probability: add up the routes
+
+If something can happen by several routes, find the chance of each route and add.
+
+```text Example: what share of all deliveries are late?
+Route           Share of orders     Late on this route     Share x late
+Own drivers          50%                  4%                  2.0%
+Partner A            30%                 10%                  3.0%
+Partner B            20%                 15%                  3.0%
+                                              Total late      8.0%
+
+Turn it around with Bayes: a delivery was late. Was it Partner B?
+3.0 / 8.0 = 37.5%, although Partner B carries only 20% of orders.
+```
+
+You add the routes to get the bottom of the fraction, and take the route you care about for the top. Every Bayes problem follows these two moves.
+
 ## Going deeper
 
 ### Why the odds form works

@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Statistics · 7 of 8</div><h1>Linear and logistic regression</h1>
+<div class="eb">Statistics · 9 of 11</div><h1>Linear and logistic regression</h1>
 <p class="lead">The model interviewers use to test depth. What least squares does, what each assumption buys you, how to read coefficients aloud, how to diagnose problems, and what changes for logistic regression and regularisation.</p>
 <div class="meta"><span>3 runnable programs</span><span>1 simulator</span></div></header>
 <h2>The question behind this page</h2>
@@ -178,6 +178,176 @@ At a base of 95%:  odds 19   -&gt; 38.3     probability 95% -&gt; 97.5%   (+2.5 
 <p>Both are cases of the <strong>generalised linear model</strong>: pick a distribution (normal, binomial, Poisson), a link (identity, logit, log), and a linear predictor. For counts, use Poisson regression with robust errors or a negative binomial, with an <strong>offset</strong> for exposure such as hours observed.</p>
 <div class="say"><h4>Say it in the interview: "your coefficient has the wrong sign. Why?"</h4>
 <p>"Four candidates. Multicollinearity: two predictors carry the same information, so credit is split unstably. I'd check VIFs. An omitted confounder: for example, marketing spend looks harmful because we spend more when sales are weak. Then the sign is a real association but not a causal effect. A controlled mediator: I may have included something the variable works through. Or an error in the data, such as units or coding. I'd refit with and without the suspects, plot the raw relationship, and decide whether we need prediction or explanation, since the first only matters for explanation."</p></div>
+<h2>Worked by hand</h2>
+<h3>Finish the small example: is the slope real?</h3>
+<p>At the top of this page we fitted orders = 7.1 + 4.3 × spend to five points. Now measure how good the fit is.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Spend</th>
+<th>Orders</th>
+<th>Predicted</th>
+<th>Residual</th>
+<th>Residual²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>12</td>
+<td>11.4</td>
+<td>0.6</td>
+<td>0.36</td>
+</tr>
+<tr>
+<td>2</td>
+<td>15</td>
+<td>15.7</td>
+<td>−0.7</td>
+<td>0.49</td>
+</tr>
+<tr>
+<td>3</td>
+<td>21</td>
+<td>20.0</td>
+<td>1.0</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>4</td>
+<td>22</td>
+<td>24.3</td>
+<td>−2.3</td>
+<td>5.29</td>
+</tr>
+<tr>
+<td>5</td>
+<td>30</td>
+<td>28.6</td>
+<td>1.4</td>
+<td>1.96</td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li><strong>Unexplained variation</strong> (sum of the last column): 9.1.</li>
+<li><strong>Total variation</strong> (orders around their mean of 20): 64 + 25 + 1 + 4 + 100 = 194.</li>
+<li><strong>R²</strong> = 1 − 9.1/194 = 0.953. Spend explains 95% of the variation in orders.</li>
+<li><strong>Typical miss</strong>: √(9.1/3) = 1.74 orders. We divide by 5 − 2, because we estimated two numbers.</li>
+<li><strong>Standard error of the slope</strong>: 1.74/√10 = 0.551, where 10 is the sum of squares of spend.</li>
+<li><strong>t-statistic</strong>: 4.3/0.551 = 7.81 with 3 degrees of freedom, <span class="tex">p = 0.004</span>.</li>
+<li><strong>Interval</strong>: 4.3 ± 3.18 × 0.551 = 2.5 to 6.1 orders per ₹1,000.</li>
+</ol>
+<h3>How to read a regression table aloud</h3>
+<p>Here is typical software output for house prices, in ₹ lakh.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Coefficient</th>
+<th>Std. error</th>
+<th>t</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intercept</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>2.4</td>
+<td>0.018</td>
+</tr>
+<tr>
+<td>Area (100 sq ft)</td>
+<td>4.0</td>
+<td>0.5</td>
+<td>8.0</td>
+<td>&lt;0.001</td>
+</tr>
+<tr>
+<td>Age (years)</td>
+<td>−0.6</td>
+<td>0.2</td>
+<td>−3.0</td>
+<td>0.003</td>
+</tr>
+<tr>
+<td>Metro nearby (1 = yes)</td>
+<td>15.0</td>
+<td>6.0</td>
+<td>2.5</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>Balcony (1 = yes)</td>
+<td>2.0</td>
+<td>4.0</td>
+<td>0.5</td>
+<td>0.62</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Reading each line"><code>Area      For two homes of the same age, metro access and balcony, 100 sq ft more goes with ₹4 lakh more.
+Age       Each extra year goes with ₹0.6 lakh less, other things equal.
+Metro     Homes near a metro cost about ₹15 lakh more. Interval: 15 ± 12, so 3 to 27.
+Balcony   No clear effect. It could be -6 to +10. That is "we cannot tell", not "balconies are worthless".
+
+Predict: 1,000 sq ft, 10 years old, metro, no balcony
+12 + 4 x 10 - 0.6 x 10 + 15 + 0 = ₹61 lakh</code></pre>
+<h3>Categories with more than two values</h3>
+<p>For the cities Mumbai, Delhi and Pune, make two columns, not three. Pune is the baseline.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>City</th>
+<th>is_Mumbai</th>
+<th>is_Delhi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mumbai</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Delhi</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Pune</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>If the coefficients are +30 and +18, Mumbai is ₹30 lakh above Pune, Delhi is ₹18 lakh above Pune, and Mumbai is ₹12 lakh above Delhi. A third column would add nothing, since it can be worked out from the other two, and the model would have no unique answer.</p>
+<h3>"Holding other things fixed", shown with numbers</h3>
+<p>Coffee drinkers have more heart disease: 12% against 6%. But look inside.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Coffee</th>
+<th>No coffee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Smokers</strong></td>
+<td>15% (700 people)</td>
+<td>15% (100 people)</td>
+</tr>
+<tr>
+<td><strong>Non-smokers</strong></td>
+<td>5% (300 people)</td>
+<td>5% (900 people)</td>
+</tr>
+</tbody>
+</table>
+<p>Within each row, coffee makes no difference. Coffee drinkers simply include more smokers. A regression with coffee <em>and</em> smoking gives coffee a coefficient of about zero. That is what "controlling for" does: it compares like with like.</p>
 <h2>Going deeper</h2>
 <h3>Deriving OLS and its variance</h3>
 <p>Minimise <span class="tex">(y - X\beta)^\top(y - X\beta)</span>. The derivative is <span class="tex">-2X^\top(y - X\beta) = 0</span>, so <span class="tex">X^\top X\hat\beta = X^\top y</span>. This says the residual is perpendicular to every column of <span class="tex">X</span>. Substituting <span class="tex">y = X\beta + \varepsilon</span>:</p>

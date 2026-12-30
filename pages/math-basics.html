@@ -1,0 +1,290 @@
+<header class="ph">
+<div class="eb">Get started</div><h1>The maths you need first</h1>
+<p class="lead">Every piece of maths the other pages use, explained from the start with small numbers. If a symbol ever stops you, come back here. If all of it looks familiar, skip it.</p>
+<div class="meta"><span>No prior knowledge assumed</span></div></header>
+<h2>Why this page exists</h2>
+<p>Most people do not get stuck on statistics. They get stuck on a symbol, such as <span class="tex">\sum</span> or <span class="tex">\ln</span>, and stop reading. There are only about ten of them. Each one is a short way of writing something ordinary.</p>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 360 307" style="width:360px" role="img" aria-label="Which maths each part of the site leans on. Click a box."><defs><marker id="mkmathbasics1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M162.9 27.5C180.4 27.5 180.4 59.0 197.9 59.0" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 90.5C180.4 90.5 180.4 59.0 197.9 59.0" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 153.5C180.4 153.5 180.4 59.0 197.9 59.0" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 153.5C180.4 153.5 180.4 169.2 197.9 169.2" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 216.5C180.4 216.5 180.4 169.2 197.9 169.2" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 216.5C180.4 216.5 180.4 263.8 197.9 263.8" marker-end="url(#mkmathbasics1)"/><path class="ed" d="M162.9 279.5C180.4 279.5 180.4 263.8 197.9 263.8" marker-end="url(#mkmathbasics1)"/><g class="nd n-b" data-t="Fractions, powers" data-d="Used everywhere. Percentages against percentage points is the commonest slip."><rect x="2.0" y="2.0" width="158.9" height="51.0" rx="9"/><text class="nt" x="81.4" y="24.0" text-anchor="middle">Fractions, powers</text><text class="ns" x="81.4" y="39.0" text-anchor="middle">percentages</text></g><g class="nd n-b" data-t="Sums and products" data-d="Averages, variance, and multiplying probabilities."><rect x="2.0" y="65.0" width="158.9" height="51.0" rx="9"/><text class="nt" x="81.4" y="87.0" text-anchor="middle">Sums and products</text><text class="ns" x="81.4" y="102.0" text-anchor="middle">Σ and Π</text></g><g class="nd n-b" data-t="Logs and e" data-d="Likelihood, Poisson, logistic regression, entropy."><rect x="2.0" y="128.0" width="158.9" height="51.0" rx="9"/><text class="nt" x="81.4" y="150.0" text-anchor="middle">Logs and e</text><text class="ns" x="81.4" y="165.0" text-anchor="middle">growth, decay</text></g><g class="nd n-a" data-t="Slopes and areas" data-d="Finding the best value, and probabilities of ranges."><rect x="2.0" y="191.0" width="158.9" height="51.0" rx="9"/><text class="nt" x="81.4" y="213.0" text-anchor="middle">Slopes and areas</text><text class="ns" x="81.4" y="228.0" text-anchor="middle">calculus</text></g><g class="nd n-a" data-t="Vectors, matrices" data-d="Regression with many variables, PCA, Markov chains."><rect x="2.0" y="254.0" width="158.9" height="51.0" rx="9"/><text class="nt" x="81.4" y="276.0" text-anchor="middle">Vectors, matrices</text><text class="ns" x="81.4" y="291.0" text-anchor="middle">tables of numbers</text></g><g class="nd n-t" data-t="Probability" data-d="Needs the first three."><rect x="200.9" y="41.0" width="157.5" height="36.0" rx="9"/><text class="nt" x="279.6" y="63.0" text-anchor="middle">Probability</text></g><g class="nd n-t" data-t="Statistics" data-d="Adds slopes and areas, for likelihood and densities."><rect x="200.9" y="151.2" width="157.5" height="36.0" rx="9"/><text class="nt" x="279.6" y="173.2" text-anchor="middle">Statistics</text></g><g class="nd n-t" data-t="Regression and ML" data-d="Adds matrices."><rect x="200.9" y="245.8" width="157.5" height="36.0" rx="9"/><text class="nt" x="279.6" y="267.8" text-anchor="middle">Regression and ML</text></g></svg></div><figcaption>Which maths each part of the site leans on. Click a box.</figcaption></figure>
+<h2>Percentages, points and ratios</h2>
+<p>Conversion goes from 4% to 5%. There are two correct ways to say it.</p>
+<pre data-lang="text" data-file="The same change, two descriptions"><code>Absolute:  5% - 4%           = 1 percentage POINT
+Relative:  (5 - 4) / 4       = 25 PERCENT higher
+"Up 1%" is wrong. It would mean 4.04%.
+
+Undoing a change is not symmetric:
+₹100 falls 20%  -&gt; ₹80.   To return to ₹100 it must rise 25%, because it starts from 80.
+Up 50% then down 50%:  100 -&gt; 150 -&gt; 75</code></pre>
+<h2>Sums and products</h2>
+<p><span class="tex">\sum</span> (sigma) means "add these up". The small letters say where to start and stop.</p>
+<div class="texd">\sum_{i=1}^{4} x_i = x_1 + x_2 + x_3 + x_4</div>
+<pre data-lang="text" data-file="With x = 2, 5, 1, 4"><code>Σ x       = 2 + 5 + 1 + 4      = 12
+Σ x²      = 4 + 25 + 1 + 16    = 46        square first, then add
+(Σ x)²    = 12²                = 144       add first, then square: a different thing
+Mean      = Σx / n = 12/4      = 3
+Σ (x - 3) = -1 + 2 - 2 + 1     = 0         distances from the mean always cancel</code></pre>
+<p><span class="tex">\prod</span> means "multiply these together". The chance that five independent steps, each 0.9, all work is <span class="tex">\prod_{i=1}^5 0.9 = 0.9^5 = 0.59</span>.</p>
+<h2>Powers and exponentials</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">a^m \times a^n = a^{m+n}</span></td>
+<td><span class="tex">2^3 \times 2^2 = 2^5 = 32</span></td>
+</tr>
+<tr>
+<td><span class="tex">(a^m)^n = a^{mn}</span></td>
+<td><span class="tex">(2^3)^2 = 2^6 = 64</span></td>
+</tr>
+<tr>
+<td><span class="tex">a^{-n} = 1/a^n</span></td>
+<td><span class="tex">2^{-3} = 1/8</span></td>
+</tr>
+<tr>
+<td><span class="tex">a^0 = 1</span></td>
+<td>anything to the power 0 is 1</td>
+</tr>
+<tr>
+<td><span class="tex">a^{1/2} = \sqrt a</span></td>
+<td><span class="tex">9^{1/2} = 3</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The number <span class="tex">e \approx 2.718</span></strong> appears whenever something grows or shrinks continuously. Put ₹1 in a bank at 100% interest a year. Paid once, you get ₹2. Paid monthly, ₹2.61. Paid every instant, ₹2.718. That limit is <span class="tex">e</span>. In probability it appears through this fact:</p>
+<div class="texd">\left(1 - \frac1n\right)^n \to e^{-1} = 0.368</div>
+<p>A one-in-a-hundred event, tried a hundred times, fails to appear at all about 37% of the time.</p>
+<h2>Logarithms: the power question</h2>
+<p><span class="tex">\log</span> asks: <strong>what power gives me this number?</strong> <span class="tex">\log_{10} 1000 = 3</span> because <span class="tex">10^3 = 1000</span>. The <strong>natural log</strong>, written <span class="tex">\ln</span>, uses <span class="tex">e</span> as its base.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why it matters here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">\ln(ab) = \ln a + \ln b</span></td>
+<td>Turns long products of probabilities into sums</td>
+</tr>
+<tr>
+<td><span class="tex">\ln(a/b) = \ln a - \ln b</span></td>
+<td>Compares two rates</td>
+</tr>
+<tr>
+<td><span class="tex">\ln(a^k) = k\ln a</span></td>
+<td>Brings the unknown down from the power</td>
+</tr>
+<tr>
+<td><span class="tex">\ln(e^x) = x</span></td>
+<td>Undoes the exponential</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: solve for an unknown power"><code>How many tries until a 5% event is 90% likely to have happened?
+1 - 0.95^n = 0.90     -&gt;   0.95^n = 0.10
+Take logs:             n ln(0.95) = ln(0.10)
+                       n = -2.303 / -0.0513 = 44.9,  so 45 tries</code></pre>
+<p><strong>Why computers use logs.</strong> Multiply 0.01 by itself 200 times and you get <span class="tex">10^{-400}</span>, which a computer stores as zero. The sum of logs is −921, which is no trouble at all.</p>
+<p><strong>Reading log changes.</strong> For small changes, a difference in <span class="tex">\ln</span> is a percentage: <span class="tex">\ln(105) - \ln(100) = 0.0488</span>, close to 5%.</p>
+<h2>Functions and graphs you should recognise</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Shape</th>
+<th>Formula</th>
+<th>Where you meet it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Straight line</td>
+<td><span class="tex">y = a + bx</span></td>
+<td>Regression. <span class="tex">b</span> is the rise for each step right</td>
+</tr>
+<tr>
+<td>Parabola</td>
+<td><span class="tex">y = x^2</span></td>
+<td>Squared error. One lowest point</td>
+</tr>
+<tr>
+<td>Exponential decay</td>
+<td><span class="tex">y = e^{-x}</span></td>
+<td>Waiting times. Falls fast, then flattens</td>
+</tr>
+<tr>
+<td>Bell</td>
+<td><span class="tex">y = e^{-x^2/2}</span></td>
+<td>The normal distribution</td>
+</tr>
+<tr>
+<td>S-curve (sigmoid)</td>
+<td><span class="tex">y = \frac{1}{1+e^{-x}}</span></td>
+<td>Turns any number into a probability</td>
+</tr>
+</tbody>
+</table>
+<h2>Slopes: the derivative</h2>
+<p>The <strong>derivative</strong> is the steepness of a curve at one point: if I move a tiny step right, how much does the height change?</p>
+<pre data-lang="text" data-file="Example: the slope of x² at x = 3"><code>Move from 3 to 3.001:   3.001² - 3² = 0.006001
+Divide by the step:     0.006001 / 0.001 = 6.001
+Smaller steps give exactly 6.  The rule: the slope of x² is 2x.</code></pre>
+<table class="stack">
+<thead>
+<tr>
+<th>Function</th>
+<th>Its slope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>constant</td>
+<td>0</td>
+</tr>
+<tr>
+<td><span class="tex">x^n</span></td>
+<td><span class="tex">n x^{n-1}</span></td>
+</tr>
+<tr>
+<td><span class="tex">e^x</span></td>
+<td><span class="tex">e^x</span></td>
+</tr>
+<tr>
+<td><span class="tex">\ln x</span></td>
+<td><span class="tex">1/x</span></td>
+</tr>
+<tr>
+<td><span class="tex">f(g(x))</span></td>
+<td><span class="tex">f'(g(x)) \times g'(x)</span>, the chain rule</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What it is for: finding the best value.</strong> At the top of a hill, or the bottom of a valley, the slope is zero. So to minimise or maximise, set the derivative to zero.</p>
+<pre data-lang="text" data-file="Example: which single number is closest to 2, 4 and 9, in squared distance?"><code>Error(m)  = (2-m)² + (4-m)² + (9-m)²
+Slope     = -2(2-m) - 2(4-m) - 2(9-m) = -30 + 6m
+Set to 0:   m = 5        and 5 is the average of 2, 4 and 9</code></pre>
+<p>That tiny proof explains why squared error leads to averages everywhere in statistics.</p>
+<p><strong>Gradient.</strong> With several inputs there is one slope for each. The list of slopes is the gradient. <strong>Gradient descent</strong> takes small steps against it, downhill, when there is no neat formula. This is how neural networks learn.</p>
+<h2>Areas: the integral</h2>
+<p>The <strong>integral</strong> <span class="tex">\int_a^b f(x)\,dx</span> is the area under a curve between <span class="tex">a</span> and <span class="tex">b</span>. Think of a sum of very thin rectangles. In probability, area is chance.</p>
+<pre data-lang="text" data-file="Example: the density f(x) = 2x for x between 0 and 1"><code>Is it a valid density?   Total area = triangle, ½ x 1 x 2 = 1.    Yes
+P(x below 0.5)           smaller triangle, ½ x 0.5 x 1 = 0.25
+Mean                     ∫ x · 2x dx = 2/3                        more weight on the right</code></pre>
+<p>You rarely need to integrate by hand in an interview. You do need to know that probability is an area, and that a total area must equal 1.</p>
+<h2>Vectors and matrices</h2>
+<p>A <strong>vector</strong> is a list of numbers. A <strong>matrix</strong> is a table of numbers. Your dataset is a matrix: one row for each customer, one column for each feature.</p>
+<p><strong>Dot product</strong>: multiply matching positions and add. It is a weighted sum, and it is what every linear model does.</p>
+<pre data-lang="text" data-file="Example: a score as a dot product"><code>Customer  = [age 30, orders 5, returns 1]
+Weights   = [0.1,     2,        -3]
+Score     = 30 x 0.1 + 5 x 2 + 1 x (-3) = 3 + 10 - 3 = 10</code></pre>
+<p><strong>Matrix times vector</strong>: one dot product for each row. So <span class="tex">X\beta</span> gives a prediction for every customer at once.</p>
+<pre data-lang="text" data-file="Example: two customers, two features"><code>[ 1  2 ]   [ 10 ]     [ 1x10 + 2x5 ]     [ 20 ]
+[ 3  4 ] x [  5 ]  =  [ 3x10 + 4x5 ]  =  [ 50 ]</code></pre>
+<ul>
+<li><strong>Transpose</strong> <span class="tex">X^\top</span>: turn rows into columns.</li>
+<li><strong>Inverse</strong> <span class="tex">A^{-1}</span>: the matrix that undoes <span class="tex">A</span>, like 1/5 undoes 5. It does not exist if one column can be built from the others, which is the collinearity problem in regression.</li>
+<li><strong>Length of a vector</strong>: <span class="tex">\sqrt{x_1^2 + x_2^2 + \dots}</span>, Pythagoras in many dimensions.</li>
+<li><strong>Cosine similarity</strong>: the dot product divided by both lengths. 1 means the same direction, and 0 unrelated. Embedding search uses it, and correlation is the same thing after subtracting the means.</li>
+</ul>
+<h2>Greek letters and other symbols</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Say</th>
+<th>Usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">\mu</span></td>
+<td>mew</td>
+<td>true mean</td>
+</tr>
+<tr>
+<td><span class="tex">\sigma</span>, <span class="tex">\sigma^2</span></td>
+<td>sigma</td>
+<td>true standard deviation, variance</td>
+</tr>
+<tr>
+<td><span class="tex">\lambda</span></td>
+<td>lambda</td>
+<td>a rate, or the strength of a penalty</td>
+</tr>
+<tr>
+<td><span class="tex">\theta</span></td>
+<td>theta</td>
+<td>any unknown parameter</td>
+</tr>
+<tr>
+<td><span class="tex">\alpha</span>, <span class="tex">\beta</span></td>
+<td>alpha, beta</td>
+<td>error rates in testing, coefficients in regression</td>
+</tr>
+<tr>
+<td><span class="tex">\rho</span></td>
+<td>row</td>
+<td>correlation</td>
+</tr>
+<tr>
+<td><span class="tex">\varepsilon</span></td>
+<td>epsilon</td>
+<td>random error</td>
+</tr>
+<tr>
+<td><span class="tex">\hat{\ }</span> (hat)</td>
+<td>hat</td>
+<td>estimated from data</td>
+</tr>
+<tr>
+<td><span class="tex">\bar x</span> (bar)</td>
+<td>x bar</td>
+<td>sample average</td>
+</tr>
+<tr>
+<td><span class="tex">\sim</span></td>
+<td>is distributed as</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="tex">\propto</span></td>
+<td>proportional to</td>
+<td>equal except for a constant</td>
+</tr>
+<tr>
+<td><span class="tex">\approx</span></td>
+<td>about equal</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="tex">\mid</span></td>
+<td>given</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Practice</h2>
+<details class="qa" data-topic="Math basics" data-level="1"><summary><span>A price rises 25% and then falls 20%. What is the net change?</span></summary>
+<div>
+<p>None. <span class="tex">1.25 \times 0.80 = 1.00</span>. Percentage changes multiply; they do not add.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="1"><summary><span>Solve <span class="tex">e^{-2t} = 0.1</span> for <span class="tex">t</span>. Where would you meet this?</span></summary>
+<div>
+<p>Take natural logs: <span class="tex">-2t = \ln 0.1 = -2.303</span>, so <span class="tex">t = 1.15</span>. It answers "how long until there is a 90% chance that an event with rate 2 has happened?".</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="2"><summary><span>Why do we maximise the log of a likelihood and not the likelihood itself?</span></summary>
+<div>
+<p>The log of a product is a sum, which is easier to differentiate and does not shrink to zero on a computer. As <span class="tex">\ln</span> always rises when its input rises, the highest point stays at the same place.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="2"><summary><span>Which value of <span class="tex">p</span> makes <span class="tex">p(1-p)</span> largest, and why does it matter?</span></summary>
+<div>
+<p>The slope is <span class="tex">1 - 2p</span>, which is zero at <span class="tex">p = 0.5</span>. So a yes/no outcome is most variable when it is 50/50. That is why pollsters use 0.25 as the worst-case variance when they plan a survey.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Percent and percentage point are different things.</li>
+<li>Logs turn products into sums and bring powers down.</li>
+<li>Slope zero finds the best value. Area under a density is probability.</li>
+<li>A linear model is a dot product.</li>
+</ul></div>

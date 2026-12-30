@@ -1,4 +1,4 @@
-eb: Statistics · 4 of 8
+eb: Statistics · 4 of 11
 title: Hypothesis testing and power
 lead: The most examined topic in data science interviews. What a p-value is and is not, the two ways to be wrong, how to size a test, and what happens when you run twenty of them.
 meta: Runnable: multiple.py | 1 simulator
@@ -144,6 +144,61 @@ The interval stays above -1, so non-inferior. Switch and save the cost.
 :::say Say it in the interview: "p = 0.06. What do you do?"
 "I would not flip from yes to no at 0.05. First I look at the interval: if it runs from −0.1% to +4%, the data leans positive but cannot rule out nothing. Then the decision: how costly is shipping a dud, and how costly is waiting? If the change is cheap and reversible, and guardrails are fine, shipping can be reasonable, and I would say openly that it is a judgement call. If it matters, I would run a new, larger test sized for this effect. What I would not do is extend this same test until it crosses 0.05, because that inflates false positives."
 :::
+
+## Worked by hand
+
+### A complete test in seven lines
+
+**A machine should fill 500 ml. Nine bottles average 497 ml with standard deviation 4 ml. Is it off?**
+
+```text Solution
+1 Null            the true mean is 500
+2 Alternative     it is not 500 (either way, so two-sided)
+3 Level           5%, chosen before measuring
+4 Standard error  4 / sqrt(9) = 1.33
+5 Statistic       t = (497 - 500) / 1.33 = -2.25,  with 8 degrees of freedom
+6 p-value         0.055      (critical value 2.306, and 2.25 falls just short)
+7 Conclusion      Not enough evidence at 5%. The interval is 493.9 to 500.1 ml.
+```
+
+Now the judgement. Nine bottles is a tiny test, and the interval is nearly all below 500. The right action is to measure more bottles, not to declare the machine fine.
+
+### Find a p-value without any formula
+
+A p-value answers "how often would luck alone do this?" You can simply try luck.
+
+Six new pages scored 7, 8, 9 and old pages 4, 5, 6. The difference in averages is 3. Is it luck?
+
+:::walk
+1. If the label "new" means nothing, any three of the six scores could have been the "new" ones.
+2. There are $\binom63 = 20$ ways to choose three.
+3. Only one of them, {7, 8, 9}, gives a difference of +3. One, {4, 5, 6}, gives −3.
+4. So a gap this large, in either direction, happens in 2 of 20 cases: $p = 0.10$.
+:::
+
+Even a perfect separation of three against three cannot be significant at 5%. There is not enough data for luck to be ruled out.
+
+### Errors and power through a smoke alarm
+
+| | No fire | Fire |
+|---|---|---|
+| **Alarm rings** | Type I error: burnt toast | Correct: this is power |
+| **Silent** | Correct | Type II error: the dangerous one |
+
+Make the alarm more sensitive, and you catch more fires (more power) with more burnt toast (higher $\alpha$). The only way to improve both is a better sensor, which in statistics means **more data or less noise**.
+
+### Power calculated by hand
+
+**True conversion lift is 1 point, from 10% to 11%. You test 5,000 users per group. What is your chance of finding it?**
+
+```text Solution
+Standard error   sqrt(0.10 x 0.90/5000 + 0.11 x 0.89/5000)   = 0.00613
+Expected z       0.01 / 0.00613                              = 1.63
+You need z above 1.96.
+Power            P(Z > 1.96 - 1.63) = P(Z > 0.33)            = 37%
+```
+
+You would miss a real improvement nearly two times out of three. With 14,700 per group, the expected z is 2.8 and power is 80%. This is why you size the test *before* running it.
 
 ## Going deeper
 

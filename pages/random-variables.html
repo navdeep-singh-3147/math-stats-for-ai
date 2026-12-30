@@ -121,6 +121,126 @@ Same expected value (zero), same total staked, a tenth of the swing.</code></pre
 <p>More data stops helping. With <span class="tex">\rho = 0.1</span>, a million values are no better than about 10 independent ones. The same formula explains why random forests choose random features for each split (to lower <span class="tex">\rho</span> between trees), and why 200 eval runs on 40 tasks are worth far fewer than 200.</p>
 <div class="say"><h4>Say it in the interview: "what is the difference between covariance and correlation?"</h4>
 <p>"Both measure whether two quantities move together. Covariance carries the units of both, so its size is hard to read: change metres to centimetres and it grows a hundred times. Correlation divides by the two standard deviations, so it is always between −1 and 1 and comparable across pairs. Both only see linear relationships, so I would always look at a scatter plot, and zero correlation does not mean independent."</p></div>
+<h2>Worked by hand</h2>
+<h3>From a table to a mean and a standard deviation</h3>
+<p>A shop records how many items people buy. Here is the <strong>distribution</strong>: every value and its probability. A table like this is called a <strong>probability mass function</strong> (PMF).</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Items <span class="tex">x</span></th>
+<th>Probability</th>
+<th><span class="tex">x \times P</span></th>
+<th><span class="tex">x^2 \times P</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.50</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.30</td>
+<td>0.30</td>
+<td>0.30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.15</td>
+<td>0.30</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.05</td>
+<td>0.25</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td><strong>Sum</strong></td>
+<td><strong>1.00</strong></td>
+<td><strong>0.85</strong></td>
+<td><strong>2.15</strong></td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li><strong>Mean</strong> = sum of the third column = 0.85 items.</li>
+<li><strong>Mean of the squares</strong> = sum of the fourth column = 2.15.</li>
+<li><strong>Variance</strong> = 2.15 − 0.85² = 2.15 − 0.7225 = 1.4275.</li>
+<li><strong>Standard deviation</strong> = √1.4275 = 1.19 items.</li>
+</ol>
+<p>The standard deviation is larger than the mean. That tells you most people buy little and a few buy a lot.</p>
+<h3>PMF, PDF and CDF in plain words</h3>
+<ul>
+<li><strong>PMF</strong>: for things you count. It gives the probability of each exact value.</li>
+<li><strong>PDF</strong> (density): for things you measure, such as time. The chance of <em>exactly</em> 3.000... minutes is zero, so you ask for a range, and probability is the area under the curve.</li>
+<li><strong>CDF</strong>: works for both. <span class="tex">F(x)</span> is the chance of being at or below <span class="tex">x</span>. It climbs from 0 to 1.</li>
+</ul>
+<pre data-lang="text" data-file="Example: using a CDF, with the shop&#x27;s table"><code>F(0) = 0.50     F(1) = 0.80     F(2) = 0.95     F(5) = 1.00
+P(more than 1 item)   = 1 - F(1)     = 0.20
+P(1 or 2 items)       = F(2) - F(0)  = 0.45
+Median                = first value where F reaches 0.5 = 0 items</code></pre>
+<h3>Covariance and correlation from five rows</h3>
+<p>Do the two move together? Compare each value with its own average, and multiply the pairs.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Ads (₹000)</th>
+<th>Orders</th>
+<th>Ads − 3</th>
+<th>Orders − 20</th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>14</td>
+<td>−2</td>
+<td>−6</td>
+<td>12</td>
+</tr>
+<tr>
+<td>2</td>
+<td>17</td>
+<td>−1</td>
+<td>−3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>19</td>
+<td>0</td>
+<td>−1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>24</td>
+<td>1</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>26</td>
+<td>2</td>
+<td>6</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Finishing the calculation"><code>Products sum to 31.  Squares of (Ads - 3): 10.  Squares of (Orders - 20): 36+9+1+16+36 = 98.
+Covariance   = 31 / 4              = 7.75        (divide by n - 1)
+Correlation  = 31 / sqrt(10 x 98)  = 0.990</code></pre>
+<p>When both are above average together, or both below, the product is positive and pushes the sum up. When one is high while the other is low, it is negative.</p>
+<h3>Adding a constant or scaling</h3>
+<pre data-lang="text" data-file="Example: every price rises by ₹10, or by 10%"><code>Prices: mean 200, standard deviation 50
+Add ₹10 to all       mean 210     sd 50     everyone shifts, nobody moves apart
+Multiply by 1.1      mean 220     sd 55     the gaps stretch too</code></pre>
 <h2>Going deeper</h2>
 <h3>Proof that expectations add, dependence or not</h3>
 <div class="texd">E[X+Y] = \sum_{x,y}(x+y)P(x,y) = \sum_x x \underbrace{\sum_y P(x,y)}_{P(x)} + \sum_y y\underbrace{\sum_x P(x,y)}_{P(y)} = E[X] + E[Y]</div>

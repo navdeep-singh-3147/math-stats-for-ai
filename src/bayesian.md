@@ -1,4 +1,4 @@
-eb: Statistics · 6 of 8
+eb: Statistics · 7 of 11
 title: Bayesian inference
 lead: Treat the unknown as uncertain, start with what you knew, and update with data. This page covers conjugate updates you can do by hand, how to choose a prior, Bayesian A/B decisions, hierarchical models, and how to answer "Bayesian or frequentist?" without starting a war.
 meta: Runnable: bayes_ab.py | 1 simulator
@@ -132,6 +132,63 @@ For most models the posterior has no neat form. **MCMC** builds a random walk th
 :::say Say it in the interview: "are you Bayesian or frequentist?"
 "I use whichever answers the question. For a large A/B platform with thousands of tests, frequentist methods give error rates we can promise. When data is thin and I have good history, such as ranking new ads or estimating 200 small stores, I use a Bayesian model because pooling helps a great deal. With lots of data and weak priors, the two give nearly the same numbers. The main thing I'd avoid is reading a p-value as if it were a posterior probability."
 :::
+
+## Worked by hand
+
+### Bayes with a table and no formulas
+
+A new feature's success rate is unknown. Suppose it could only be 10%, 20% or 30%, and you think each is equally likely. You try it on 5 users, and 2 succeed.
+
+| Rate | Prior | Chance of 2 in 5 | Prior × chance | Posterior |
+|---|---|---|---|---|
+| 10% | 1/3 | 7.3% | 0.0243 | 12% |
+| 20% | 1/3 | 20.5% | 0.0683 | 35% |
+| 30% | 1/3 | 30.9% | 0.1029 | 53% |
+| **Sum** | 1 | | **0.1955** | 100% |
+
+:::walk
+1. List the possible truths and how much you believe each.
+2. For each, work out how likely your data would be.
+3. Multiply across each row.
+4. Divide each product by their sum, so that they add to 100%.
+:::
+
+That is the whole method. A smooth prior like the Beta is this table with thousands of rows. "Grid approximation" is exactly this, done by computer.
+
+### Learning day by day
+
+Start with Beta(1, 9): a guess of 10%, held weakly (worth 10 users). Then data arrives.
+
+| Day | Users | Buyers | Posterior | Estimate |
+|---|---|---|---|---|
+| Start | – | – | Beta(1, 9) | 10.0% |
+| 1 | 10 | 3 | Beta(4, 16) | 20.0% |
+| 2 | 20 | 2 | Beta(6, 34) | 15.0% |
+| 3 | 60 | 9 | Beta(15, 85) | 15.0% |
+
+Yesterday's posterior is today's prior. Processing the days one at a time, or all 90 users at once (14 buyers), gives the same Beta(15, 85). The order does not matter.
+
+### From posterior to a decision
+
+**You will launch if the rate is above 12%. After day 3, how sure are you?**
+
+```text Using the normal shortcut for Beta(15, 85)
+Mean 0.15.   sd = sqrt(0.15 x 0.85 / 101) = 0.0355
+z = (0.12 - 0.15) / 0.0355 = -0.84      P(rate > 12%) = about 80%
+Exact from the Beta: 80%
+```
+
+Now a manager can weigh it: an 80% chance of being right, and what does it cost if we are in the other 20%? A p-value cannot give you that sentence.
+
+### Strong and weak priors, side by side
+
+Both people see 3 buyers in 10 users.
+
+```text The same data, two starting beliefs
+Weak prior Beta(1, 9)        10 users' worth      ->  (1 + 3)/(10 + 10)       = 20%
+Strong prior Beta(100, 900)  1,000 users' worth   ->  (100 + 3)/(1000 + 10)   = 10.2%
+The second person has seen a thousand similar cases, and ten new users should hardly move them.
+```
 
 ## Going deeper
 

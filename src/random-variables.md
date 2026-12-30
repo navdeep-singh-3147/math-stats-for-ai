@@ -153,6 +153,70 @@ More data stops helping. With $\rho = 0.1$, a million values are no better than 
 "Both measure whether two quantities move together. Covariance carries the units of both, so its size is hard to read: change metres to centimetres and it grows a hundred times. Correlation divides by the two standard deviations, so it is always between −1 and 1 and comparable across pairs. Both only see linear relationships, so I would always look at a scatter plot, and zero correlation does not mean independent."
 :::
 
+## Worked by hand
+
+### From a table to a mean and a standard deviation
+
+A shop records how many items people buy. Here is the **distribution**: every value and its probability. A table like this is called a **probability mass function** (PMF).
+
+| Items $x$ | Probability | $x \times P$ | $x^2 \times P$ |
+|---|---|---|---|
+| 0 | 0.50 | 0 | 0 |
+| 1 | 0.30 | 0.30 | 0.30 |
+| 2 | 0.15 | 0.30 | 0.60 |
+| 5 | 0.05 | 0.25 | 1.25 |
+| **Sum** | **1.00** | **0.85** | **2.15** |
+
+:::walk
+1. **Mean** = sum of the third column = 0.85 items.
+2. **Mean of the squares** = sum of the fourth column = 2.15.
+3. **Variance** = 2.15 − 0.85² = 2.15 − 0.7225 = 1.4275.
+4. **Standard deviation** = √1.4275 = 1.19 items.
+:::
+
+The standard deviation is larger than the mean. That tells you most people buy little and a few buy a lot.
+
+### PMF, PDF and CDF in plain words
+
+- **PMF**: for things you count. It gives the probability of each exact value.
+- **PDF** (density): for things you measure, such as time. The chance of *exactly* 3.000... minutes is zero, so you ask for a range, and probability is the area under the curve.
+- **CDF**: works for both. $F(x)$ is the chance of being at or below $x$. It climbs from 0 to 1.
+
+```text Example: using a CDF, with the shop's table
+F(0) = 0.50     F(1) = 0.80     F(2) = 0.95     F(5) = 1.00
+P(more than 1 item)   = 1 - F(1)     = 0.20
+P(1 or 2 items)       = F(2) - F(0)  = 0.45
+Median                = first value where F reaches 0.5 = 0 items
+```
+
+### Covariance and correlation from five rows
+
+Do the two move together? Compare each value with its own average, and multiply the pairs.
+
+| Ads (₹000) | Orders | Ads − 3 | Orders − 20 | Product |
+|---|---|---|---|---|
+| 1 | 14 | −2 | −6 | 12 |
+| 2 | 17 | −1 | −3 | 3 |
+| 3 | 19 | 0 | −1 | 0 |
+| 4 | 24 | 1 | 4 | 4 |
+| 5 | 26 | 2 | 6 | 12 |
+
+```text Finishing the calculation
+Products sum to 31.  Squares of (Ads - 3): 10.  Squares of (Orders - 20): 36+9+1+16+36 = 98.
+Covariance   = 31 / 4              = 7.75        (divide by n - 1)
+Correlation  = 31 / sqrt(10 x 98)  = 0.990
+```
+
+When both are above average together, or both below, the product is positive and pushes the sum up. When one is high while the other is low, it is negative.
+
+### Adding a constant or scaling
+
+```text Example: every price rises by ₹10, or by 10%
+Prices: mean 200, standard deviation 50
+Add ₹10 to all       mean 210     sd 50     everyone shifts, nobody moves apart
+Multiply by 1.1      mean 220     sd 55     the gaps stretch too
+```
+
 ## Going deeper
 
 ### Proof that expectations add, dependence or not

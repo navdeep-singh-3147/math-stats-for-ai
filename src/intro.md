@@ -15,10 +15,10 @@ Interviewers ask about statistics in four different ways, and most people prepar
 Every topic page here covers all four. The Interviews section then lets you rehearse them.
 
 :::flow The six sections and how they build on each other. Click a box.
-n a b 20 90 110 70 | Get started | 2 pages | How to structure an answer out loud, and what each type of company tests.
+n a b 20 90 110 70 | Get started | 3 pages | The maths you need first, how to structure an answer out loud, and what each type of company tests.
 n b t 165 20 130 70 | Probability | 8 pages | Counting, Bayes, random variables, distributions, limit theorems, random processes and puzzles. Everything a quant or ML screen asks.
-n c t 165 160 130 70 | Statistics | 8 pages | Sampling, estimation, intervals, tests, Bayesian inference, regression, time series. Going from data back to the truth.
-n d a 330 90 120 70 | Applied | 6 pages | A/B testing, causal inference, statistics for ML and LLM systems, simulation. Where senior interviews spend most of their time.
+n c t 165 160 130 70 | Statistics | 11 pages | Sampling, estimation, intervals, tests, ANOVA, Bayesian inference, several variables at once, regression, count models, time series. Going from data back to the truth.
+n d a 330 90 120 70 | Applied | 7 pages | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation. Where senior interviews spend most of their time.
 n e r 485 90 120 70 | Interviews | 5 pages | Scenarios with full answers, mock interviews with follow-ups, betting games, the question bank and the drill.
 n f bx 640 90 105 70 | Practice | 3 pages | Study plan, formula sheet, glossary.
 e a b
@@ -65,7 +65,8 @@ You do not need *all* of probability first. Counting, Bayes, random variables, d
 6. **Say it in the interview**: a spoken answer of about 30 seconds.
 7. **Traps**: what candidates get wrong and what the interviewer asks next.
 8. **Practice questions** with hidden answers. Say yours aloud before you open one.
-9. **Going deeper**, just before the traps: derivations, proofs and the harder follow-ups. Skip it on a first reading, and return to it for senior, research or quant interviews.
+9. **Worked by hand**: full examples solved slowly, one small step at a time. If a page feels fast, read this part first.
+10. **Going deeper**: derivations, proofs and the harder follow-ups. Skip it on a first reading, and return to it for senior, research or quant interviews.
 :::
 
 ## Conventions
@@ -85,5 +86,5 @@ You do not need *all* of probability first. Counting, Bayes, random variables, d
 - **Keyboard:** `Ctrl` or `⌘` + `.` toggles the sidebar. The search box finds page titles and headings.
 
 :::tip Where to go next
-Read [How to answer out loud](#answer-method) first; it takes ten minutes and applies to every other page. If your interview is less than two weeks away, go to the [Study plan](#study-plan) and pick the short track.
+If symbols such as $\sum$ or $\ln$ slow you down, start with [The maths you need first](#math-basics). Otherwise read [How to answer out loud](#answer-method), which takes ten minutes and applies to every other page. If your interview is less than two weeks away, go to the [Study plan](#study-plan) and pick the short track.
 :::

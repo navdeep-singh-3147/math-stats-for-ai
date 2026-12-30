@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Statistics · 5 of 8</div><h1>Choosing the right test</h1>
+<div class="eb">Statistics · 5 of 11</div><h1>Choosing the right test</h1>
 <p class="lead">Given a situation, name the test, its assumptions, and what you would do if they fail. One decision flow, one table, and a worked example for each test that interviews ask about.</p>
 <div class="meta"><span>2 runnable programs</span></div></header>
 <h2>The question behind this page</h2>
@@ -137,6 +137,122 @@ Degrees of freedom = 6 - 1 = 5.   Critical value at 5% = 11.07
 <p>It tests whether a random value from B tends to exceed a random value from A. It is not a test of means, nor strictly of medians. For revenue the business cares about the <strong>mean</strong>, because the mean times users is money. A variant can win on ranks and lose money by dropping a few big orders. For revenue with large <span class="tex">n</span>, use Welch's t-test on the mean, perhaps with capped values. For satisfaction scores or latencies, where the typical experience matters, ranks or percentiles make sense.</p>
 <div class="say"><h4>Say it in the interview: "t-test or z-test?"</h4>
 <p>"They ask the same question. The z-test assumes we know the true standard deviation; the t-test accounts for estimating it from the data, so its tails are heavier. For small samples that matters. With thousands of users they give the same answer, so I'd use Welch's t-test by default. For conversion rates I'd use the two-proportion z-test, because there the variance follows from the rate itself."</p></div>
+<h2>Worked by hand</h2>
+<h3>Ten situations, ten answers</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Situation</th>
+<th>Test</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average order value, two groups of users</td>
+<td>Welch's t</td>
+<td>A number, two separate groups</td>
+</tr>
+<tr>
+<td>Same users' spend, before and after</td>
+<td>Paired t</td>
+<td>Each user is compared with themselves</td>
+</tr>
+<tr>
+<td>Click rate, two versions</td>
+<td>Two-proportion z</td>
+<td>Yes/no, large counts</td>
+</tr>
+<tr>
+<td>Crash rate, 1 of 40 against 6 of 40</td>
+<td>Fisher's exact</td>
+<td>Yes/no, tiny counts</td>
+</tr>
+<tr>
+<td>Plan chosen (3 kinds) by country (4)</td>
+<td>Chi-square</td>
+<td>Two categories</td>
+</tr>
+<tr>
+<td>Average rating in 5 cities</td>
+<td>ANOVA</td>
+<td>More than two groups</td>
+</tr>
+<tr>
+<td>Two models, same 300 questions, right or wrong</td>
+<td>McNemar</td>
+<td>Paired yes/no</td>
+</tr>
+<tr>
+<td>Satisfaction 1 to 5, two groups</td>
+<td>Mann-Whitney</td>
+<td>Ordered scores, not true numbers</td>
+</tr>
+<tr>
+<td>Time until churn, two plans</td>
+<td>Log-rank</td>
+<td>Some users have not churned yet</td>
+</tr>
+<tr>
+<td>p95 latency, two versions</td>
+<td>Bootstrap or permutation</td>
+<td>No simple formula</td>
+</tr>
+</tbody>
+</table>
+<h3>Paired t-test by hand</h3>
+<p>Using the five page-load drops from the <a href="#intervals">Intervals</a> page: mean 40 ms, standard error 7.07.</p>
+<p><span class="tex">t = 40/7.07 = 5.66</span> with 4 degrees of freedom, so <span class="tex">p = 0.005</span>. A clear improvement, from five users, because each was their own control.</p>
+<h3>Chi-square by hand</h3>
+<p><strong>Does the plan chosen depend on the channel?</strong></p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Free</th>
+<th>Paid</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ads</strong></td>
+<td>70</td>
+<td>30</td>
+<td>100</td>
+</tr>
+<tr>
+<td><strong>Referral</strong></td>
+<td>50</td>
+<td>50</td>
+<td>100</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>120</td>
+<td>80</td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<ol class="walk">
+<li><strong>What would we expect if channel did not matter?</strong> Row total × column total ÷ everyone. Ads and Free: 100 × 120/200 = 60. In the same way: 40, 60, 40.</li>
+<li><strong>Compare each cell</strong>: (70−60)²/60 = 1.67, (30−40)²/40 = 2.5, (50−60)²/60 = 1.67, (50−40)²/40 = 2.5.</li>
+<li><strong>Add</strong>: 8.33.</li>
+<li><strong>Degrees of freedom</strong>: (2−1)(2−1) = 1. The 5% cut-off is 3.84.</li>
+<li><strong>Conclude</strong>: 8.33 is well above, <span class="tex">p = 0.004</span>. Channel and plan are related: referred users pay more often.</li>
+</ol>
+<h3>Mann-Whitney by hand</h3>
+<p>Ratings from group A: 3, 4, 6. From group B: 5, 7, 8. Do B's ratings tend to be higher?</p>
+<pre data-lang="text" data-file="Compare every A with every B"><code>B = 5 beats 3 and 4             2 wins
+B = 7 beats 3, 4 and 6          3 wins
+B = 8 beats 3, 4 and 6          3 wins
+Wins for B: 8 of 9 pairs = 89%
+
+By luck alone, how often would 8 or 9 wins occur, for either side?  4 of the 20 arrangements: p = 0.20</code></pre>
+<p>The <em>effect</em> looks strong and the <em>evidence</em> is weak. Three against three is too few. Report both numbers.</p>
+<h3>When two tests disagree</h3>
+<p>A t-test gives <span class="tex">p = 0.30</span> and Mann-Whitney gives <span class="tex">p = 0.01</span> on revenue per user. Which one is right? Both are. They answer different questions. The typical user spends more (ranks), but the average is not clearly higher, because a few large orders make it noisy. If the decision is about money, the mean is what matters. Look at what those few large orders are doing.</p>
 <h2>Going deeper</h2>
 <h3>Nearly every test is a regression</h3>
 <p>Seeing this replaces a list to memorise with one idea.</p>

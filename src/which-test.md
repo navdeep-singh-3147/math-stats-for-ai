@@ -1,4 +1,4 @@
-eb: Statistics · 5 of 8
+eb: Statistics · 5 of 11
 title: Choosing the right test
 lead: Given a situation, name the test, its assumptions, and what you would do if they fail. One decision flow, one table, and a worked example for each test that interviews ask about.
 meta: Runnable: tests_tour.py
@@ -119,6 +119,66 @@ It tests whether a random value from B tends to exceed a random value from A. It
 :::say Say it in the interview: "t-test or z-test?"
 "They ask the same question. The z-test assumes we know the true standard deviation; the t-test accounts for estimating it from the data, so its tails are heavier. For small samples that matters. With thousands of users they give the same answer, so I'd use Welch's t-test by default. For conversion rates I'd use the two-proportion z-test, because there the variance follows from the rate itself."
 :::
+
+## Worked by hand
+
+### Ten situations, ten answers
+
+| Situation | Test | Why |
+|---|---|---|
+| Average order value, two groups of users | Welch's t | A number, two separate groups |
+| Same users' spend, before and after | Paired t | Each user is compared with themselves |
+| Click rate, two versions | Two-proportion z | Yes/no, large counts |
+| Crash rate, 1 of 40 against 6 of 40 | Fisher's exact | Yes/no, tiny counts |
+| Plan chosen (3 kinds) by country (4) | Chi-square | Two categories |
+| Average rating in 5 cities | ANOVA | More than two groups |
+| Two models, same 300 questions, right or wrong | McNemar | Paired yes/no |
+| Satisfaction 1 to 5, two groups | Mann-Whitney | Ordered scores, not true numbers |
+| Time until churn, two plans | Log-rank | Some users have not churned yet |
+| p95 latency, two versions | Bootstrap or permutation | No simple formula |
+
+### Paired t-test by hand
+
+Using the five page-load drops from the [Intervals](#intervals) page: mean 40 ms, standard error 7.07.
+
+$t = 40/7.07 = 5.66$ with 4 degrees of freedom, so $p = 0.005$. A clear improvement, from five users, because each was their own control.
+
+### Chi-square by hand
+
+**Does the plan chosen depend on the channel?**
+
+| | Free | Paid | Total |
+|---|---|---|---|
+| **Ads** | 70 | 30 | 100 |
+| **Referral** | 50 | 50 | 100 |
+| **Total** | 120 | 80 | 200 |
+
+:::walk
+1. **What would we expect if channel did not matter?** Row total × column total ÷ everyone. Ads and Free: 100 × 120/200 = 60. In the same way: 40, 60, 40.
+2. **Compare each cell**: (70−60)²/60 = 1.67, (30−40)²/40 = 2.5, (50−60)²/60 = 1.67, (50−40)²/40 = 2.5.
+3. **Add**: 8.33.
+4. **Degrees of freedom**: (2−1)(2−1) = 1. The 5% cut-off is 3.84.
+5. **Conclude**: 8.33 is well above, $p = 0.004$. Channel and plan are related: referred users pay more often.
+:::
+
+### Mann-Whitney by hand
+
+Ratings from group A: 3, 4, 6. From group B: 5, 7, 8. Do B's ratings tend to be higher?
+
+```text Compare every A with every B
+B = 5 beats 3 and 4             2 wins
+B = 7 beats 3, 4 and 6          3 wins
+B = 8 beats 3, 4 and 6          3 wins
+Wins for B: 8 of 9 pairs = 89%
+
+By luck alone, how often would 8 or 9 wins occur, for either side?  4 of the 20 arrangements: p = 0.20
+```
+
+The *effect* looks strong and the *evidence* is weak. Three against three is too few. Report both numbers.
+
+### When two tests disagree
+
+A t-test gives $p = 0.30$ and Mann-Whitney gives $p = 0.01$ on revenue per user. Which one is right? Both are. They answer different questions. The typical user spends more (ranks), but the average is not clearly higher, because a few large orders make it noisy. If the decision is about money, the mean is what matters. Look at what those few large orders are doing.
 
 ## Going deeper
 

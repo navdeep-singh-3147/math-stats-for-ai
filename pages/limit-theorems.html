@@ -140,6 +140,58 @@ The guarantee that holds for any distribution costs about twice the data.</code>
 <p>The union bound is where Bonferroni correction comes from. If you want the chance of <em>any</em> false alarm across 20 tests to stay under 5%, run each at 0.25%.</p>
 <div class="say"><h4>Say it in the interview: "explain the central limit theorem"</h4>
 <p>"If I take many independent observations and average them, that average behaves like a draw from a normal distribution centred on the true mean, with a spread of sigma over root n, even when the raw data is not normal at all. That is what lets me put a confidence interval on the conversion rate or on mean revenue. It needs independence and finite variance. In practice I worry about two failures: many rows from the same user, which makes the error bars too narrow, and very skewed metrics such as revenue, where I need thousands of users before the approximation is good."</p></div>
+<h2>Worked by hand</h2>
+<h3>Will the total exceed the capacity?</h3>
+<p><strong>A lift carries at most 1,000 kg. People's weights average 70 kg with standard deviation 12 kg. 13 people enter. What is the chance of overload?</strong></p>
+<ol class="walk">
+<li><strong>Mean of the total</strong>: 13 × 70 = 910 kg.</li>
+<li><strong>Standard deviation of the total</strong>: variances add, so √13 × 12 = 43.3 kg. It is <em>not</em> 13 × 12.</li>
+<li><strong>z-score</strong>: (1,000 − 910)/43.3 = 2.08.</li>
+<li><strong>Probability</strong>: <span class="tex">P(Z &gt; 2.08) = 1.9\%</span>.</li>
+<li><strong>Say the assumption</strong>: people's weights are independent. If a rugby team enters, this fails.</li>
+</ol>
+<p>Weights need not be normal for this to work. The total of 13 is close enough, by the central limit theorem.</p>
+<h3>Average or total: which formula?</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Question is about</th>
+<th>Mean</th>
+<th>Standard deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One value</td>
+<td><span class="tex">\mu</span></td>
+<td><span class="tex">\sigma</span></td>
+</tr>
+<tr>
+<td>The <strong>average</strong> of <span class="tex">n</span></td>
+<td><span class="tex">\mu</span></td>
+<td><span class="tex">\sigma/\sqrt n</span>, shrinks</td>
+</tr>
+<tr>
+<td>The <strong>total</strong> of <span class="tex">n</span></td>
+<td><span class="tex">n\mu</span></td>
+<td><span class="tex">\sqrt n\,\sigma</span>, grows</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Example: order values with mean ₹500 and sd ₹300"><code>One order above ₹600?                 z = 100/300 = 0.33          37%   (if roughly normal)
+Average of 100 orders above ₹600?     z = 100/30  = 3.33           0.04%
+Total of 100 orders above ₹55,000?    z = 5,000/3,000 = 1.67       4.8%</code></pre>
+<h3>The half-step for counts</h3>
+<p>A count jumps from 45 to 46, while the normal curve is smooth. Adding half a step makes the match much better. This is the <strong>continuity correction</strong>.</p>
+<pre data-lang="text" data-file="Example: 100 fair flips, 60 or more heads"><code>Mean 50, sd 5
+Without the half:   z = (60 - 50)/5   = 2.0      2.3%
+With the half:      z = (59.5 - 50)/5 = 1.9      2.9%
+Exact answer:                                    2.8%</code></pre>
+<h3>How many samples do I need? Turn it around</h3>
+<p>You want the average delivery time to within 2 minutes, 95% sure. A pilot gave a standard deviation of 12 minutes.</p>
+<pre data-lang="text" data-file="Solution"><code>Margin = 1.96 x sd / sqrt(n)
+2 = 1.96 x 12 / sqrt(n)   -&gt;   sqrt(n) = 11.76   -&gt;   n = 138.3, round up to 139
+For a margin of 1 minute: 4 times as many, 554.</code></pre>
 <h2>Going deeper</h2>
 <h3>A proof sketch of the central limit theorem</h3>
 <ol class="walk">

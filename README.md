@@ -8,11 +8,11 @@ Probability and statistics from first principles to senior interview level, with
 
 | Section | Topics |
 |---|---|
-| Get started | How to structure an answer out loud |
+| Get started | The maths you need first, how to structure an answer out loud |
 | Probability | Counting, Bayes, expectation, distributions, limit theorems, random processes, puzzles |
-| Statistics | Sampling, estimation, intervals, testing, Bayesian inference, regression, time series |
-| Applied | A/B testing, causal inference, statistics for ML and LLM systems, simulation |
-| Interviews | Scenarios, mock interviews, betting games, a 200-question bank, a timed drill |
+| Statistics | Sampling, estimation, intervals, testing, ANOVA, Bayesian inference, several variables at once, regression, count models, time series |
+| Applied | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation |
+| Interviews | Scenarios, mock interviews, betting games, a 221-question bank, a timed drill |
 | Practice | Study plans, formula sheet, glossary |
 
 ## Where to start

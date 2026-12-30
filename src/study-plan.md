@@ -31,15 +31,15 @@ You remove part of the effect, or create bias. See [Causal inference](#causal).
 
 ## Six-week track
 
-About 60 to 75 minutes a day, five days a week.
+About 60 to 75 minutes a day, five days a week. If the symbols are unfamiliar, spend the first two days on [The maths you need first](#math-basics). Week 4 is the longest, so give it an extra weekend if you need one.
 
 | Week | Pages | Do this | Move on when you can |
 |---|---|---|---|
 | 1 | [Counting](#counting), [Conditional](#conditional), [Random variables](#random-variables) | Solve each worked example again from a blank page | Solve a Bayes problem in counts and in odds, and find an expectation with indicators |
 | 2 | [Distributions](#distributions), [Joint](#joint), [Limit theorems](#limit-theorems) | Draw the distribution map from memory | Name the distribution from a story in 10 seconds; say when the CLT fails |
 | 3 | [Sampling](#sampling), [Estimation](#estimation), [Intervals](#intervals), [Testing](#testing) | Derive one MLE and one sample size by hand | Explain a p-value and an interval to a friend without a wrong sentence |
-| 4 | [Which test](#which-test), [Bayesian](#bayesian), [Regression](#regression), [Time series](#time-series) | Rerun `ols.py` with a new confounder and predict the sign of the bias first | Say what breaks when each regression assumption fails |
-| 5 | [A/B testing](#ab-testing), [Hard parts](#ab-advanced), [Causal](#causal) | Design a test for a product you use, and write it on one page | Defend unit, metric, size, and what you would do if SRM fails |
+| 4 | [Which test](#which-test), [ANOVA](#anova), [Bayesian](#bayesian), [Several variables](#multivariate), [Regression](#regression), [Counts](#glm), [Time series](#time-series) | Rerun `ols.py` with a new confounder and predict the sign of the bias first | Say what breaks when each regression assumption fails |
+| 5 | [A/B testing](#ab-testing), [Hard parts](#ab-advanced), [Bandits](#bandits), [Causal](#causal) | Design a test for a product you use, and write it on one page | Defend unit, metric, size, and what you would do if SRM fails |
 | 6 | [ML](#ml-stats), [LLM](#llm-stats), [Simulation](#monte-carlo), [Scenarios](#scenarios), [Mocks](#mock) | One mock interview aloud each day | Finish a case in 15 minutes with a decision |
 
 For quant roles, swap week 6's ML and LLM pages for [Processes](#processes), [Puzzles](#puzzles) and [Betting games](#quant-games). Do ten minutes of puzzles daily from week 1.

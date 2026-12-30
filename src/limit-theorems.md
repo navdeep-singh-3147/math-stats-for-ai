@@ -118,6 +118,57 @@ The union bound is where Bonferroni correction comes from. If you want the chanc
 "If I take many independent observations and average them, that average behaves like a draw from a normal distribution centred on the true mean, with a spread of sigma over root n, even when the raw data is not normal at all. That is what lets me put a confidence interval on the conversion rate or on mean revenue. It needs independence and finite variance. In practice I worry about two failures: many rows from the same user, which makes the error bars too narrow, and very skewed metrics such as revenue, where I need thousands of users before the approximation is good."
 :::
 
+## Worked by hand
+
+### Will the total exceed the capacity?
+
+**A lift carries at most 1,000 kg. People's weights average 70 kg with standard deviation 12 kg. 13 people enter. What is the chance of overload?**
+
+:::walk
+1. **Mean of the total**: 13 × 70 = 910 kg.
+2. **Standard deviation of the total**: variances add, so √13 × 12 = 43.3 kg. It is *not* 13 × 12.
+3. **z-score**: (1,000 − 910)/43.3 = 2.08.
+4. **Probability**: $P(Z > 2.08) = 1.9\%$.
+5. **Say the assumption**: people's weights are independent. If a rugby team enters, this fails.
+:::
+
+Weights need not be normal for this to work. The total of 13 is close enough, by the central limit theorem.
+
+### Average or total: which formula?
+
+| Question is about | Mean | Standard deviation |
+|---|---|---|
+| One value | $\mu$ | $\sigma$ |
+| The **average** of $n$ | $\mu$ | $\sigma/\sqrt n$, shrinks |
+| The **total** of $n$ | $n\mu$ | $\sqrt n\,\sigma$, grows |
+
+```text Example: order values with mean ₹500 and sd ₹300
+One order above ₹600?                 z = 100/300 = 0.33          37%   (if roughly normal)
+Average of 100 orders above ₹600?     z = 100/30  = 3.33           0.04%
+Total of 100 orders above ₹55,000?    z = 5,000/3,000 = 1.67       4.8%
+```
+
+### The half-step for counts
+
+A count jumps from 45 to 46, while the normal curve is smooth. Adding half a step makes the match much better. This is the **continuity correction**.
+
+```text Example: 100 fair flips, 60 or more heads
+Mean 50, sd 5
+Without the half:   z = (60 - 50)/5   = 2.0      2.3%
+With the half:      z = (59.5 - 50)/5 = 1.9      2.9%
+Exact answer:                                    2.8%
+```
+
+### How many samples do I need? Turn it around
+
+You want the average delivery time to within 2 minutes, 95% sure. A pilot gave a standard deviation of 12 minutes.
+
+```text Solution
+Margin = 1.96 x sd / sqrt(n)
+2 = 1.96 x 12 / sqrt(n)   ->   sqrt(n) = 11.76   ->   n = 138.3, round up to 139
+For a margin of 1 minute: 4 times as many, 554.
+```
+
 ## Going deeper
 
 ### A proof sketch of the central limit theorem

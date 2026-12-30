@@ -1,4 +1,4 @@
-eb: Statistics · 8 of 8
+eb: Statistics · 11 of 11
 title: Time series and survival
 lead: Two topics where the usual "independent rows" rule fails. Time series values depend on yesterday, and survival data contains people whose story has not finished yet. Both appear in forecasting, churn and quant interviews.
 meta: Runnable: spurious.py, km.py
@@ -101,6 +101,64 @@ Censored customers count in "at risk" up to the moment we last saw them, then dr
 :::say Say it in the interview: "how would you estimate customer lifetime?"
 "Averaging the lifetimes of customers who left is biased low, because the longest-lived are still active. This is censored data, so I'd use a Kaplan-Meier curve to see retention by month, including current customers for as long as we have observed them. Then I'd compare segments, and use a Cox model if I need drivers. For lifetime value I'd multiply the monthly survival by margin and discount it, and I'd be explicit about how I extrapolate beyond the oldest cohort, because that's where most of the uncertainty is."
 :::
+
+## Worked by hand
+
+### Split a series into trend, season and leftovers
+
+Two weeks of daily orders, with one obvious weekend bump.
+
+| | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Week average |
+|---|---|---|---|---|---|---|---|---|
+| **Week 1** | 90 | 95 | 95 | 100 | 110 | 140 | 140 | 110 |
+| **Week 2** | 100 | 104 | 106 | 110 | 120 | 151 | 149 | 120 |
+
+:::walk
+1. **Trend**: the weekly average rose from 110 to 120. Averaging over a full week removes the weekday pattern.
+2. **Season**: divide each day by its week's average. Saturday: 140/110 = 1.27 and 151/120 = 1.26, so Saturdays run about 27% above average. Monday: 0.82 and 0.83.
+3. **Leftover**: whatever trend × season does not explain. This is where you look for real events.
+4. **Forecast next Saturday**: the next weekly average is about 130, times 1.265 = 164.
+:::
+
+If next Saturday brings 140, it equals an earlier Saturday and still is a bad day: 15% under what trend and season predict.
+
+### Exponential smoothing in one line
+
+New level = part of today's value + the rest of the old level. With a weight of 0.3:
+
+```text Example: following a level
+Start at 100.   Actual values: 110, 120, 90
+After 110:   0.3 x 110 + 0.7 x 100   = 103.0
+After 120:   0.3 x 120 + 0.7 x 103   = 108.1
+After  90:   0.3 x  90 + 0.7 x 108.1 = 102.7      this is the forecast for tomorrow
+```
+
+A large weight reacts fast and is jumpy. A small one is calm and late. Choose the weight that would have forecast the past best.
+
+### Is my forecast any good?
+
+Always compare with the simplest rule: "same as this day last week".
+
+| Day | Actual | Your model | Error | Last week's value | Error |
+|---|---|---|---|---|---|
+| 1 | 100 | 98 | 2 | 90 | 10 |
+| 2 | 110 | 115 | 5 | 104 | 6 |
+| 3 | 150 | 141 | 9 | 142 | 8 |
+
+Your average error is 5.3, and the simple rule's is 8. The model earns its place. If it had been the other way round, use the simple rule and drop the model.
+
+### Kaplan-Meier with a story
+
+Ten customers join together. You watch for six months.
+
+```text Follow the survivors
+Month 2:  1 leaves out of 10.            Survival = 9/10                = 0.90
+Month 3:  2 move abroad (not churn).     No change. Only 7 are now being watched.
+Month 4:  1 leaves out of 7.             Survival = 0.90 x 6/7          = 0.77
+Month 6:  2 leave out of 6.              Survival = 0.77 x 4/6          = 0.51
+```
+
+The two who moved abroad counted fully until month 3, and then left the calculation. Calling them churned would give a survival of 0.40, and ignoring them from the start would waste three months of good behaviour.
 
 ## Going deeper
 

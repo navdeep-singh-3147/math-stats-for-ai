@@ -95,10 +95,10 @@ details.qa{border:1px solid var(--rule);border-radius:10px;margin:.7em 0;backgro
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAV=[
-['Get started',[['intro','Introduction'],['answer-method','How to answer out loud']]],
+['Get started',[['intro','Introduction'],['math-basics','The maths you need first'],['answer-method','How to answer out loud']]],
 ['Probability',[['counting','Counting and basic rules'],['conditional','Conditional probability and Bayes'],['random-variables','Random variables and expectation'],['distributions','The distributions'],['joint','Joint, conditional and order statistics'],['limit-theorems','Limit theorems and bounds'],['processes','Random walks, Markov chains, Poisson'],['puzzles','Classic puzzles, solved']]],
-['Statistics',[['sampling','Sampling, bias and paradoxes'],['estimation','Estimation and likelihood'],['intervals','Confidence intervals and bootstrap'],['testing','Hypothesis testing and power'],['which-test','Choosing the right test'],['bayesian','Bayesian inference'],['regression','Linear and logistic regression'],['time-series','Time series and survival']]],
-['Applied',[['ab-testing','A/B testing, end to end'],['ab-advanced','A/B testing, the hard parts'],['causal','Causal inference'],['ml-stats','Statistics for machine learning'],['llm-stats','Statistics for LLM systems'],['monte-carlo','Simulation and sampling']]],
+['Statistics',[['sampling','Sampling, bias and paradoxes'],['estimation','Estimation and likelihood'],['intervals','Confidence intervals and bootstrap'],['testing','Hypothesis testing and power'],['which-test','Choosing the right test'],['anova','ANOVA and designing experiments'],['bayesian','Bayesian inference'],['multivariate','Several variables at once'],['regression','Linear and logistic regression'],['glm','Models for counts and rates'],['time-series','Time series and survival']]],
+['Applied',[['ab-testing','A/B testing, end to end'],['ab-advanced','A/B testing, the hard parts'],['bandits','Bandits: learning while earning'],['causal','Causal inference'],['ml-stats','Statistics for machine learning'],['llm-stats','Statistics for LLM systems'],['monte-carlo','Simulation and sampling']]],
 ['Interviews',[['scenarios','Scenarios with full answers'],['mock','Mock interviews'],['quant-games','Betting and market-making games'],['bank','Question bank'],['drill','Drill mode']]],
 ['Practice',[['study-plan','Study plan'],['formula-sheet','Formula sheet'],['glossary','Glossary']]]];
 const PAGES=NAV.flatMap(([g,ps])=>ps.flatMap(([id,t,k])=>[{id,t,g},...(k||[]).map(([cid,ct])=>({id:cid,t:ct,g:g+' / '+t,par:id}))]));

@@ -72,6 +72,49 @@
 <details class="qa" data-topic="Puzzles" data-level="3"><summary><span>20. You have a biased coin with unknown <span class="tex">p</span>. How do you get a fair flip? How many flips does it take?</span></summary>
 <div>
 <p>Flip twice. HT means heads, TH means tails, and otherwise repeat. HT and TH both have probability <span class="tex">p(1-p)</span>. The expected number of flips is <span class="tex">2/(2p(1-p)) = 1/(p(1-p))</span>, which is 4 for a fair coin and 11.1 for <span class="tex">p = 0.1</span>. This is von Neumann's trick, and it relies on the flips being independent.</p></div></details>
+<h2>Attacking a puzzle you have never seen</h2>
+<p>This is what to do with your first two minutes. Here is a full example, with the thinking written out.</p>
+<p><strong>"You roll a die repeatedly and add up the numbers. What is the chance that the running total hits exactly 100 at some point?"</strong></p>
+<ol class="walk">
+<li><strong>Restate it.</strong> Totals jump by 1 to 6. Some totals are skipped. Is 100 landed on or jumped over?</li>
+<li><strong>Make it small.</strong> What is the chance of hitting a total of 1? Only by rolling a 1 first: 1/6. A total of 2? Roll a 2, or a 1 and a 1: 1/6 + 1/36 = 7/36.</li>
+<li><strong>Look for a recursion.</strong> To hit <span class="tex">n</span>, you must have been at <span class="tex">n-1</span>, ..., <span class="tex">n-6</span>, and rolled the right number: <span class="tex">h(n) = \frac16[h(n-1) + \dots + h(n-6)]</span>.</li>
+<li><strong>Think about large <span class="tex">n</span>.</strong> The start no longer matters, so <span class="tex">h(n)</span> settles to a constant. What constant?</li>
+<li><strong>Use an average.</strong> A roll moves you 3.5 steps on average. So in the long run you land on 1 in every 3.5 totals: 2/7 ≈ 28.6%.</li>
+<li><strong>Check.</strong> <span class="tex">h(6)</span> is 36%, and <span class="tex">h(20)</span> is about 28.6%. The guess holds.</li>
+</ol>
+<p>The steps that did the work were "make it small" and "think about large". They work on most puzzles.</p>
+<h3>Five questions to ask when you are stuck</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Ask</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What if there were only 2 or 3 of them?</td>
+<td>You can list everything and see the pattern</td>
+</tr>
+<tr>
+<td>What if there were a million?</td>
+<td>Details vanish and the main effect shows</td>
+</tr>
+<tr>
+<td>What does not change?</td>
+<td>A fixed quantity can answer the question by itself</td>
+</tr>
+<tr>
+<td>Can I swap two things without changing the problem?</td>
+<td>Then they have equal probability</td>
+</tr>
+<tr>
+<td>What happens just before the end?</td>
+<td>Last-step reasoning often gives an equation</td>
+</tr>
+</tbody>
+</table>
 <h2>Checking answers with code</h2>
 <p>If you can simulate it, you can check it. Practise describing the simulation in one sentence, because offering one is a strong way to finish an answer.</p>
 <pre data-lang="python" data-file="check_puzzles.py"><code>import numpy as np

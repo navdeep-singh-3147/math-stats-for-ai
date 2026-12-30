@@ -83,6 +83,10 @@ meta: One page
 | CUPED | $Y - \theta(X - \bar X)$, variance × $(1-\rho^2)$ |
 | Design effect | $1 + (m-1)\,\mathrm{ICC}$ |
 | Effect on compliers | intention-to-treat effect / share moved |
+| F ratio (ANOVA) | variation between groups ÷ variation within groups |
+| Interaction, 2 by 2 | both − A only − B only + neither |
+| Log-link effect | average multiplies by $e^\beta$ per unit |
+| UCB score | $\bar x_i + \sqrt{2\ln t/n_i}$ |
 | Difference in differences | (treated change) − (control change) |
 
 ## Machine learning

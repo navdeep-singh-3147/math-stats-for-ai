@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Applied · 4 of 6</div><h1>Statistics for machine learning</h1>
+<div class="eb">Applied · 5 of 7</div><h1>Statistics for machine learning</h1>
 <p class="lead">The statistical ideas inside every model you train and evaluate: why models overfit, what each metric really estimates, whether a probability can be trusted, how uncertain a test score is, and how to notice that the world has changed.</p>
 <div class="meta"><span>4 runnable programs</span><span>1 simulator</span></div></header>
 <h2>The question behind this page</h2>
@@ -232,6 +232,131 @@ mean + 0.6 sd    KS p-value  0.0e+00   PSI 0.338</code></pre>
 <p>The middle row is the lesson. With 100,000 rows, a tiny harmless change is "highly significant". Alert on the <em>size</em> of the shift, weighted by how much the model relies on that feature, and not on a p-value.</p>
 <div class="say"><h4>Say it in the interview: "explain the bias-variance trade-off"</h4>
 <p>"Imagine retraining on many samples. Bias is how far the average prediction is from the truth, and variance is how much predictions change between samples. A straight line fitted to a curve has high bias. A tree grown to single leaves has high variance. Total error is bias squared plus variance plus noise, so the best model balances them. In practice I read it from the learning curves: a high training error means bias, and a large gap to validation means variance. Very large neural networks complicate the picture, because test error can fall again past the point where they fit the training data perfectly, which is called double descent."</p></div>
+<h2>Worked by hand</h2>
+<h3>Every classification metric from one table</h3>
+<p>A model checked 1,000 emails.</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Predicted spam</th>
+<th>Predicted fine</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Really spam</strong></td>
+<td>80 (true positive)</td>
+<td>20 (missed)</td>
+<td>100</td>
+</tr>
+<tr>
+<td><strong>Really fine</strong></td>
+<td>45 (false alarm)</td>
+<td>855 (true negative)</td>
+<td>900</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>125</td>
+<td>875</td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Say each one as a question"><code>Accuracy    of all emails, how many right?               (80 + 855)/1000 = 93.5%
+Precision   of those marked spam, how many really are?    80/125          = 64%
+Recall      of real spam, how much did we catch?          80/100          = 80%
+FPR         of fine emails, how many were wrongly hit?    45/900          = 5%
+F1          2 x 0.64 x 0.80 / (0.64 + 0.80)                              = 0.711
+Baseline    always say "fine"                             900/1000        = 90% accuracy</code></pre>
+<p>93.5% accuracy sounds excellent until you see that doing nothing scores 90%.</p>
+<h3>AUC by counting pairs</h3>
+<p>Five customers with their scores. Two churned.</p>
+<pre data-lang="text" data-file="Churned: 0.9, 0.4.    Stayed: 0.7, 0.3, 0.2"><code>Compare every churned with every stayed customer:
+0.9 beats 0.7, 0.3, 0.2         3 wins
+0.4 beats 0.3, 0.2 but not 0.7  2 wins
+AUC = 5 wins out of 6 pairs = 0.83</code></pre>
+<p>So if you pick one churner and one stayer at random, the model ranks them correctly 83% of the time.</p>
+<h3>Checking calibration by hand</h3>
+<p>Group the predictions and compare what was promised with what happened.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Predicted chance</th>
+<th>Cases</th>
+<th>Average predicted</th>
+<th>Really happened</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 20%</td>
+<td>500</td>
+<td>10%</td>
+<td>11%</td>
+<td>1</td>
+</tr>
+<tr>
+<td>20 to 50%</td>
+<td>300</td>
+<td>35%</td>
+<td>25%</td>
+<td>10</td>
+</tr>
+<tr>
+<td>50 to 100%</td>
+<td>200</td>
+<td>75%</td>
+<td>55%</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<p>ECE is the average gap, weighted by the number of cases: 0.5 × 1 + 0.3 × 10 + 0.2 × 20 = 7.5 points. This model is too confident at the top. When it says 75%, believe 55%.</p>
+<h3>Overfitting explained by an exam</h3>
+<p>One student memorises last year's answers. Another learns the subject. On last year's paper, the first scores 100% and the second 85%. On a <em>new</em> paper, the first scores 45% and the second 83%.</p>
+<ul>
+<li>The old paper is the <strong>training error</strong>, and the new one the <strong>test error</strong>.</li>
+<li>The first student has high <strong>variance</strong>: change the paper and the score collapses.</li>
+<li>A student who always answers "42" has high <strong>bias</strong>: consistent, and consistently wrong.</li>
+<li>Using the test paper for revision is <strong>leakage</strong>. The score no longer means anything.</li>
+</ul>
+<h3>PSI by hand</h3>
+<p>Did the age mix of users change since training?</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Age group</th>
+<th>Training share</th>
+<th>Now</th>
+<th>(Now − Train) × ln(Now/Train)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18–30</td>
+<td>50%</td>
+<td>40%</td>
+<td>(−0.10)(−0.223) = 0.022</td>
+</tr>
+<tr>
+<td>31–50</td>
+<td>30%</td>
+<td>30%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>51+</td>
+<td>20%</td>
+<td>30%</td>
+<td>(0.10)(0.405) = 0.041</td>
+</tr>
+</tbody>
+</table>
+<p>PSI = 0.063, below 0.1. A small shift: note it, and do not retrain because of it alone.</p>
 <h2>Going deeper</h2>
 <h3>Deriving the bias-variance decomposition</h3>
 <p>Let <span class="tex">\bar f(x) = E[\hat f(x)]</span>. Write <span class="tex">y - \hat f = (y - f) + (f - \bar f) + (\bar f - \hat f)</span>, square it, and take expectations. The three cross terms vanish: the noise has mean zero and is independent of the training set, and <span class="tex">\hat f - \bar f</span> has mean zero by definition. What is left is noise + bias² + variance. This tidy sum is special to squared error. For 0-1 loss the parts interact, and more variance can even <em>reduce</em> the error where the average prediction is on the wrong side.</p>
