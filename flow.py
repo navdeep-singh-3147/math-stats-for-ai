@@ -22,11 +22,11 @@ def flow(body,cap,page,n,warn):
         if l[:2]=='n ':
             a,t,s,d=(l[2:].split('|')+['','',''])[:4];i,c,x,y,w,h=a.split();x,y,w,h=map(int,(x,y,w,h))
             t=t.strip();s=[q.strip() for q in s.split(';') if q.strip()]
-            N[i]=dict(c=c,t=t,s=s,d=d.strip(),cx=x+w/2,cy=y+h/2,ox=(x,x+w),oy=(y,y+h),w=max([tw(t,13,1)]+[tw(q,11.2) for q in s])+34,h=(24 if s else 32)+(16.5*len(s)+9 if s else 2))
+            N[i]=dict(c=c,t=t,s=s,d=d.strip(),cx=x+w/2,cy=y+h/2,ox=(x,x+w),oy=(y,y+h),w=max([tw(t,11.5,1)]+[tw(q,10) for q in s])+44,h=(28 if s else 34)+(15*len(s)+8 if s else 2))
         elif l:
             k,a,b,*lab=l.split(' ',3);E.append((k,a,b,lab[0] if lab else ''))
     V=list(N.values())
-    lab_gap=max([tw(e[3],11)+30 for e in E if e[3]]+[0])
+    lab_gap=max([tw(e[3],10)+30 for e in E if e[3]]+[0])
     # columns: same width inside a column, gap from the labels that cross it
     free=any(o is not v and abs(o['cy']-v['cy'])>20 and v['ox'][0]<o['cx']-25<o['cx']+25<v['ox'][1]+60 and abs(o['cx']-v['cx'])>25 and v['ox'][1]>o['ox'][0]+15 and v['ox'][0]<o['ox'][1]-15 for o in V for v in V)
     if not free:
@@ -34,7 +34,7 @@ def flow(body,cap,page,n,warn):
         for i in range(k):
             g=40 if sum(W)+40*(k-1)<=706 or not E else 24
             for kk,a,b,l in E:
-                if l and {col[N[a]['cx']],col[N[b]['cx']]}=={i,i+1}:g=max(g,tw(l,11)+44)
+                if l and {col[N[a]['cx']],col[N[b]['cx']]}=={i,i+1}:g=max(g,tw(l,10)+44)
             if not E:g=16
             for v in V:
                 if col[v['cx']]==i:v['X']=x+W[i]/2;v['w']=W[i]
@@ -63,6 +63,6 @@ def flow(body,cap,page,n,warn):
         if l:L.append(f'<text class="el" x="{lx+(8 if vt else 0):.1f}" y="{ly+(2 if vt else 3.5):.1f}" text-anchor="{"start" if vt else "middle"}">{esc(l)}</text>')
     o+=L
     for v in V:
-        ty=v['Y']-(16.5*len(v['s']))/2+4.5
-        o.append(f'<g class="nd n-{v["c"]}" data-t="{html.escape(v["t"])}" data-d="{html.escape(v["d"])}"><rect x="{v["X"]-v["w"]/2:.1f}" y="{v["Y"]-v["h"]/2:.1f}" width="{v["w"]:.1f}" height="{v["h"]:.1f}" rx="9"/><text class="nt" x="{v["X"]:.1f}" y="{ty:.1f}" text-anchor="middle">{esc(v["t"])}</text>'+''.join(f'<text class="ns" x="{v["X"]:.1f}" y="{ty+16.5*(j+1):.1f}" text-anchor="middle">{esc(q)}</text>' for j,q in enumerate(v['s']))+'</g>')
+        ty=v['Y']-(15*len(v['s']))/2+4
+        o.append(f'<g class="nd n-{v["c"]}" data-t="{html.escape(v["t"])}" data-d="{html.escape(v["d"])}"><rect x="{v["X"]-v["w"]/2:.1f}" y="{v["Y"]-v["h"]/2:.1f}" width="{v["w"]:.1f}" height="{v["h"]:.1f}" rx="9"/><text class="nt" x="{v["X"]:.1f}" y="{ty:.1f}" text-anchor="middle">{esc(v["t"])}</text>'+''.join(f'<text class="ns" x="{v["X"]:.1f}" y="{ty+15*(j+1):.1f}" text-anchor="middle">{esc(q)}</text>' for j,q in enumerate(v['s']))+'</g>')
     return f'<figure class="ix flow"><div class="fs">'+''.join(o)+f'</svg></div><figcaption>{esc(cap)}</figcaption></figure>'
