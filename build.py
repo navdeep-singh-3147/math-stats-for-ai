@@ -7,6 +7,7 @@ Outputs are cached in .runcache.json; delete it to run every program again.
 """
 import re,sys,json,html,subprocess,hashlib,pathlib,markdown
 from flow import flow
+import notation as NT
 ROOT=pathlib.Path(__file__).parent; OUT=ROOT/'pages'; RUN=ROOT/'code'
 MATH=[];BANK=[];WARN=[];HEADS={}
 esc=lambda s:html.escape(s,quote=False)
@@ -19,14 +20,22 @@ def run(code,name):
     if r.returncode:raise SystemExit(f'{name} failed:\n{r.stderr[-1500:]}')
     RC[k]=r.stdout.rstrip();return RC[k]
 class Page:
-    def __init__(s,pid):s.id=pid;s.st=[];s.nf=0
+    def __init__(s,pid):s.id=pid;s.st=[];s.nf=0;s.sy=[];s.notes={}
     def keep(s,h,block=False):
         s.st.append(h);t=f'ZZ{len(s.st)-1}ZZ';return f'\n\n{t}\n\n' if block else t
     def math(s,t):
+        T=lambda x:re.sub(r'\$([^$]+)\$',lambda m:f'<span class="tex">{esc(m[1])}</span>',esc(x))
         def D(m):
-            MATH.append([s.id,m[1].strip(),True]);return s.keep(f'<div class="texd">{esc(m[1].strip())}</div>',True)
+            x=m[1].strip();MATH.append([s.id,x,True]);h=f'<div class="texd">{esc(x)}</div>'
+            if x in s.notes:
+                w,e=s.notes[x];y=NT.table(s.id,x);s.sy+=y
+                h+=f'<div class="rd"><p><b>In words</b> {T(w)}</p>'+(('<ul>'+''.join(f'<li><span class="tex">{esc(a)}</span> {T(b)}</li>' for a,b in y)+'</ul>') if y else '')+(f'<p><b>{"Example" if re.search(chr(92)+"d",e) else "Note"}</b> {T(e)}</p>' if e else '')+'</div>'
+            return s.keep(h,True)
         def I(m):
-            MATH.append([s.id,m[1],False]);return s.keep(f'<span class="tex">{esc(m[1])}</span>')
+            x=m[1];MATH.append([s.id,x,False]);y=NT.table(s.id,x);a='';s.sy+=y
+            if y or re.search(r'[A-Za-z]',re.sub(r'\\[a-z]+','',x)):
+                a=f' data-s="{html.escape(NT.speak(s.id,x))}"'+(f' data-y="{html.escape(chr(10).join(k+chr(9)+v for k,v in y))}"' if y else '')
+            return s.keep(f'<span class="tex"{a}>{esc(x)}</span>')
         t=re.sub(r'\$\$(.+?)\$\$',D,t,flags=re.S)
         return re.sub(r'(?<![\\$])\$(?!\s)([^$\n]+?)(?<![\\\s])\$',I,t).replace('\\$','&#36;')
     def md(s,t,inline=False):
@@ -68,8 +77,18 @@ class Page:
             if n==h:break
             h=n
         return h
+def panel(p):
+    if p.id in('bank','mock','formula-sheet','glossary','intro','answer-method','scenarios','study-plan','drill','notation'):return ''
+    from collections import Counter
+    c=Counter(k for k,_ in p.sy);d=dict(p.sy);ks=sorted(d,key=lambda k:-c[k])
+    if len(ks)<2:return ''
+    T=lambda x:re.sub(r'\$([^$]+)\$',lambda m:f'<span class="tex">{esc(m[1])}</span>',esc(x))
+    return f'<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary><ul>'+''.join(f'<li><span class="tex">{esc(k)}</span><span>{T(d[k])}</span></li>' for k in ks)+'</ul></details>\n'
 def build(f):
     raw=f.read_text();head,b=raw.split('\n---\n',1);M=dict(l.split(': ',1) for l in head.strip().splitlines());p=Page(f.stem)
+    dd=[x.strip() for x in re.findall(r'\$\$(.+?)\$\$',re.sub(r'^```.*?^```','',b,flags=re.S|re.M),flags=re.S)]
+    if len(dd)!=len(NT.N.get(f.stem,[])):WARN.append(f'{f.stem}: {len(dd)} formulas, {len(NT.N.get(f.stem,[]))} notes')
+    p.notes=dict(zip(dd,NT.N.get(f.stem,[])))
     b=p.body(b);b=re.sub(r'(<h2>References</h2>\s*)<ol>',r'\1<ol class="refs">',b)
     HEADS[f.stem]=[html.unescape(re.sub('<[^>]+>','',x)) for x in re.findall(r'<h[23]>(.*?)</h[23]>',b) if 'References' not in x]
     nr=b.split('class="refs"')[-1].count('<li>') if 'class="refs"' in b else 0
@@ -78,7 +97,7 @@ def build(f):
             if int(q)>nr:WARN.append(f'{f.stem}: cite {q} > refs {nr}')
     npy=len(re.findall(r'data-lang="python"',b));M['meta']=re.sub(r'Runnable: [^|]*',f'{npy} runnable program{"s" if npy!=1 else ""} ',M.get('meta',''))
     meta=''.join(f'<span>{esc(x.strip())}</span>' for x in M.get('meta','').split('|') if x.strip())
-    h=f'<header class="ph"><div class="eb">{esc(M["eb"])}</div><h1>{esc(M["title"])}</h1>\n<p class="lead">{p.un(p.md(M["lead"],True))}</p>\n<div class="meta">{meta}</div></header>\n{b}\n'
+    h=f'<header class="ph"><div class="eb">{esc(M["eb"])}</div><h1>{esc(M["title"])}</h1>\n<p class="lead">{p.un(p.md(M["lead"],True))}</p>\n<div class="meta">{meta}</div></header>\n{panel(p)}{b}\n'
     if re.search(r'ZZ\d+ZZ|^:::',h,re.M):WARN.append(f'{f.stem}: leftover token')
     h=re.sub(r'(?<!\n)(<(?:h2|h3|p|pre|figure|table|ul|ol|div|details|li|tr)\b)',r'\n\1',h)
     (OUT/f'{f.stem}.html').write_text(h);return len(h)

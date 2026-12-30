@@ -2,20 +2,58 @@
 <div class="eb">Applied · 6 of 7</div><h1>Statistics for LLM systems</h1>
 <p class="lead">Where classical statistics meets agents, retrieval and judges. How sampling works, how to compare two prompts honestly, how much to trust an LLM judge, and how reliability multiplies along a chain of steps.</p>
 <div class="meta"><span>3 runnable programs</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">T</span><span>the temperature: high means more random</span></li>
+<li><span class="tex">k</span><span>number of runs or raters</span></li>
+<li><span class="tex">p</span><span>a probability</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">i</span><span>which token</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">Q</span><span>number of questions</span></li>
+<li><span class="tex">\hat p</span><span>the corrected pass rate</span></li>
+<li><span class="tex">z</span><span>the raw score of a token (logit)</span></li>
+<li><span class="tex">j</span><span>all tokens, one after another</span></li>
+<li><span class="tex">n</span><span>answers checked by a human</span></li>
+<li><span class="tex">s</span><span>a score</span></li>
+<li><span class="tex">\tbinom{n}{k}</span><span>"choose": how many ways to pick the lower number from the upper one</span></li>
+<li><span class="tex">\kappa</span><span>kappa: agreement beyond luck; 1 is perfect, 0 is luck</span></li>
+<li><span class="tex">\sigma</span><span>the spread that comes from the part named below it</span></li>
+<li><span class="tex">\hat\theta</span><span>our estimate of the true score</span></li>
+<li><span class="tex">N</span><span>all answers</span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\exp</span><span>exp(x) is another way to write <span class="tex">e^x</span></span></li>
+<li><span class="tex">R</span><span>runs per question</span></li>
+<li><span class="tex">J</span><span>judge calls per answer</span></li>
+<li><span class="tex">\lambda</span><span>how much to trust the judge</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>You change a prompt in your RAG system. On 200 questions, accuracy goes from 78% to 81%. Do you deploy? Most teams would. The honest answer depends on numbers they did not record: on how many questions the two versions disagreed.</p>
 <h2>Sampling a token is sampling from a distribution</h2>
-<p>A language model outputs a score (<strong>logit</strong>) <span class="tex">z_i</span> for each token. <strong>Softmax</strong> turns the scores into probabilities, and <strong>temperature</strong> <span class="tex">T</span> controls the spread:</p>
+<p>A language model outputs a score (<strong>logit</strong>) <span class="tex" data-s="z sub i" data-y="z	the raw score of a token (logit)
+i	which token">z_i</span> for each token. <strong>Softmax</strong> turns the scores into probabilities, and <strong>temperature</strong> <span class="tex" data-s="T" data-y="T	the temperature: high means more random">T</span> controls the spread:</p>
 <div class="texd">p_i = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}</div>
+<div class="rd">
+<p><b>In words</b> Raise e to each score, then divide by the total so that they add up to 1. A higher T makes the results more equal.</p>
+<ul>
+<li><span class="tex">p</span> a probability</li>
+<li><span class="tex">i</span> which token</li>
+<li><span class="tex">e</span> the fixed number 2.718...</li>
+<li><span class="tex">z</span> the raw score of a token (logit)</li>
+<li><span class="tex">T</span> the temperature: high means more random</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">j</span> all tokens, one after another</li></ul>
+<p><b>Example</b> Scores 2 and 1, T = 1: 7.39 / (7.39 + 2.72) = 73%. With T = 2: 62%.</p></div>
 <div class="w"><header>Simulator · Temperature and top-p<small>scores invented for this demo</small></header>
 <div class="wb" id="softSim"></div></div>
 <ul>
-<li><span class="tex">T \to 0</span> always picks the top token (greedy). <span class="tex">T = 1</span> uses the model's own probabilities. <span class="tex">T &gt; 1</span> flattens them.</li>
-<li>Temperature multiplies the <em>log odds</em> between two tokens by <span class="tex">1/T</span>. Halving <span class="tex">T</span> squares every ratio: 4 to 1 becomes 16 to 1.</li>
-<li><strong>Top-k</strong> keeps the <span class="tex">k</span> most likely tokens. <strong>Top-p</strong> keeps the smallest set whose probabilities reach <span class="tex">p</span>, so it adapts to how sure the model is.</li>
+<li><span class="tex" data-s="T goes to 0" data-y="T	the temperature: high means more random
+\to	gets closer and closer to">T \to 0</span> always picks the top token (greedy). <span class="tex" data-s="T equals 1" data-y="T	the temperature: high means more random">T = 1</span> uses the model's own probabilities. <span class="tex" data-s="T is more than 1" data-y="T	the temperature: high means more random">T &gt; 1</span> flattens them.</li>
+<li>Temperature multiplies the <em>log odds</em> between two tokens by <span class="tex" data-s="1 divided by T" data-y="T	the temperature: high means more random">1/T</span>. Halving <span class="tex" data-s="T" data-y="T	the temperature: high means more random">T</span> squares every ratio: 4 to 1 becomes 16 to 1.</li>
+<li><strong>Top-k</strong> keeps the <span class="tex" data-s="k" data-y="k	number of runs or raters">k</span> most likely tokens. <strong>Top-p</strong> keeps the smallest set whose probabilities reach <span class="tex" data-s="p" data-y="p	a probability">p</span>, so it adapts to how sure the model is.</li>
 <li>Temperature 0 does not guarantee identical outputs in practice. Floating-point sums can differ with batching and hardware, and near ties flip. Measure the variation, and do not assume it away.</li>
 </ul>
-<p><strong>Perplexity</strong> is <span class="tex">\exp(\text{average negative log-likelihood per token})</span>. A perplexity of 8 means the model is as unsure, on average, as when choosing among 8 equally likely tokens. It is not comparable across different tokenisers.</p>
+<p><strong>Perplexity</strong> is <span class="tex" data-s="e to the power (average negative log-likelihood per token)" data-y="\exp	exp(x) is another way to write $e^x$">\exp(\text{average negative log-likelihood per token})</span>. A perplexity of 8 means the model is as unsure, on average, as when choosing among 8 equally likely tokens. It is not comparable across different tokenisers.</p>
 <h2>Comparing two versions</h2>
 <p>Both versions answered the <strong>same questions</strong>, so the data is paired. Miller's paper on evaluation statistics recommends exactly this: analyse question-level differences, not two separate averages. It also recommends reporting standard errors, and clustering them when questions come in related groups<span class="cite" data-r="1"></span>.</p>
 <pre data-lang="text" data-file="Example: 78% against 81% on 200 questions"><code>                    New right    New wrong
@@ -73,12 +111,24 @@ questions for 80% power, 3-point gain, 25% of answers change: 2176</code></pre>
 <p>A judge is a measuring instrument with its own error rates. Before you rely on it, compare it with people on a sample.</p>
 <p><strong>Cohen's kappa</strong> measures agreement beyond what chance would give:</p>
 <div class="texd">\kappa = \frac{p_o - p_e}{1 - p_e}</div>
+<div class="rd">
+<p><b>In words</b> How much better than luck do they agree, as a share of the most that was possible?</p>
+<ul>
+<li><span class="tex">\kappa</span> kappa: agreement beyond luck; 1 is perfect, 0 is luck</li>
+<li><span class="tex">p</span> a probability</li>
+<li><span class="tex">e</span> the fixed number 2.718...</li></ul>
+<p><b>Example</b> They agree on 80%, and luck gives 50%: (0.8 - 0.5) / 0.5 = 0.6.</p></div>
 <pre data-lang="text" data-file="Example: 90% agreement that means little"><code>200 answers. Humans pass 180. The judge passes everything.
 Observed agreement  p_o = 180/200 = 0.90
 By chance           p_e = 0.9 x 1.0 + 0.1 x 0.0 = 0.90
 kappa = 0. The judge has learned nothing.</code></pre>
 <p>Even a decent judge produces a <strong>biased</strong> pass rate. If it passes 95% of good answers and also 20% of bad ones, you can correct for it, as you would for an imperfect medical test:</p>
 <div class="texd">\hat p = \frac{\text{judge pass rate} - \text{FPR}}{\text{TPR} - \text{FPR}}</div>
+<div class="rd">
+<p><b>In words</b> Take away the passes the judge gives by mistake, then rescale for the good answers it misses.</p>
+<ul>
+<li><span class="tex">\hat p</span> the corrected pass rate</li></ul>
+<p><b>Example</b> Judge passes 70%, FPR 20%, TPR 90%: 0.5 / 0.7 = 71%.</p></div>
 <pre data-lang="python" data-file="judge.py"><code>import numpy as np
 rng = np.random.default_rng(59)
 
@@ -99,7 +149,8 @@ corrected with 400 labels      average 0.699   spread 0.021   (truth 0.7)
 400 human labels only          average 0.699   spread 0.023   (truth 0.7)</code></pre>
 <p>The uncorrected number is precise and wrong. The corrected one is right on average, though not much tighter than the human labels alone, because the judge's error rates are themselves estimated from 400 examples. A judge earns its keep when it is accurate, and for <em>comparing</em> versions, where a constant bias mostly cancels. It does not cancel if one version writes in a style the judge favours. Test for known biases: swap the order of the two answers, and check whether longer answers win.</p>
 <h2>Reliability multiplies</h2>
-<p>If each step of an agent succeeds with probability <span class="tex">p</span> independently, <span class="tex">k</span> steps all succeed with probability <span class="tex">p^k</span>.</p>
+<p>If each step of an agent succeeds with probability <span class="tex" data-s="p" data-y="p	a probability">p</span> independently, <span class="tex" data-s="k" data-y="k	number of runs or raters">k</span> steps all succeed with probability <span class="tex" data-s="p to the power k" data-y="p	a probability
+k	number of runs or raters">p^k</span>.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -131,7 +182,7 @@ corrected with 400 labels      average 0.699   spread 0.021   (truth 0.7)
 </tbody>
 </table>
 <p>A check that catches a failed step 80% of the time and allows one retry raises 95% per step to about <span class="tex">0.95 + 0.05 \times 0.8 \times 0.95 = 98.8\%</span>, and ten steps go from 60% to 89%. This is the arithmetic behind verification steps.</p>
-<p>Two related numbers for repeated runs: <strong>pass@k</strong> is the chance that at least one of <span class="tex">k</span> runs succeeds, and <strong>pass^k</strong> is the chance that all do. At 75% per run and <span class="tex">k = 3</span>: 98% and 42%. Use the second when each user gets one attempt and you promised consistency.</p>
+<p>Two related numbers for repeated runs: <strong>pass@k</strong> is the chance that at least one of <span class="tex" data-s="k" data-y="k	number of runs or raters">k</span> runs succeeds, and <strong>pass^k</strong> is the chance that all do. At 75% per run and <span class="tex" data-s="k equals 3" data-y="k	number of runs or raters">k = 3</span>: 98% and 42%. Use the second when each user gets one attempt and you promised consistency.</p>
 <h2>Retrieval metrics are averages over queries</h2>
 <p>Recall@k, MRR and nDCG are computed per query and then averaged. So the <strong>query</strong> is the unit, and everything above applies: pair by query, bootstrap over queries, and expect a wide interval with 50 queries. Two extra cautions:</p>
 <ul>
@@ -148,10 +199,11 @@ corrected with 400 labels      average 0.699   spread 0.021   (truth 0.7)
 <tr>
 <th></th>
 <th>Score</th>
-<th><span class="tex">e^{score}</span></th>
-<th>Probability at <span class="tex">T=1</span></th>
-<th>At <span class="tex">T=0.5</span></th>
-<th>At <span class="tex">T=2</span></th>
+<th><span class="tex" data-s="e to the power score" data-y="e	the fixed number 2.718...
+s	a score">e^{score}</span></th>
+<th>Probability at <span class="tex" data-s="T equals 1" data-y="T	the temperature: high means more random">T=1</span></th>
+<th>At <span class="tex" data-s="T equals 0.5" data-y="T	the temperature: high means more random">T=0.5</span></th>
+<th>At <span class="tex" data-s="T equals 2" data-y="T	the temperature: high means more random">T=2</span></th>
 </tr>
 </thead>
 <tbody>
@@ -182,12 +234,12 @@ corrected with 400 labels      average 0.699   spread 0.021   (truth 0.7)
 </tbody>
 </table>
 <ol class="walk">
-<li>Raise <span class="tex">e</span> to each score. That makes everything positive.</li>
+<li>Raise <span class="tex" data-s="e" data-y="e	the fixed number 2.718...">e</span> to each score. That makes everything positive.</li>
 <li>Add them up: 11.11.</li>
 <li>Divide each by the sum. Now they are probabilities.</li>
-<li>For temperature, divide the scores by <span class="tex">T</span> first. At <span class="tex">T=0.5</span> the scores become 4, 2, 0, so the gaps grow and the favourite wins more. At <span class="tex">T=2</span> they become 1, 0.5, 0, and the choice is more even.</li>
+<li>For temperature, divide the scores by <span class="tex" data-s="T" data-y="T	the temperature: high means more random">T</span> first. At <span class="tex" data-s="T equals 0.5" data-y="T	the temperature: high means more random">T=0.5</span> the scores become 4, 2, 0, so the gaps grow and the favourite wins more. At <span class="tex" data-s="T equals 2" data-y="T	the temperature: high means more random">T=2</span> they become 1, 0.5, 0, and the choice is more even.</li>
 </ol>
-<p><strong>Top-p = 0.9</strong> at <span class="tex">T=1</span>: tea (66.5%) + coffee (24.5%) = 91%, enough. Juice is dropped, and the rest are rescaled to 73% and 27%.</p>
+<p><strong>Top-p = 0.9</strong> at <span class="tex" data-s="T equals 1" data-y="T	the temperature: high means more random">T=1</span>: tea (66.5%) + coffee (24.5%) = 91%, enough. Juice is dropped, and the rest are rescaled to 73% and 27%.</p>
 <h3>Cross-entropy and perplexity for one sentence</h3>
 <p>The model gave the correct next words these probabilities: 0.5, 0.25, 0.8, 0.1.</p>
 <pre data-lang="text" data-file="Solution"><code>Surprise of each word, -ln(p):     0.693    1.386    0.223    2.303
@@ -241,9 +293,15 @@ Reading: of the agreement that luck cannot explain, they reached two thirds.</co
 <p>Now look at <em>how</em> they disagree. The judge rejects 10 good answers and accepts 5 bad ones, so it is slightly strict. Read those 15 answers. They will improve your rubric more than any statistic.</p>
 <h2>Going deeper</h2>
 <h3>Splitting the noise: questions, runs and judges</h3>
-<p>A single eval score varies for three reasons. With <span class="tex">Q</span> questions, <span class="tex">R</span> runs each and <span class="tex">J</span> judgements per run:</p>
+<p>A single eval score varies for three reasons. With <span class="tex" data-s="Q" data-y="Q	number of questions">Q</span> questions, <span class="tex" data-s="R" data-y="R	runs per question">R</span> runs each and <span class="tex" data-s="J" data-y="J	judge calls per answer">J</span> judgements per run:</p>
 <div class="texd">\mathrm{Var}(\text{score}) \approx \frac{\sigma^2_{\text{question}}}{Q} + \frac{\sigma^2_{\text{run}}}{QR} + \frac{\sigma^2_{\text{judge}}}{QRJ}</div>
-<p>Every term has <span class="tex">Q</span> underneath. That is the algebra behind "more questions beat more repeats". For a <em>fixed</em> benchmark compared across versions, the first term cancels in the paired difference if question difficulty affects both equally, and then repeats become worth their cost.</p>
+<div class="rd">
+<p><b>In words</b> Noise has three sources: which questions, which run, which judge call. Each is divided by how many of it you average.</p>
+<ul>
+<li><span class="tex">\sigma</span> the spread that comes from the part named below it</li>
+<li><span class="tex">Q</span> number of questions</li></ul>
+<p><b>Note</b> More judge calls only shrink the last part. More questions shrink all three.</p></div>
+<p>Every term has <span class="tex" data-s="Q" data-y="Q	number of questions">Q</span> underneath. That is the algebra behind "more questions beat more repeats". For a <em>fixed</em> benchmark compared across versions, the first term cancels in the paired difference if question difficulty affects both equally, and then repeats become worth their cost.</p>
 <pre data-lang="text" data-file="Example: spending 2,000 runs on a paired comparison"><code>Per-question difference: real variation in effect sd 0.15, run noise sd 0.45 per run in each version
 SE = sqrt( (0.15² + 2 x 0.45²/R) / Q ),   with 2 x Q x R = 2,000 runs
 Q = 1,000, R = 1     SE = sqrt(0.4275/1000)  = 2.07 points
@@ -272,7 +330,16 @@ cluster by document        +/- 8.1%   really covers the truth 94%</code></pre>
 <h3>Prediction-powered inference: the modern way to use a judge</h3>
 <p>The correction shown earlier estimates two error rates. A simpler and more general version: use the judge everywhere, then correct with the average <em>gap</em> between human and judge on the labelled set.</p>
 <div class="texd">\hat\theta = \underbrace{\frac1N\sum_{\text{all}} \text{judge}_i}_{\text{precise, biased}} + \underbrace{\frac1n\sum_{\text{labelled}}(\text{human}_i - \text{judge}_i)}_{\text{measures the bias}}</div>
-<p>It is unbiased for any judge, good or bad. Its variance is roughly <span class="tex">\mathrm{Var}(\text{human} - \text{judge})/n</span>, so it beats using human labels alone when the judge agrees with them often enough. To be safe, scale the judge by a factor <span class="tex">\lambda</span> chosen to minimise the variance. That is the CUPED idea again, with the judge as the covariate.</p>
+<div class="rd">
+<p><b>In words</b> Use the cheap judge on everything. Then correct it by the average mistake you found on the small human-checked part.</p>
+<ul>
+<li><span class="tex">\hat\theta</span> our estimate of the true score</li>
+<li><span class="tex">N</span> all answers</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">i</span> which token</li>
+<li><span class="tex">n</span> answers checked by a human</li></ul>
+<p><b>Example</b> Judge average 0.82. Humans score 0.05 lower on the checked part. Estimate: 0.77.</p></div>
+<p>It is unbiased for any judge, good or bad. Its variance is roughly <span class="tex" data-s="(the variance of human minus judge) divided by n" data-y="n	answers checked by a human">\mathrm{Var}(\text{human} - \text{judge})/n</span>, so it beats using human labels alone when the judge agrees with them often enough. To be safe, scale the judge by a factor <span class="tex" data-s="lambda" data-y="\lambda	how much to trust the judge">\lambda</span> chosen to minimise the variance. That is the CUPED idea again, with the judge as the covariate.</p>
 <h3>Agreement measures beyond kappa</h3>
 <table class="stack">
 <thead>
@@ -310,7 +377,11 @@ p_o = 0.95.   Rater 1 "safe" 97%, rater 2 "safe" 96%.   p_e = 0.97 x 0.96 + 0.03
 kappa = (0.95 - 0.932)/(1 - 0.932) = 0.26
 Low kappa, high agreement: there were too few unsafe cases to judge the raters. Oversample them.</code></pre>
 <h3>Ranking models from pairwise votes</h3>
-<p>The <strong>Bradley-Terry</strong> model sets <span class="tex">P(i \text{ beats } j) = \frac{e^{s_i}}{e^{s_i} + e^{s_j}}</span>. It is logistic regression with a column for each model: +1 for the first, −1 for the second. Elo is an online approximation. Add columns for known biases, such as answer order and length, and the strengths are then corrected for them. An Elo gap of 100 points corresponds to winning 64% of the time, and 20 points only to 53%, which takes about 2,400 votes to distinguish reliably from a tie.</p>
+<p>The <strong>Bradley-Terry</strong> model sets <span class="tex" data-s="the probability of i beats j equals e to the power s sub i divided by (e to the power s sub i plus e to the power s sub j)" data-y="P	the probability of what is in the brackets
+i	which token
+j	all tokens, one after another
+e	the fixed number 2.718...
+s	a score">P(i \text{ beats } j) = \frac{e^{s_i}}{e^{s_i} + e^{s_j}}</span>. It is logistic regression with a column for each model: +1 for the first, −1 for the second. Elo is an online approximation. Add columns for known biases, such as answer order and length, and the strengths are then corrected for them. An Elo gap of 100 points corresponds to winning 64% of the time, and 20 points only to 53%, which takes about 2,400 votes to distinguish reliably from a tie.</p>
 <h3>Watching a live system</h3>
 <p>Quality scores on production traffic arrive as a stream, so fixed-sample tests do not fit. A <strong>CUSUM</strong> chart adds up deviations from the target minus a small allowance, resets at zero, and alarms above a limit. It detects small lasting drops much faster than checking each day separately. Tune the limit by simulation to get, for example, one false alarm a quarter.</p>
 <h2>Traps</h2>
@@ -323,10 +394,12 @@ Low kappa, high agreement: there were too few unsafe cases to judge the raters. 
 <h2>Practice</h2>
 <details class="qa" data-topic="LLM statistics" data-level="1"><summary><span>Your agent passes 45 of 50 cases. Give an interval. How would you halve it?</span></summary>
 <div>
-<p><span class="tex">\hat p = 90\%</span>. Wilson: about 79% to 96%. To halve the width you need four times the cases, 200. If cases come from only 10 templates, the true interval is wider still, because cases from the same template succeed or fail together.</p></div></details>
+<p><span class="tex" data-s="p hat equals 90%" data-y="\hat p	the corrected pass rate">\hat p = 90\%</span>. Wilson: about 79% to 96%. To halve the width you need four times the cases, 200. If cases come from only 10 templates, the true interval is wider still, because cases from the same template succeed or fail together.</p></div></details>
 <details class="qa" data-topic="LLM statistics" data-level="2"><summary><span>Self-consistency takes 5 samples and uses the majority answer. When does it help, and by how much?</span></summary>
 <div>
-<p>If each sample is right with probability 0.7 and errors are independent and spread out, the majority of 5 is right with probability <span class="tex">\sum_{k=3}^5\binom5k 0.7^k 0.3^{5-k} = 83.7\%</span>. If each is right 40% of the time and the wrong answers coincide, voting makes it worse. Errors from one model are correlated, so real gains are smaller than the independent formula suggests.</p></div></details>
+<p>If each sample is right with probability 0.7 and errors are independent and spread out, the majority of 5 is right with probability <span class="tex" data-s="the sum, for k from 3 to 5, of (5 choose k) times 0.7 to the power k times 0.3 to the power (5 minus k) equals 83.7%" data-y="\sum	add up all the terms that follow
+k	number of runs or raters
+\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\sum_{k=3}^5\binom5k 0.7^k 0.3^{5-k} = 83.7\%</span>. If each is right 40% of the time and the wrong answers coincide, voting makes it worse. Errors from one model are correlated, so real gains are smaller than the independent formula suggests.</p></div></details>
 <details class="qa" data-topic="LLM statistics" data-level="2"><summary><span>You A/B test two assistants. The unit is the user, but the metric is thumbs-up per message. What is wrong?</span></summary>
 <div>
 <p>Several things. Messages from one user are correlated, so use the delta method or per-user averages. Few people give feedback, and they are not typical. And the treatment may change <em>how many</em> messages people send, which changes the denominator. A better primary metric is per user: tasks completed, or return within 7 days, with thumbs-up as a diagnostic.</p></div></details>
@@ -341,7 +414,8 @@ Low kappa, high agreement: there were too few unsafe cases to judge the raters. 
 <li>Pair by question. Only disagreements carry information.</li>
 <li>More questions beat more repeats, and related questions need clustering.</li>
 <li>Measure a judge's two error rates before trusting its average.</li>
-<li><span class="tex">p^k</span> explains both why agents fail and why checks help.</li>
+<li><span class="tex" data-s="p to the power k" data-y="p	a probability
+k	number of runs or raters">p^k</span> explains both why agents fail and why checks help.</li>
 </ul></div>
 <h2>References</h2>
 <ol class="refs">

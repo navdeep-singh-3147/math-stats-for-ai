@@ -2,6 +2,15 @@
 <div class="eb">Applied · 3 of 7</div><h1>Bandits: learning while earning</h1>
 <p class="lead">An A/B test learns first and earns later. A bandit does both at once, by sending more traffic to whatever is working. This page explains the main algorithms with small numbers, when to use them, and when they mislead you.</p>
 <div class="meta"><span>2 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">i</span><span>which option</span></li>
+<li><span class="tex">t</span><span>visitors so far</span></li>
+<li><span class="tex">n</span><span>times this option was shown</span></li>
+<li><span class="tex">\epsilon</span><span>the share of traffic used to explore</span></li>
+<li><span class="tex">c</span><span>a constant you choose</span></li>
+<li><span class="tex">\bar x</span><span>the sample average of our data (x bar)</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>You have ten headlines for a news story that will be read for six hours. An A/B test would finish tomorrow, when nobody cares. You need to find a good headline <em>while people are reading</em>. The name comes from slot machines ("one-armed bandits"): several machines, unknown payouts, limited coins.</p>
 <h2>Explore or exploit</h2>
@@ -24,7 +33,17 @@ Regret                                          =   100 clicks, the price of lea
 <h3>2. UCB: optimism when unsure</h3>
 <p><strong>UCB</strong> stands for upper confidence bound. Score each option by "how good could it plausibly be?":</p>
 <div class="texd">\text{score}_i = \bar x_i + \sqrt{\frac{2\ln t}{n_i}}</div>
-<p>The first part is its average so far. The second is a bonus that shrinks as you show it more (<span class="tex">n_i</span>), and grows slowly with total time (<span class="tex">t</span>).</p>
+<div class="rd">
+<p><b>In words</b> The score of an option is its average so far, plus a bonus for being little known.</p>
+<ul>
+<li><span class="tex">i</span> which option</li>
+<li><span class="tex">\bar x</span> the sample average of our data (x bar)</li>
+<li><span class="tex">\ln</span> the natural log: which power of e gives this number?</li>
+<li><span class="tex">t</span> visitors so far</li>
+<li><span class="tex">n</span> times this option was shown</li></ul>
+<p><b>Example</b> After 100 visitors, shown 20 times with average 0.15: 0.15 + sqrt(2 x 4.61 / 20) = 0.15 + 0.68 = 0.83.</p></div>
+<p>The first part is its average so far. The second is a bonus that shrinks as you show it more (<span class="tex" data-s="n sub i" data-y="n	times this option was shown
+i	which option">n_i</span>), and grows slowly with total time (<span class="tex" data-s="t" data-y="t	visitors so far">t</span>).</p>
 <pre data-lang="text" data-file="Example: after 100 visitors"><code>          Shown    Clicks    Average    Bonus sqrt(2 ln 100 / n)     Score
 A            80        16      0.20       0.34                        0.54
 B            20         3      0.15       0.68                        0.83    &lt;- show B
@@ -150,13 +169,15 @@ best headline for each kind    : 9.48%   (ideal 9.50%)</code></pre>
 <p>The reward you lost by not always choosing the best option, if you had known it. A good algorithm's regret grows more and more slowly, because it makes mistakes less and less often.</p></div></details>
 <details class="qa" data-topic="Bandits" data-level="2"><summary><span>Epsilon-greedy explores 10% of the time, forever. How would you improve it?</span></summary>
 <div>
-<p>Lower the exploration rate over time, for example <span class="tex">\epsilon = c/t</span>, or explore only options that could still plausibly be the best, which leads to UCB or Thompson sampling. If tastes change, keep a small constant share of exploration after all.</p></div></details>
+<p>Lower the exploration rate over time, for example <span class="tex" data-s="epsilon equals c divided by t" data-y="\epsilon	the share of traffic used to explore
+c	a constant you choose
+t	visitors so far">\epsilon = c/t</span>, or explore only options that could still plausibly be the best, which leads to UCB or Thompson sampling. If tastes change, keep a small constant share of exploration after all.</p></div></details>
 <details class="qa" data-topic="Bandits" data-level="2"><summary><span>A bandit ran for a week. Option A had 95% of the traffic with an 8% click rate, and B had 5% with 5%. Your manager says "B is 3 points worse". Is that right?</span></summary>
 <div>
 <p>B is probably worse, but not by a known 3 points. It lost traffic <em>because</em> it started badly, so its average is biased downward, and it has little data. It may also have been shown at different times. For a reliable size of the difference, run a short fixed split.</p></div></details>
 <details class="qa" data-topic="Bandits" data-level="3"><summary><span>Why does Thompson sampling show an option exactly as often as its probability of being the best?</span></summary>
 <div>
-<p>Each draw is one plausible version of the truth, given the data. In that version, one option is the best, and we show it. So option <span class="tex">i</span> is chosen exactly when <span class="tex">i</span> is the best in the drawn version, which happens with the posterior probability that <span class="tex">i</span> is the best. As evidence builds, that probability goes to one for the true winner, and exploration fades without a tuning knob.</p></div></details>
+<p>Each draw is one plausible version of the truth, given the data. In that version, one option is the best, and we show it. So option <span class="tex" data-s="i" data-y="i	which option">i</span> is chosen exactly when <span class="tex" data-s="i" data-y="i	which option">i</span> is the best in the drawn version, which happens with the posterior probability that <span class="tex" data-s="i" data-y="i	which option">i</span> is the best. As evidence builds, that probability goes to one for the true winner, and exploration fades without a tuning knob.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Explore to learn, exploit to earn. Regret measures the balance.</li>

@@ -1,0 +1,614 @@
+<header class="ph">
+<div class="eb">Get started</div><h1>How to read the notation</h1>
+<p class="lead">Mathematical notation is shorthand, not a harder kind of thinking. Every symbol replaces a few ordinary words. This page teaches you to turn a formula back into a sentence, one small step at a time.</p>
+<div class="meta"><span>No prior knowledge assumed</span></div></header>
+<h2>Why formulas look hard</h2>
+<p>A formula packs a whole sentence into one line. This one has about fifteen words in it:</p>
+<div class="texd">\bar x = \frac{1}{n}\sum_{i=1}^{n} x_i</div>
+<div class="rd">
+<p><b>In words</b> The average is one over n, times the sum of all the values.</p>
+<ul>
+<li><span class="tex">\bar x</span> the sample average of our data (x bar)</li>
+<li><span class="tex">n</span> how many values</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">i</span> a position: 1st, 2nd, 3rd ...</li>
+<li><span class="tex">x</span> one value; <span class="tex">x_i</span> is the value at position i</li></ul>
+<p><b>Example</b> Values 2, 4, 9: 15 / 3 = 5.</p></div>
+<p>"The average is what you get when you add all the values and divide by how many there are." You already knew that. Only the packing was new.</p>
+<div class="note"><h4>Help is built into every page</h4>
+<p><strong>Click any formula inside a sentence</strong>, such as <span class="tex" data-s="the probability of A given B" data-y="P	the probability of what is in the brackets
+A	an event
+\mid	&quot;given&quot;: only look at cases where the right side is true
+B	another event">P(A \mid B)</span>, to see it in words and what each symbol means. The main formulas have this written underneath, with a small example. Each topic page also starts with a list of its symbols.</p></div>
+<h2>Four steps to read any formula</h2>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 671 55" style="width:671px" role="img" aria-label="Do these in order. Do not read a formula from left to right like a sentence. Click a box."><defs><marker id="mknotation1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M148.8 27.5H167.8" marker-end="url(#mknotation1)"/><path class="ed" d="M326.3 27.5H345.3" marker-end="url(#mknotation1)"/><path class="ed" d="M500.0 27.5H519.0" marker-end="url(#mknotation1)"/><g class="nd n-b" data-t="1. Find the = sign" data-d="The left side is the thing being explained. The right side is the recipe for it."><rect x="2.0" y="2.0" width="144.8" height="51.0" rx="9"/><text class="nt" x="74.4" y="24.0" text-anchor="middle">1. Find the = sign</text><text class="ns" x="74.4" y="39.0" text-anchor="middle">what is it about?</text></g><g class="nd n-b" data-t="2. Name the letters" data-d="Write down what each letter stands for. If you skip this step, nothing else will help."><rect x="170.8" y="2.0" width="153.4" height="51.0" rx="9"/><text class="nt" x="247.5" y="24.0" text-anchor="middle">2. Name the letters</text><text class="ns" x="247.5" y="39.0" text-anchor="middle">one by one</text></g><g class="nd n-a" data-t="3. Work inside out" data-d="Start at the innermost bracket and work outwards, as a computer would."><rect x="348.3" y="2.0" width="149.7" height="51.0" rx="9"/><text class="nt" x="423.1" y="24.0" text-anchor="middle">3. Work inside out</text><text class="ns" x="423.1" y="39.0" text-anchor="middle">brackets first</text></g><g class="nd n-t" data-t="4. Put in numbers" data-d="Use two or three small numbers. If you can calculate it once, you understand it."><rect x="522.0" y="2.0" width="147.2" height="51.0" rx="9"/><text class="nt" x="595.6" y="24.0" text-anchor="middle">4. Put in numbers</text><text class="ns" x="595.6" y="39.0" text-anchor="middle">tiny ones</text></g></svg></div><figcaption>Do these in order. Do not read a formula from left to right like a sentence. Click a box.</figcaption></figure>
+<p>Now the steps on a formula that frightens people, the sample variance:</p>
+<div class="texd">s^2 = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar x)^2</div>
+<div class="rd">
+<p><b>In words</b> The variance is the total of the squared distances from the average, divided by one less than the count.</p>
+<ul>
+<li><span class="tex">s</span> the standard deviation of the data; <span class="tex">s^2</span> is the variance</li>
+<li><span class="tex">n</span> how many values</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">i</span> a position: 1st, 2nd, 3rd ...</li>
+<li><span class="tex">x</span> one value; <span class="tex">x_i</span> is the value at position i</li>
+<li><span class="tex">\bar x</span> the sample average of our data (x bar)</li></ul></div>
+<ol class="walk">
+<li><strong>Find the = sign.</strong> It explains <span class="tex" data-s="s squared" data-y="s	the standard deviation of the data; $s^2$ is the variance">s^2</span>, the variance: how spread out the data is.</li>
+<li><strong>Name the letters.</strong> <span class="tex" data-s="x sub i" data-y="x	one value; $x_i$ is the value at position i
+i	a position: 1st, 2nd, 3rd ...">x_i</span> is each value, <span class="tex" data-s="x bar" data-y="\bar x	the sample average of our data (x bar)">\bar x</span> is their average, and <span class="tex" data-s="n" data-y="n	how many values">n</span> is how many there are.</li>
+<li><strong>Work inside out.</strong> <span class="tex" data-s="x sub i minus x bar" data-y="x	one value; $x_i$ is the value at position i
+i	a position: 1st, 2nd, 3rd ...
+\bar x	the sample average of our data (x bar)">x_i - \bar x</span> is how far one value is from the average. The small 2 squares it. <span class="tex" data-s="the sum of" data-y="\sum	add up all the terms that follow">\sum</span> adds that up over all values. <span class="tex" data-s="1 divided by (n minus 1)" data-y="n	how many values">\frac{1}{n-1}</span> divides by one less than the count.</li>
+<li><strong>Put in numbers.</strong> Values 2, 4, 9.</li>
+</ol>
+<pre data-lang="text" data-file="The numbers for step 4"><code>Average           (2 + 4 + 9) / 3                 = 5
+Distances         2 - 5 = -3,   4 - 5 = -1,   9 - 5 = 4
+Squared           9,   1,   16
+Added             26
+Divided by n - 1  26 / 2                          = 13</code></pre>
+<p>If you write code, a formula is a small program. The big <span class="tex" data-s="the sum of" data-y="\sum	add up all the terms that follow">\sum</span> is a loop:</p>
+<pre data-lang="python" data-file="notation_loop.py"><code>x = [2, 4, 9]
+n = len(x)
+x_bar = sum(x) / n                      # x with a bar: the average
+
+total = 0
+for x_i in x:                           # the big sigma, with i = 1 to n
+    total += (x_i - x_bar) ** 2         # what stands to the right of the sigma
+s2 = total / (n - 1)                    # the fraction in front
+print("average", x_bar, "  variance", s2)</code></pre>
+<pre data-lang="text" data-file="output"><code>average 5.0   variance 13.0</code></pre>
+<h2>Letters: capital, small and Greek</h2>
+<p>There is a system behind the letters.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Kind</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Capital letter</strong></td>
+<td><span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span></td>
+<td>A random quantity, before you know its value: "tomorrow's sales"</td>
+</tr>
+<tr>
+<td><strong>Small letter</strong></td>
+<td><span class="tex" data-s="x" data-y="x	one value; $x_i$ is the value at position i">x</span></td>
+<td>One actual value: "₹500"</td>
+</tr>
+<tr>
+<td><strong>Greek letter</strong></td>
+<td><span class="tex" data-s="mu, sigma, theta" data-y="\mu	the true average (say &quot;mew&quot;)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\theta	the unknown number we want to learn (theta)">\mu, \sigma, \theta</span></td>
+<td>The truth, which you never see directly</td>
+</tr>
+<tr>
+<td><strong>Ordinary letter</strong></td>
+<td><span class="tex" data-s="x bar, s" data-y="\bar x	the sample average of our data (x bar)
+s	the standard deviation of the data; $s^2$ is the variance">\bar x, s</span></td>
+<td>What you calculated from data</td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="tex" data-s="the probability of X equals x" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value
+x	one value; $x_i$ is the value at position i">P(X = x)</span> is not silly. It says "the chance that tomorrow's sales, <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>, turn out to be exactly this value, <span class="tex" data-s="x" data-y="x	one value; $x_i$ is the value at position i">x</span>". For a die, <span class="tex" data-s="(the probability of X equals 3) equals 1 divided by 6" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value">P(X = 3) = 1/6</span>.</p>
+<h2>Small marks around a letter</h2>
+<p>A mark changes the meaning of the letter that it sits on.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>You see</th>
+<th>Say</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="x bar" data-y="\bar x	the sample average of our data (x bar)">\bar x</span></td>
+<td>x bar</td>
+<td>the average of the data</td>
+<td>values 2, 4, 9 give <span class="tex" data-s="x bar equals 5" data-y="\bar x	the sample average of our data (x bar)">\bar x = 5</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="p hat" data-y="\hat p	the proportion we measured (p hat). A hat always means &quot;estimated from data&quot;">\hat p</span></td>
+<td>p hat</td>
+<td>an estimate from data</td>
+<td>30 of 100 clicked, so <span class="tex" data-s="p hat equals 0.30" data-y="\hat p	the proportion we measured (p hat). A hat always means &quot;estimated from data&quot;">\hat p = 0.30</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="x sub i" data-y="x	one value; $x_i$ is the value at position i
+i	a position: 1st, 2nd, 3rd ...">x_i</span></td>
+<td>x sub i</td>
+<td>the value at position i</td>
+<td>in 2, 4, 9 the value <span class="tex" data-s="x 2" data-y="x	one value; $x_i$ is the value at position i">x_2</span> is 4</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="x squared" data-y="x	one value; $x_i$ is the value at position i">x^2</span></td>
+<td>x squared</td>
+<td>x times x</td>
+<td><span class="tex">5^2 = 25</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="sigma X" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+X	a random quantity, before we know its value">\sigma_X</span></td>
+<td>sigma X</td>
+<td>the sigma that belongs to X</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="H 0" data-y="H	the hypothesis (what might be true)">H_0</span></td>
+<td>H nought</td>
+<td>the hypothesis "nothing is going on"</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="f star" data-y="f	a function or a density">f^*</span></td>
+<td>f star</td>
+<td>the best choice of f</td>
+<td></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the slope of f" data-y="f	a function or a density">f'</span></td>
+<td>f prime</td>
+<td>the slope of f</td>
+<td>the slope of <span class="tex" data-s="x squared" data-y="x	one value; $x_i$ is the value at position i">x^2</span> at 3 is 6</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="H bar">\bar H</span></td>
+<td>not H</td>
+<td>on an event, a bar means "it does not happen"</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div class="tip"><h4>Down is a name tag, up is an action</h4>
+<p>A small number <strong>below</strong> a letter only says <em>which one</em>: <span class="tex" data-s="x 2" data-y="x	one value; $x_i$ is the value at position i">x_2</span> is the second x. A small number <strong>above</strong> says <em>do something</em>: <span class="tex" data-s="x squared" data-y="x	one value; $x_i$ is the value at position i">x^2</span> is x times x.</p></div>
+<h2>Big symbols that mean "repeat"</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Say</th>
+<th>What to do</th>
+<th>Example with 2, 4, 9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="the sum, for i from 1 to 3, of x sub i" data-y="\sum	add up all the terms that follow
+i	a position: 1st, 2nd, 3rd ...
+x	one value; $x_i$ is the value at position i">\sum_{i=1}^{3} x_i</span></td>
+<td>the sum</td>
+<td>add them</td>
+<td>2 + 4 + 9 = 15</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the product, for i from 1 to 3, of x sub i" data-y="\prod	multiply all the terms that follow
+i	a position: 1st, 2nd, 3rd ...
+x	one value; $x_i$ is the value at position i">\prod_{i=1}^{3} x_i</span></td>
+<td>the product</td>
+<td>multiply them</td>
+<td>2 × 4 × 9 = 72</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the area from a to b of f of x" data-y="\textstyle\int	the area under the curve; a sum of very thin slices
+a	where the area starts
+b	where the area ends
+f	a function or a density
+x	one value; $x_i$ is the value at position i">\int_a^b f(x)\,dx</span></td>
+<td>the integral</td>
+<td>add very thin slices: an area</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Read the small print.</strong> Below the symbol is where to start, and above is where to stop. If only a letter stands below, as in <span class="tex" data-s="the sum over x of" data-y="\sum	add up all the terms that follow
+x	one value; $x_i$ is the value at position i">\sum_x</span>, it means "for every possible x". The <span class="tex" data-s="d times x" data-y="x	one value; $x_i$ is the value at position i">dx</span> at the end of an integral is the width of one thin slice.</p>
+<h2>P, E and Var: three questions about X</h2>
+<p>These look like multiplication, but they are questions. The brackets hold what you ask about.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>You see</th>
+<th>The question</th>
+<th>Example: one fair die</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="the probability of X is more than 4" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value">P(X &gt; 4)</span></td>
+<td>How likely is this?</td>
+<td>2 of 6 faces: 33%</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the average of X" data-y="E	the evidence, when it stands inside P(...); otherwise the long-run average
+X	a random quantity, before we know its value">E[X]</span></td>
+<td>What is the average in the long run?</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the variance of X" data-y="X	a random quantity, before we know its value">\mathrm{Var}(X)</span></td>
+<td>How spread out is it, in squared units?</td>
+<td>2.92</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the standard deviation of X" data-y="X	a random quantity, before we know its value">\mathrm{sd}(X)</span> or <span class="tex" data-s="sigma" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma</span></td>
+<td>How spread out is it, in normal units?</td>
+<td>1.71</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the covariance of X and Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">\mathrm{Cov}(X, Y)</span></td>
+<td>Do these two rise and fall together?</td>
+<td>two separate dice: 0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The upright bar means "given".</strong> <span class="tex" data-s="the average of X given X is more than 4" data-y="E	the evidence, when it stands inside P(...); otherwise the long-run average
+X	a random quantity, before we know its value
+\mid	&quot;given&quot;: only look at cases where the right side is true">E[X \mid X &gt; 4]</span> is "the average roll, looking only at rolls above 4", which is 5.5. Whatever stands to the right of the bar is something you already know.</p>
+<h2>Comparing and connecting</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Read it as</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex">\approx</span></td>
+<td>is about</td>
+<td><span class="tex" data-s="pi is about 3.14" data-y="\pi	3.14159..., the circle number">\pi \approx 3.14</span></td>
+</tr>
+<tr>
+<td><span class="tex">\le</span>, <span class="tex">\ge</span></td>
+<td>at most, at least</td>
+<td><span class="tex" data-s="the probability of A is at most 1" data-y="P	the probability of what is in the brackets
+A	an event">P(A) \le 1</span></td>
+</tr>
+<tr>
+<td><span class="tex">\ne</span></td>
+<td>is not equal to</td>
+<td><span class="tex">3 \ne 4</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="follows" data-y="\sim	&quot;follows&quot;: has this distribution">\sim</span></td>
+<td>follows this distribution</td>
+<td><span class="tex" data-s="X follows a normal with mean 0 and variance 1" data-y="X	a random quantity, before we know its value
+\sim	&quot;follows&quot;: has this distribution
+N	the normal distribution, N(mean, variance)">X \sim N(0, 1)</span>: X is normal, with mean 0 and variance 1</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="is proportional to" data-y="\propto	is proportional to: equal after multiplying by a constant">\propto</span></td>
+<td>is proportional to</td>
+<td>the cost of apples <span class="tex" data-s="is proportional to" data-y="\propto	is proportional to: equal after multiplying by a constant">\propto</span> their weight</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="goes to" data-y="\to	gets closer and closer to">\to</span></td>
+<td>gets closer and closer to</td>
+<td><span class="tex" data-s="1 divided by n goes to 0" data-y="n	how many values
+\to	gets closer and closer to">1/n \to 0</span> as n grows</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="is in" data-y="\in	is one of, or lies in">\in</span></td>
+<td>is one of</td>
+<td><span class="tex" data-s="3 is in 1, 2, 3" data-y="\in	is one of, or lies in">3 \in \{1, 2, 3\}</span></td>
+</tr>
+<tr>
+<td><span class="tex">\cap</span>, <span class="tex" data-s="or" data-y="\cup	or: at least one happens">\cup</span></td>
+<td>and, or</td>
+<td><span class="tex" data-s="A or B" data-y="A	an event
+\cup	or: at least one happens
+B	another event">A \cup B</span>: at least one of them happens</td>
+</tr>
+<tr>
+<td><span class="tex">\pm</span></td>
+<td>go this far both ways</td>
+<td><span class="tex">50 \pm 4</span> is 46 to 54</td>
+</tr>
+<tr>
+<td><span class="tex" data-s=", so" data-y="\Rightarrow	therefore">\Rightarrow</span></td>
+<td>therefore</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Counting and logs</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>You see</th>
+<th>Say</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="n factorial" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">n!</span></td>
+<td>n factorial</td>
+<td><span class="tex" data-s="4 factorial equals 4 times 3 times 2 times 1 equals 24" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">4! = 4 \times 3 \times 2 \times 1 = 24</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="(5 choose 2)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{5}{2}</span></td>
+<td>5 choose 2</td>
+<td>10 ways to pick 2 people from 5</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="e to the power x" data-y="e	the fixed number 2.718...
+x	one value; $x_i$ is the value at position i">e^x</span> or <span class="tex" data-s="e to the power (x)" data-y="\exp	exp(x) is another way to write $e^x$
+x	one value; $x_i$ is the value at position i">\exp(x)</span></td>
+<td>e to the x</td>
+<td><span class="tex" data-s="e to the power 1 equals 2.718" data-y="e	the fixed number 2.718...">e^1 = 2.718</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the natural log of x" data-y="\ln	the natural log: which power of e gives this number?
+x	one value; $x_i$ is the value at position i">\ln x</span></td>
+<td>natural log of x</td>
+<td><span class="tex" data-s="the natural log of 2.718 equals 1" data-y="\ln	the natural log: which power of e gives this number?">\ln 2.718 = 1</span>: it undoes <span class="tex" data-s="e to the power x" data-y="e	the fixed number 2.718...
+x	one value; $x_i$ is the value at position i">e^x</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the size of x" data-y="\lvert x\rvert	bars mean the size of a number, ignoring its sign
+x	one value; $x_i$ is the value at position i">\lvert x \rvert</span></td>
+<td>the size of x</td>
+<td><span class="tex" data-s="the size of (minus 3) equals 3" data-y="\lvert x\rvert	bars mean the size of a number, ignoring its sign">\lvert -3 \rvert = 3</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the value that gives the largest of" data-y="\arg	the input that gives the best value, not the best value itself
+\max	the largest of">\arg\max</span></td>
+<td>the input that wins</td>
+<td>the best price, not the profit it brings</td>
+</tr>
+</tbody>
+</table>
+<h2>Greek letters</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Letter</th>
+<th>Say</th>
+<th>Usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span></td>
+<td>mew</td>
+<td>the true average</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="sigma" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma</span></td>
+<td>sigma</td>
+<td>the true standard deviation. <span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span> is the variance</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="lambda" data-y="\lambda	a rate (lambda), such as events per hour">\lambda</span></td>
+<td>lambda</td>
+<td>a rate: 3 calls an hour. In machine learning, the strength of a penalty</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="theta" data-y="\theta	the unknown number we want to learn (theta)">\theta</span></td>
+<td>theta</td>
+<td>any number you want to learn</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="alpha" data-y="\alpha	alpha, the false alarm rate we accept">\alpha</span></td>
+<td>alpha</td>
+<td>the false alarm rate you accept</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="beta" data-y="\beta	beta, a coefficient">\beta</span></td>
+<td>beta</td>
+<td>a coefficient. In testing, the chance of missing a real effect</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho</span></td>
+<td>row</td>
+<td>correlation</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="epsilon" data-y="\varepsilon	random error (epsilon)">\varepsilon</span></td>
+<td>epsilon</td>
+<td>random error, or a very small number</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="delta" data-y="\delta	the difference we care about (delta)">\delta</span></td>
+<td>delta</td>
+<td>a difference</td>
+</tr>
+<tr>
+<td><span class="tex">\tau</span></td>
+<td>tow</td>
+<td>a true effect, or the spread between groups</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="chi squared" data-y="\chi	chi (say &quot;kai&quot;); $\chi^2$ is a distribution of squared surprises">\chi^2</span></td>
+<td>kai squared</td>
+<td>the distribution used for tables of counts</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="Phi">\Phi</span></td>
+<td>fie</td>
+<td>the share of a normal curve that lies to the left</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="Sigma">\Sigma</span></td>
+<td>capital sigma</td>
+<td>a covariance matrix. The larger <span class="tex" data-s="the sum of" data-y="\sum	add up all the terms that follow">\sum</span> means "add up"</td>
+</tr>
+</tbody>
+</table>
+<h2>Pairs that people mix up</h2>
+<p>Each pair looks alike, and means something different.</p>
+<pre data-lang="text" data-file="The average of squares, or the square of the average?"><code>Values 1 and 3, equally likely.
+E[X²]    square first, then average:    (1 + 9) / 2  = 5
+(E[X])²  average first, then square:    2²           = 4
+The difference, 5 - 4 = 1, is exactly the variance.</code></pre>
+<pre data-lang="text" data-file="Which side of the bar?"><code>P(rain | clouds)     of the cloudy days, how many have rain?     perhaps 40%
+P(clouds | rain)     of the rainy days, how many have clouds?    nearly 100%</code></pre>
+<pre data-lang="text" data-file="Standard deviation or standard error?"><code>sigma            how different PEOPLE are from each other:      20 kg
+sigma / sqrt(n)  how far the AVERAGE of 100 people may be off:   2 kg</code></pre>
+<pre data-lang="text" data-file="What does &quot;to the power -1&quot; mean?"><code>On a number      5⁻¹ = 1/5 = 0.2
+On a matrix      A⁻¹ is the matrix that undoes A
+On a function    F⁻¹(0.9) runs F backwards: which value has 90% below it?</code></pre>
+<h3>One letter, several jobs</h3>
+<p>There are more ideas than letters, so letters are reused. Look at the sentence around them.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Letter</th>
+<th>Can mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="p" data-y="p	the unknown rate">p</span></td>
+<td>a true rate, a p-value, or a density</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="pi" data-y="\pi	3.14159..., the circle number">\pi</span></td>
+<td>3.14, or the long-run share of time in a state, or a policy</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="beta" data-y="\beta	beta, a coefficient">\beta</span></td>
+<td>a regression coefficient, or the chance of a missed effect</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="T" data-y="T	a time or a treatment">T</span></td>
+<td>a waiting time, a treatment, or a temperature</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="N" data-y="N	the normal distribution, N(mean, variance)">N</span></td>
+<td>a normal distribution when brackets follow, otherwise a count</td>
+</tr>
+</tbody>
+</table>
+<p>The symbol list at the top of each page tells you which meaning is used there.</p>
+<h2>Decode three famous formulas</h2>
+<h3>The 95% confidence interval</h3>
+<div class="texd">\bar x \pm 1.96\,\frac{s}{\sqrt n}</div>
+<div class="rd">
+<p><b>In words</b> Our average, plus or minus 1.96 standard errors.</p>
+<ul>
+<li><span class="tex">\bar x</span> the sample average of our data (x bar)</li>
+<li><span class="tex">s</span> the standard deviation of the data; <span class="tex">s^2</span> is the variance</li>
+<li><span class="tex">n</span> how many values</li></ul>
+<p><b>Example</b> Average 50, s = 20, n = 100: 50 ± 1.96 x 2, which is 46.1 to 53.9.</p></div>
+<p>Work inside out. <span class="tex" data-s="s over the square root of n" data-y="s	the standard deviation of the data; $s^2$ is the variance
+n	how many values">\frac{s}{\sqrt n}</span> is how far the average may be off. Times 1.96, because 95% of a normal curve lies within 1.96 standard deviations. <span class="tex">\pm</span> says to go that far both ways.</p>
+<h3>Bayes' rule</h3>
+<div class="texd">P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}</div>
+<div class="rd">
+<p><b>In words</b> The chance of the hypothesis, given the evidence, is how well it explains the evidence, times how likely it was before, divided by how common the evidence is.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">H</span> the hypothesis (what might be true)</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">E</span> the evidence, when it stands inside P(...); otherwise the long-run average</li></ul></div>
+<p>Do not start with the fraction. Start by naming: <span class="tex" data-s="H" data-y="H	the hypothesis (what might be true)">H</span> is "the patient is ill", and <span class="tex" data-s="E" data-y="E	the evidence, when it stands inside P(...); otherwise the long-run average">E</span> is "the test is positive". Now every piece is a plain question.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Piece</th>
+<th>In words</th>
+<th>Number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="the probability of H" data-y="P	the probability of what is in the brackets
+H	the hypothesis (what might be true)">P(H)</span></td>
+<td>How many are ill?</td>
+<td>1%</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the probability of E given H" data-y="P	the probability of what is in the brackets
+E	the evidence, when it stands inside P(...); otherwise the long-run average
+\mid	&quot;given&quot;: only look at cases where the right side is true
+H	the hypothesis (what might be true)">P(E \mid H)</span></td>
+<td>If ill, how often is the test positive?</td>
+<td>90%</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the probability of E" data-y="P	the probability of what is in the brackets
+E	the evidence, when it stands inside P(...); otherwise the long-run average">P(E)</span></td>
+<td>How many test positive in total?</td>
+<td>10%</td>
+</tr>
+<tr>
+<td><span class="tex" data-s="the probability of H given E" data-y="P	the probability of what is in the brackets
+H	the hypothesis (what might be true)
+\mid	&quot;given&quot;: only look at cases where the right side is true
+E	the evidence, when it stands inside P(...); otherwise the long-run average">P(H \mid E)</span></td>
+<td>If positive, how likely to be ill?</td>
+<td>0.90 × 0.01 / 0.10 = 9%</td>
+</tr>
+</tbody>
+</table>
+<h3>The likelihood</h3>
+<div class="texd">L(p) = \prod_{i=1}^{n} p^{x_i}(1-p)^{1-x_i}</div>
+<div class="rd">
+<p><b>In words</b> The likelihood of p is the product, over all observations, of the chance of what each one did.</p>
+<ul>
+<li><span class="tex">L</span> the likelihood: how well this p explains the data</li>
+<li><span class="tex">p</span> the unknown rate</li>
+<li><span class="tex">\prod</span> multiply all the terms that follow</li>
+<li><span class="tex">i</span> a position: 1st, 2nd, 3rd ...</li>
+<li><span class="tex">n</span> how many values</li>
+<li><span class="tex">x</span> one value; <span class="tex">x_i</span> is the value at position i</li></ul></div>
+<p>It looks terrible because of the powers. But <span class="tex" data-s="x sub i" data-y="x	one value; $x_i$ is the value at position i
+i	a position: 1st, 2nd, 3rd ...">x_i</span> can only be 1 or 0, so each power is just a switch.</p>
+<pre data-lang="text" data-file="The powers are switches"><code>x = 1 (clicked):     p¹ x (1-p)⁰  =  p x 1        = p
+x = 0 (no click):    p⁰ x (1-p)¹  =  1 x (1-p)    = 1 - p
+
+Data: click, no click, click.    L(p) = p x (1-p) x p
+At p = 0.6:                             0.6 x 0.4 x 0.6 = 0.144</code></pre>
+<h2>Practise in both directions</h2>
+<details class="qa" data-topic="Math basics" data-level="1"><summary><span>Say this in words: <span class="tex" data-s="(the probability of X is at least 2) equals 1 minus (the probability of X equals 0) minus the probability of X equals 1" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value">P(X \ge 2) = 1 - P(X = 0) - P(X = 1)</span></span></summary>
+<div>
+<p>"The chance of at least two is one, minus the chance of none, minus the chance of exactly one." It is often easier to remove what you do <em>not</em> want.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="1"><summary><span>What is <span class="tex" data-s="the sum, for i from 1 to 4, of i squared" data-y="\sum	add up all the terms that follow
+i	a position: 1st, 2nd, 3rd ...">\sum_{i=1}^{4} i^2</span>?</span></summary>
+<div>
+<p>Put 1, 2, 3 and 4 in place of <span class="tex" data-s="i" data-y="i	a position: 1st, 2nd, 3rd ...">i</span>, square each, and add: <span class="tex">1 + 4 + 9 + 16 = 30</span>.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="1"><summary><span>Write in notation: "the average spend of customers who used a coupon".</span></summary>
+<div>
+<p>Name the letters first. <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> is spend, and <span class="tex" data-s="C equals 1" data-y="C	1 if a coupon was used">C = 1</span> means that a coupon was used. Then it is <span class="tex" data-s="the average of Y given C equals 1" data-y="E	the evidence, when it stands inside P(...); otherwise the long-run average
+Y	a second random quantity
+\mid	&quot;given&quot;: only look at cases where the right side is true
+C	1 if a coupon was used">E[Y \mid C = 1]</span>.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="2"><summary><span>What is the difference between <span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span>, <span class="tex" data-s="X bar" data-y="\bar X	the sample average, before we have seen the data">\bar X</span> and <span class="tex" data-s="x bar" data-y="\bar x	the sample average of our data (x bar)">\bar x</span>?</span></summary>
+<div>
+<p><span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span> is the true average of everybody, fixed and unknown. <span class="tex" data-s="X bar" data-y="\bar X	the sample average, before we have seen the data">\bar X</span> is the average of a sample that you have not taken yet, so it is random. <span class="tex" data-s="x bar" data-y="\bar x	the sample average of our data (x bar)">\bar x</span> is the number you got, such as 52.3.</p></div></details>
+<details class="qa" data-topic="Math basics" data-level="2"><summary><span>Read this aloud: <span class="tex" data-s="theta hat equals the value that gives the largest, over (theta), of the sum, for i from 1 to n, of the natural log of f of x sub i given theta" data-y="\hat\theta	our estimate of theta
+\arg	the input that gives the best value, not the best value itself
+\max	the largest of
+\theta	the unknown number we want to learn (theta)
+\sum	add up all the terms that follow
+i	a position: 1st, 2nd, 3rd ...
+n	how many values
+\ln	the natural log: which power of e gives this number?
+f	a function or a density
+x	one value; $x_i$ is the value at position i
+\mid	&quot;given&quot;: only look at cases where the right side is true">\hat\theta = \arg\max_\theta \sum_{i=1}^{n} \ln f(x_i \mid \theta)</span></span></summary>
+<div>
+<p>"Our estimate of theta is the value of theta that makes the total log-probability of the data as large as possible." This is maximum likelihood. Inside out: how likely is each observation, take the log, add them up, and choose the theta with the highest total.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Name every letter before you do anything else.</li>
+<li>Work from the innermost bracket outwards, then try tiny numbers.</li>
+<li>Capital: random. Small: a value. Greek: the truth. Hat: an estimate.</li>
+<li><span class="tex" data-s="the sum of" data-y="\sum	add up all the terms that follow">\sum</span> is a loop. The upright bar means "given".</li>
+</ul></div>

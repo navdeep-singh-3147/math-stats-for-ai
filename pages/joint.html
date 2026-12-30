@@ -2,15 +2,54 @@
 <div class="eb">Probability · 5 of 8</div><h1>Joint, conditional and order statistics</h1>
 <p class="lead">Questions with two or more random quantities at once. This page covers averaging in stages (the tower rule), splitting variance into parts, the largest and smallest of a group, and areas under constraints, which together solve most "hard" interview questions.</p>
 <div class="meta"><span>2 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">Y</span><span>a second random quantity</span></li>
+<li><span class="tex">n</span><span>how many observations</span></li>
+<li><span class="tex">x</span><span>one particular value of X</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">k</span><span>which place in order: 3 means third smallest</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">\rho</span><span>the correlation, from -1 to 1 (rho, say "row")</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">y</span><span>one particular value of Y</span></li>
+<li><span class="tex">N</span><span>the normal distribution, N(mean, variance)</span></li>
+<li><span class="tex">\pi</span><span>3.14159..., the circle number</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">F</span><span>the chance of being at or below x</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">n!</span><span>factorial: 4! = 4 x 3 x 2 x 1 = 24</span></li>
+<li><span class="tex">\max</span><span>the largest of</span></li>
+<li><span class="tex">f</span><span>the density</span></li>
+<li><span class="tex">\mu</span><span>the true average (say "mew")</span></li>
+<li><span class="tex">R</span><span>a random distance</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li>
+<li><span class="tex">U</span><span>a random number between 0 and 1</span></li>
+<li><span class="tex">\min</span><span>the smallest of</span></li>
+<li><span class="tex">\sim</span><span>"follows": has this distribution</span></li>
+<li><span class="tex">g</span><span>any function</span></li>
+<li><span class="tex">r</span><span>a distance from the centre</span></li>
+<li><span class="tex">\theta</span><span>an angle (theta)</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>You have 100 candidates' scores, uniform between 0 and 1. What do you expect the best score to be? What about the best of 10? And if a customer places a random number of orders, each of a random size, how uncertain is their total? Each has a short answer once you know the right tool.</p>
 <h2>Joint distributions in one minute</h2>
 <p>A <strong>joint distribution</strong> gives the probability of every combination of values. From it you can get two others:</p>
 <ul>
-<li><strong>Marginal</strong>: ignore the other variable by adding over it. <span class="tex">f_X(x) = \int f(x,y)\,dy</span>.</li>
-<li><strong>Conditional</strong>: fix the other variable and rescale. <span class="tex">f(y \mid x) = f(x,y)/f_X(x)</span>.</li>
+<li><strong>Marginal</strong>: ignore the other variable by adding over it. <span class="tex" data-s="f X of x equals the area under f of x, y" data-y="f	the density
+X	a random quantity, before we know its value
+x	one particular value of X
+\textstyle\int	the area under the curve; a sum of very thin slices
+y	one particular value of Y">f_X(x) = \int f(x,y)\,dy</span>.</li>
+<li><strong>Conditional</strong>: fix the other variable and rescale. <span class="tex" data-s="f of y given x equals (f of x, y) divided by f X of x" data-y="f	the density
+y	one particular value of Y
+\mid	&quot;given&quot;: only look at cases where the right side is true
+x	one particular value of X
+X	a random quantity, before we know its value">f(y \mid x) = f(x,y)/f_X(x)</span>.</li>
 </ul>
-<p><span class="tex">X</span> and <span class="tex">Y</span> are independent exactly when the joint equals the product of the marginals everywhere.</p>
+<p><span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> are independent exactly when the joint equals the product of the marginals everywhere.</p>
 <pre data-lang="text" data-file="Example: device and purchase, as shares of all sessions"><code>              Buys     Does not     Total
 Mobile        0.03       0.57        0.60
 Desktop       0.04       0.36        0.40
@@ -21,13 +60,32 @@ Conditional    P(buys | mobile) = 0.03/0.60 = 5%      P(buys | desktop) = 0.04/0
 Independent?   0.60 x 0.07 = 0.042, not 0.03. No.</code></pre>
 <h2>The tower rule: average in stages</h2>
 <div class="texd">E[X] = E\big[\,E[X \mid Y]\,\big]</div>
+<div class="rd">
+<p><b>In words</b> To get the overall average, first average inside each group, then average those answers over the groups.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">Y</span> a second random quantity</li></ul>
+<p><b>Example</b> 60% of users spend ₹100 on average and 40% spend ₹200: 0.6 x 100 + 0.4 x 200 = ₹140.</p></div>
 <p>In words: find the average within each case, then average those over the cases. It is the law of total probability for expectations. Reach for it when a random quantity depends on another random quantity.</p>
 <pre data-lang="text" data-file="Example: a random number of random things"><code>A customer places N orders a year, average 5. Each order averages ₹900, independent of N.
 E[total | N] = 900 N
 E[total]     = 900 x E[N] = 4,500</code></pre>
 <h2>Law of total variance: within plus between</h2>
 <div class="texd">\mathrm{Var}(X) = \underbrace{E[\mathrm{Var}(X \mid Y)]}_{\text{within groups}} + \underbrace{\mathrm{Var}(E[X \mid Y])}_{\text{between groups}}</div>
-<p>For a random sum of <span class="tex">N</span> independent items with mean <span class="tex">\mu</span> and variance <span class="tex">\sigma^2</span>, this gives <span class="tex">E[N]\sigma^2 + \mathrm{Var}(N)\mu^2</span>.</p>
+<div class="rd">
+<p><b>In words</b> Total spread is the average spread inside the groups, plus the spread of the group averages.</p>
+<ul>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">Y</span> a second random quantity</li></ul>
+<p><b>Example</b> Same groups, with variance 900 inside each: 900 + 0.6 x 40² + 0.4 x 60² = 900 + 2,400 = 3,300.</p></div>
+<p>For a random sum of <span class="tex" data-s="N" data-y="N	the normal distribution, N(mean, variance)">N</span> independent items with mean <span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span> and variance <span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span>, this gives <span class="tex" data-s="the average of N times sigma squared plus the variance of N times mu squared" data-y="E	the long-run average (expected value) of what is in the brackets
+N	the normal distribution, N(mean, variance)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\mu	the true average (say &quot;mew&quot;)">E[N]\sigma^2 + \mathrm{Var}(N)\mu^2</span>.</p>
 <pre data-lang="python" data-file="tower.py"><code>import numpy as np
 rng = np.random.default_rng(3)
 M = 400_000
@@ -44,11 +102,22 @@ print(f"share of variance from HOW MANY orders: {between / (within + between):.0
 <pre data-lang="text" data-file="output"><code>mean      formula 4500   simulated 4502
 std dev   formula 2202   simulated 2199
 share of variance from HOW MANY orders: 84%</code></pre>
-<p>Most of the uncertainty in yearly spend comes from how often customers order, not from how much each order is worth. That is a useful product insight taken straight from a formula. The same split underlies ANOVA, <span class="tex">R^2</span>, and the advice that more tasks beat more repeated runs when evaluating a model.</p>
+<p>Most of the uncertainty in yearly spend comes from how often customers order, not from how much each order is worth. That is a useful product insight taken straight from a formula. The same split underlies ANOVA, <span class="tex" data-s="R squared" data-y="R	a random distance">R^2</span>, and the advice that more tasks beat more repeated runs when evaluating a model.</p>
 <h2>Order statistics: the largest and smallest</h2>
-<p>For the <strong>maximum</strong>, use the fact that the largest is below <span class="tex">x</span> only if all of them are. For the <strong>minimum</strong>, use the opposite.</p>
+<p>For the <strong>maximum</strong>, use the fact that the largest is below <span class="tex" data-s="x" data-y="x	one particular value of X">x</span> only if all of them are. For the <strong>minimum</strong>, use the opposite.</p>
 <div class="texd">P(\max \le x) = F(x)^n \qquad\qquad P(\min &gt; x) = \big(1 - F(x)\big)^n</div>
-<p>For <span class="tex">n</span> uniform values on 0 to 1, the <span class="tex">k</span>-th smallest has mean <span class="tex">\frac{k}{n+1}</span>. Think of <span class="tex">n</span> points cutting the line into <span class="tex">n+1</span> gaps that are equal on average.</p>
+<div class="rd">
+<p><b>In words</b> The largest is below x only if every value is below x. The smallest is above x only if every value is above x. So multiply.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">\max</span> the largest of</li>
+<li><span class="tex">x</span> one particular value of X</li>
+<li><span class="tex">F</span> the chance of being at or below x</li>
+<li><span class="tex">n</span> how many observations</li>
+<li><span class="tex">\min</span> the smallest of</li></ul>
+<p><b>Example</b> Five random numbers between 0 and 1. All below 0.8: 0.8⁵ = 33%.</p></div>
+<p>For <span class="tex" data-s="n" data-y="n	how many observations">n</span> uniform values on 0 to 1, the <span class="tex" data-s="k" data-y="k	which place in order: 3 means third smallest">k</span>-th smallest has mean <span class="tex" data-s="k divided by (n plus 1)" data-y="k	which place in order: 3 means third smallest
+n	how many observations">\frac{k}{n+1}</span>. Think of <span class="tex" data-s="n" data-y="n	how many observations">n</span> points cutting the line into <span class="tex" data-s="n plus 1" data-y="n	how many observations">n+1</span> gaps that are equal on average.</p>
 <pre data-lang="text" data-file="Examples: expected maximum and minimum"><code>Best of 100 uniform scores           100/101 = 0.990
 Best of 10 uniform scores            10/11   = 0.909
 Highest of 3 dice, on average        6 - (1³+2³+3³+4³+5³)/6³ = 6 - 225/216 = 4.96
@@ -68,14 +137,28 @@ The square has area 1. The two corner triangles where they miss have legs 3/4.
 Missing area = 2 x (1/2)(3/4)² = 9/16
 P(meet) = 7/16 = 43.75%</code></pre>
 <h2>Transformations</h2>
-<p>If <span class="tex">Y = g(X)</span> and you need its distribution, work with the distribution function: write <span class="tex">P(Y \le y)</span>, solve for <span class="tex">X</span>, then differentiate. Never plug into the density directly.</p>
+<p>If <span class="tex" data-s="Y equals g of X" data-y="Y	a second random quantity
+g	any function
+X	a random quantity, before we know its value">Y = g(X)</span> and you need its distribution, work with the distribution function: write <span class="tex" data-s="the probability of Y is at most y" data-y="P	the probability of what is in the brackets
+Y	a second random quantity
+y	one particular value of Y">P(Y \le y)</span>, solve for <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>, then differentiate. Never plug into the density directly.</p>
 <pre data-lang="text" data-file="Example: X uniform on 0 to 1, Y = -ln(X)"><code>P(Y &lt;= y) = P(-ln X &lt;= y) = P(X &gt;= e^(-y)) = 1 - e^(-y)
 So Y is exponential with rate 1.
 This is how a computer makes exponential random numbers from uniform ones.</code></pre>
 <h2>The bivariate normal and regression to the mean</h2>
-<p>If two standardised variables are jointly normal with correlation <span class="tex">\rho</span>, then the best guess for one given the other is</p>
+<p>If two standardised variables are jointly normal with correlation <span class="tex" data-s="rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho</span>, then the best guess for one given the other is</p>
 <div class="texd">E[Y \mid X = x] = \rho x</div>
-<p>Because <span class="tex">|\rho| &lt; 1</span>, the prediction is always closer to average than the input. This is <strong>regression to the mean</strong>.</p>
+<div class="rd">
+<p><b>In words</b> Your best guess for Y is the known X, shrunk by the correlation. Both are measured in standard deviations.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">Y</span> a second random quantity</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">x</span> one particular value of X</li>
+<li><span class="tex">\rho</span> the correlation, from -1 to 1 (rho, say "row")</li></ul>
+<p><b>Example</b> Parents 2 sd tall, correlation 0.5: expect the child to be 1 sd tall.</p></div>
+<p>Because <span class="tex" data-s="the size of rho is less than 1" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">|\rho| &lt; 1</span>, the prediction is always closer to average than the input. This is <strong>regression to the mean</strong>.</p>
 <pre data-lang="text" data-file="Example: the &quot;coaching works&quot; illusion"><code>Salespeople's quarterly results have correlation 0.5 from quarter to quarter.
 The bottom group averaged 1.6 standard deviations below the mean, and was coached.
 Next quarter they average 0.5 x (-1.6) = -0.8.
@@ -86,31 +169,31 @@ The top group slips back too, and nobody writes a report about that.</code></pre
 <p>"An extreme result is usually part skill and part luck. The luck does not repeat, so the next result tends to be nearer the average, even if nothing changed. If we pick the ten worst stores, act, and see improvement, I cannot credit the action until I compare with similar stores that we left alone."</p></div>
 <h2>Worked by hand</h2>
 <h3>A joint table, end to end</h3>
-<p>Two servers, A and B. <span class="tex">X</span> is the number of failures of A today, and <span class="tex">Y</span> of B.</p>
+<p>Two servers, A and B. <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> is the number of failures of A today, and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> of B.</p>
 <table class="stack">
 <thead>
 <tr>
 <th></th>
-<th><span class="tex">Y=0</span></th>
-<th><span class="tex">Y=1</span></th>
-<th>Total for <span class="tex">X</span></th>
+<th><span class="tex" data-s="Y equals 0" data-y="Y	a second random quantity">Y=0</span></th>
+<th><span class="tex" data-s="Y equals 1" data-y="Y	a second random quantity">Y=1</span></th>
+<th>Total for <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><span class="tex">X=0</span></td>
+<td><span class="tex" data-s="X equals 0" data-y="X	a random quantity, before we know its value">X=0</span></td>
 <td>0.60</td>
 <td>0.10</td>
 <td>0.70</td>
 </tr>
 <tr>
-<td><span class="tex">X=1</span></td>
+<td><span class="tex" data-s="X equals 1" data-y="X	a random quantity, before we know its value">X=1</span></td>
 <td>0.10</td>
 <td>0.20</td>
 <td>0.30</td>
 </tr>
 <tr>
-<td><strong>Total for <span class="tex">Y</span></strong></td>
+<td><strong>Total for <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span></strong></td>
 <td>0.70</td>
 <td>0.30</td>
 <td>1.00</td>
@@ -127,11 +210,12 @@ Covariance             0.20 - 0.30 x 0.30               0.11
 Correlation            0.11 / (0.30 x 0.70)             0.52      each variance is 0.3 x 0.7</code></pre>
 <p>The practical reading: these are not two independent backups. When one fails, the other probably has too.</p>
 <h3>A continuous example, without fear</h3>
-<p><strong><span class="tex">X</span> and <span class="tex">Y</span> are two random points on 0 to 1. What is the chance that <span class="tex">Y</span> is more than twice <span class="tex">X</span>?</strong></p>
+<p><strong><span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> are two random points on 0 to 1. What is the chance that <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> is more than twice <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>?</strong></p>
 <ol class="walk">
-<li><strong>Draw the square.</strong> <span class="tex">X</span> goes across and <span class="tex">Y</span> goes up. Its area is 1, so area <em>is</em> probability.</li>
-<li><strong>Draw the line</strong> <span class="tex">y = 2x</span>. It starts at the corner (0, 0) and reaches the top at <span class="tex">x = 0.5</span>.</li>
-<li><strong>Find the right side.</strong> "<span class="tex">Y</span> more than <span class="tex">2X</span>" is above the line: a triangle with corners (0, 0), (0, 1) and (0.5, 1).</li>
+<li><strong>Draw the square.</strong> <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> goes across and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> goes up. Its area is 1, so area <em>is</em> probability.</li>
+<li><strong>Draw the line</strong> <span class="tex" data-s="y equals 2 times x" data-y="y	one particular value of Y
+x	one particular value of X">y = 2x</span>. It starts at the corner (0, 0) and reaches the top at <span class="tex" data-s="x equals 0.5" data-y="x	one particular value of X">x = 0.5</span>.</li>
+<li><strong>Find the right side.</strong> "<span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> more than <span class="tex" data-s="2 times X" data-y="X	a random quantity, before we know its value">2X</span>" is above the line: a triangle with corners (0, 0), (0, 1) and (0.5, 1).</li>
 <li><strong>Area</strong> = ½ × 0.5 × 1 = 0.25. So the answer is 25%.</li>
 </ol>
 <p>If the density were not flat, you would integrate over that same triangle. The drawing is the same, and only the last step changes.</p>
@@ -149,28 +233,74 @@ Total     426,530,612      standard deviation                 = ₹20,653
 <h2>Going deeper</h2>
 <h3>Deriving the law of total variance</h3>
 <ol class="walk">
-<li>Start with <span class="tex">\mathrm{Var}(X) = E[X^2] - E[X]^2</span> and apply the tower rule to each part.</li>
-<li><span class="tex">E[X^2] = E\big[E[X^2 \mid Y]\big] = E\big[\mathrm{Var}(X \mid Y) + E[X \mid Y]^2\big]</span>.</li>
-<li>So <span class="tex">\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + E\big[E[X \mid Y]^2\big] - E\big[E[X \mid Y]\big]^2</span>.</li>
-<li>The last two terms are the variance of <span class="tex">E[X \mid Y]</span>. Done.</li>
+<li>Start with <span class="tex" data-s="the variance of X equals (the average of X squared) minus (the average of X) squared" data-y="X	a random quantity, before we know its value
+E	the long-run average (expected value) of what is in the brackets">\mathrm{Var}(X) = E[X^2] - E[X]^2</span> and apply the tower rule to each part.</li>
+<li><span class="tex" data-s="the average of X squared equals the average of (the average of X squared given Y) equals the average of (the variance of X given Y) plus (the average of X given Y) squared" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+\mid	&quot;given&quot;: only look at cases where the right side is true
+Y	a second random quantity">E[X^2] = E\big[E[X^2 \mid Y]\big] = E\big[\mathrm{Var}(X \mid Y) + E[X \mid Y]^2\big]</span>.</li>
+<li>So <span class="tex" data-s="the variance of X equals (the average of the variance of X given Y) plus (the average of (the average of X given Y) squared) minus (the average of (the average of X given Y)) squared" data-y="X	a random quantity, before we know its value
+E	the long-run average (expected value) of what is in the brackets
+\mid	&quot;given&quot;: only look at cases where the right side is true
+Y	a second random quantity">\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + E\big[E[X \mid Y]^2\big] - E\big[E[X \mid Y]\big]^2</span>.</li>
+<li>The last two terms are the variance of <span class="tex" data-s="the average of X given Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+\mid	&quot;given&quot;: only look at cases where the right side is true
+Y	a second random quantity">E[X \mid Y]</span>. Done.</li>
 </ol>
 <h3>The density of an order statistic, without memorising it</h3>
-<p>For the <span class="tex">k</span>-th smallest of <span class="tex">n</span> to be near <span class="tex">x</span>, you need <span class="tex">k-1</span> values below, one at <span class="tex">x</span>, and <span class="tex">n-k</span> above. Count the arrangements:</p>
+<p>For the <span class="tex" data-s="k" data-y="k	which place in order: 3 means third smallest">k</span>-th smallest of <span class="tex" data-s="n" data-y="n	how many observations">n</span> to be near <span class="tex" data-s="x" data-y="x	one particular value of X">x</span>, you need <span class="tex" data-s="k minus 1" data-y="k	which place in order: 3 means third smallest">k-1</span> values below, one at <span class="tex" data-s="x" data-y="x	one particular value of X">x</span>, and <span class="tex" data-s="n minus k" data-y="n	how many observations
+k	which place in order: 3 means third smallest">n-k</span> above. Count the arrangements:</p>
 <div class="texd">f_{(k)}(x) = \frac{n!}{(k-1)!\,(n-k)!}\,F(x)^{k-1} f(x)\,\big(1-F(x)\big)^{n-k}</div>
-<p>For uniforms this is Beta<span class="tex">(k, n-k+1)</span>, whose mean is <span class="tex">k/(n+1)</span>, the fact used above. Its variance tells you how noisy a sample percentile is.</p>
+<div class="rd">
+<p><b>In words</b> k - 1 values must fall below x, one at x, and the rest above. The fraction counts in how many ways that can be arranged.</p>
+<ul>
+<li><span class="tex">f</span> the density</li>
+<li><span class="tex">k</span> which place in order: 3 means third smallest</li>
+<li><span class="tex">x</span> one particular value of X</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li>
+<li><span class="tex">n</span> how many observations</li>
+<li><span class="tex">F</span> the chance of being at or below x</li></ul>
+<p><b>Example</b> Median of 3 random numbers between 0 and 1, at x = 0.5: 6 x 0.5 x 1 x 0.5 = 1.5.</p></div>
+<p>For uniforms this is Beta<span class="tex" data-s="(k, n minus k plus 1)" data-y="k	which place in order: 3 means third smallest
+n	how many observations">(k, n-k+1)</span>, whose mean is <span class="tex" data-s="k divided by (n plus 1)" data-y="k	which place in order: 3 means third smallest
+n	how many observations">k/(n+1)</span>, the fact used above. Its variance tells you how noisy a sample percentile is.</p>
 <pre data-lang="text" data-file="Example: how noisy is a p95 from 200 requests?"><code>The 190th smallest of 200, as a fraction of the distribution, is Beta(190, 11).
 Mean 0.945, standard deviation 0.016.
 So your "p95" is really somewhere between about the 91st and 97th percentile.
 In the tail, where values are spread out, that can be a large range in milliseconds.</code></pre>
 <h3>Conditional distribution of a bivariate normal</h3>
 <div class="texd">Y \mid X = x \;\sim\; N\!\left(\mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x - \mu_X),\;\; \sigma_Y^2(1-\rho^2)\right)</div>
-<p>Two readings. The mean is the regression line. And knowing <span class="tex">X</span> removes a share <span class="tex">\rho^2</span> of the variance of <span class="tex">Y</span>, <em>whatever</em> value <span class="tex">X</span> took. That is where <span class="tex">R^2 = \rho^2</span> and the CUPED factor <span class="tex">1 - \rho^2</span> come from.</p>
+<div class="rd">
+<p><b>In words</b> Once you know X, Y is still normal. Its centre moves with X, and its spread gets smaller.</p>
+<ul>
+<li><span class="tex">Y</span> a second random quantity</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">x</span> one particular value of X</li>
+<li><span class="tex">\sim</span> "follows": has this distribution</li>
+<li><span class="tex">N</span> the normal distribution, N(mean, variance)</li>
+<li><span class="tex">\mu</span> the true average (say "mew")</li>
+<li><span class="tex">\rho</span> the correlation, from -1 to 1 (rho, say "row")</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li></ul>
+<p><b>Example</b> Correlation 0.8: 1 - 0.64 = 0.36 of the variance is left, so 60% of the standard deviation.</p></div>
+<p>Two readings. The mean is the regression line. And knowing <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> removes a share <span class="tex" data-s="rho squared" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho^2</span> of the variance of <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span>, <em>whatever</em> value <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> took. That is where <span class="tex" data-s="R squared equals rho squared" data-y="R	a random distance
+\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">R^2 = \rho^2</span> and the CUPED factor <span class="tex" data-s="1 minus rho squared" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">1 - \rho^2</span> come from.</p>
 <pre data-lang="text" data-file="Example: predict a final exam from a midterm"><code>Midterm: mean 60, sd 10.   Final: mean 65, sd 12.   Correlation 0.6.   A student scored 80.
 Predicted final = 65 + 0.6 x (12/10) x (80 - 60) = 79.4
 Spread          = 12 x sqrt(1 - 0.36) = 9.6
 P(final above 90) = P(Z &gt; (90 - 79.4)/9.6) = P(Z &gt; 1.10) = 13.5%</code></pre>
 <h3>Transformations in two dimensions</h3>
-<p>When you change variables, areas stretch, and the density must be multiplied by the absolute determinant of the <strong>Jacobian</strong>, the matrix of partial derivatives of the old variables in terms of the new. The classic use is polar coordinates, <span class="tex">dx\,dy = r\,dr\,d\theta</span>. It proves that <span class="tex">\int e^{-x^2/2}dx = \sqrt{2\pi}</span>, and gives the Box-Muller recipe for normals: <span class="tex">R = \sqrt{-2\ln U_1}</span>, <span class="tex">\Theta = 2\pi U_2</span>.</p>
+<p>When you change variables, areas stretch, and the density must be multiplied by the absolute determinant of the <strong>Jacobian</strong>, the matrix of partial derivatives of the old variables in terms of the new. The classic use is polar coordinates, <span class="tex" data-s="a tiny square, dx by dy, has the same area as r times a tiny step in r times a tiny turn in theta" data-y="x	one particular value of X
+y	one particular value of Y
+r	a distance from the centre
+\theta	an angle (theta)">dx\,dy = r\,dr\,d\theta</span>. It proves that <span class="tex" data-s="the area under e to the power (minus x squared divided by 2) equals the square root of (2 times pi)" data-y="\textstyle\int	the area under the curve; a sum of very thin slices
+e	the fixed number 2.718...
+x	one particular value of X
+\pi	3.14159..., the circle number">\int e^{-x^2/2}dx = \sqrt{2\pi}</span>, and gives the Box-Muller recipe for normals: <span class="tex" data-s="R equals the square root of (minus 2 times the natural log of U 1)" data-y="R	a random distance
+\ln	the natural log: which power of e gives this number?
+U	a random number between 0 and 1">R = \sqrt{-2\ln U_1}</span>, <span class="tex" data-s="Theta equals 2 times pi times U 2" data-y="\pi	3.14159..., the circle number
+U	a random number between 0 and 1">\Theta = 2\pi U_2</span>.</p>
 <h3>Correlation does not describe joint extremes</h3>
 <p>Two variables can have the same correlation and very different behaviour when things go wrong. A <strong>copula</strong> separates each variable's own shape from how they move together.</p>
 <pre data-lang="python" data-file="tail_dependence.py"><code>import numpy as np
@@ -188,9 +318,12 @@ t, 3 degrees of freedom   rank correlation 0.46   P(second in its worst 1% | fir
 <h2>Traps</h2>
 <ul>
 <li><strong>Forgetting the region.</strong> For a joint density on a triangle, the limits of one integral depend on the other variable. Draw it.</li>
-<li><strong>Thinking product-shaped densities on a triangle are independent.</strong> If the possible range of <span class="tex">Y</span> depends on <span class="tex">X</span>, they are dependent.</li>
-<li><strong>Conditioning on a zero-probability event casually.</strong> "Given <span class="tex">X = 0.5</span>" needs the density form, not the ratio of probabilities.</li>
-<li><strong>Using the mean of a maximum as if it were the maximum of the means.</strong> <span class="tex">E[\max(X, Y)] \ge \max(E[X], E[Y])</span>.</li>
+<li><strong>Thinking product-shaped densities on a triangle are independent.</strong> If the possible range of <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> depends on <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>, they are dependent.</li>
+<li><strong>Conditioning on a zero-probability event casually.</strong> "Given <span class="tex" data-s="X equals 0.5" data-y="X	a random quantity, before we know its value">X = 0.5</span>" needs the density form, not the ratio of probabilities.</li>
+<li><strong>Using the mean of a maximum as if it were the maximum of the means.</strong> <span class="tex" data-s="the average of the largest of (X, Y) is at least the largest of (the average of X, the average of Y)" data-y="E	the long-run average (expected value) of what is in the brackets
+\max	the largest of
+X	a random quantity, before we know its value
+Y	a second random quantity">E[\max(X, Y)] \ge \max(E[X], E[Y])</span>.</li>
 </ul>
 <h2>Practice</h2>
 <details class="qa" data-topic="Joint" data-level="1"><summary><span>Two independent uniform values on 0 to 1. What is the chance their sum is more than 1.5?</span></summary>
@@ -198,23 +331,44 @@ t, 3 degrees of freedom   rank correlation 0.46   P(second in its worst 1% | fir
 <p>Area of the corner triangle with legs 0.5: <span class="tex">\frac12 \times 0.5^2 = 1/8</span>.</p></div></details>
 <details class="qa" data-topic="Joint" data-level="2"><summary><span>You draw uniform values on 0 to 1 until the running total exceeds 1. How many draws do you expect?</span></summary>
 <div>
-<p><span class="tex">e \approx 2.718</span>. The chance that <span class="tex">n</span> uniforms still sum to at most 1 is the volume of a simplex, <span class="tex">1/n!</span>. The expected count is <span class="tex">\sum_{n\ge0} P(\text{more than } n \text{ draws}) = \sum_{n \ge 0} 1/n! = e</span>. The identity <span class="tex">E[N] = \sum_{n\ge0} P(N &gt; n)</span> is worth remembering.</p></div></details>
+<p><span class="tex" data-s="e is about 2.718" data-y="e	the fixed number 2.718...">e \approx 2.718</span>. The chance that <span class="tex" data-s="n" data-y="n	how many observations">n</span> uniforms still sum to at most 1 is the volume of a simplex, <span class="tex" data-s="1 divided by n factorial" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">1/n!</span>. The expected count is <span class="tex" data-s="the sum over n is at least 0 of the probability of more than n draws equals the sum over n is at least 0 of 1 divided by n factorial equals e" data-y="\sum	add up all the terms that follow
+n	how many observations
+P	the probability of what is in the brackets
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+e	the fixed number 2.718...">\sum_{n\ge0} P(\text{more than } n \text{ draws}) = \sum_{n \ge 0} 1/n! = e</span>. The identity <span class="tex" data-s="the average of N equals the sum over n is at least 0 of the probability of N is more than n" data-y="E	the long-run average (expected value) of what is in the brackets
+N	the normal distribution, N(mean, variance)
+\sum	add up all the terms that follow
+n	how many observations
+P	the probability of what is in the brackets">E[N] = \sum_{n\ge0} P(N &gt; n)</span> is worth remembering.</p></div></details>
 <details class="qa" data-topic="Joint" data-level="2"><summary><span>A stick is broken at two uniform random points. What is the chance the pieces form a triangle?</span></summary>
 <div>
 <p>1/4. A triangle needs every piece shorter than half. The three pieces are symmetric, and the chance that a particular piece is at least half is 1/4 (both cuts fall in one half for an end piece). At most one piece can be that long, so the chance of failure is <span class="tex">3 \times 1/4</span>.</p></div></details>
-<details class="qa" data-topic="Joint" data-level="2"><summary><span>X and Y are independent standard normals. What is <span class="tex">P(X &gt; 0 \text{ and } X + Y &gt; 0)</span>?</span></summary>
+<details class="qa" data-topic="Joint" data-level="2"><summary><span>X and Y are independent standard normals. What is <span class="tex" data-s="the probability of X is more than 0 and X plus Y is more than 0" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value
+Y	a second random quantity">P(X &gt; 0 \text{ and } X + Y &gt; 0)</span>?</span></summary>
 <div>
-<p>3/8. The pair is symmetric around the origin, so only angles matter. <span class="tex">X &gt; 0</span> is a half-plane and <span class="tex">X + Y &gt; 0</span> is another, rotated by 45°. They overlap in an angle of 180° − 45° = 135°, and <span class="tex">135/360 = 3/8</span>.</p></div></details>
+<p>3/8. The pair is symmetric around the origin, so only angles matter. <span class="tex" data-s="X is more than 0" data-y="X	a random quantity, before we know its value">X &gt; 0</span> is a half-plane and <span class="tex" data-s="X plus Y is more than 0" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">X + Y &gt; 0</span> is another, rotated by 45°. They overlap in an angle of 180° − 45° = 135°, and <span class="tex">135/360 = 3/8</span>.</p></div></details>
 <details class="qa" data-topic="Joint" data-level="3"><summary><span>What is the expected maximum of two independent standard normals?</span></summary>
 <div>
-<p><span class="tex">1/\sqrt{\pi} \approx 0.564</span>. Use <span class="tex">\max(X,Y) = \frac{X+Y}{2} + \frac{|X-Y|}{2}</span>. The first part averages 0. <span class="tex">X - Y</span> is normal with variance 2, and <span class="tex">E|N(0,\sigma^2)| = \sigma\sqrt{2/\pi}</span>, so the second part is <span class="tex">\frac12 \sqrt2 \sqrt{2/\pi} = 1/\sqrt\pi</span>.</p></div></details>
+<p><span class="tex" data-s="1 divided by the square root of pi is about 0.564" data-y="\pi	3.14159..., the circle number">1/\sqrt{\pi} \approx 0.564</span>. Use <span class="tex" data-s="the largest of (X, Y) equals (X plus Y) divided by 2 plus (the size of (X minus Y)) divided by 2" data-y="\max	the largest of
+X	a random quantity, before we know its value
+Y	a second random quantity">\max(X,Y) = \frac{X+Y}{2} + \frac{|X-Y|}{2}</span>. The first part averages 0. <span class="tex" data-s="X minus Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">X - Y</span> is normal with variance 2, and <span class="tex" data-s="E times the size of (a normal with mean 0 and variance sigma squared) equals sigma times the square root of (2 divided by pi)" data-y="E	the long-run average (expected value) of what is in the brackets
+N	the normal distribution, N(mean, variance)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\pi	3.14159..., the circle number">E|N(0,\sigma^2)| = \sigma\sqrt{2/\pi}</span>, so the second part is <span class="tex" data-s="one half times the square root of 2 times the square root of (2 divided by pi) equals 1 divided by the square root of pi" data-y="\pi	3.14159..., the circle number">\frac12 \sqrt2 \sqrt{2/\pi} = 1/\sqrt\pi</span>.</p></div></details>
 <details class="qa" data-topic="Joint" data-level="3"><summary><span>You have 10 servers with independent exponential lifetimes, mean 1 year each. How long until all have failed? How long until the first 3 have?</span></summary>
 <div>
-<p>Because of memorylessness, with <span class="tex">k</span> servers alive the next failure takes <span class="tex">1/k</span> years on average. All: <span class="tex">1 + \frac12 + \dots + \frac1{10} = 2.93</span> years. First three: <span class="tex">\frac1{10} + \frac19 + \frac18 = 0.336</span> years.</p></div></details>
+<p>Because of memorylessness, with <span class="tex" data-s="k" data-y="k	which place in order: 3 means third smallest">k</span> servers alive the next failure takes <span class="tex" data-s="1 divided by k" data-y="k	which place in order: 3 means third smallest">1/k</span> years on average. All: <span class="tex">1 + \frac12 + \dots + \frac1{10} = 2.93</span> years. First three: <span class="tex">\frac1{10} + \frac19 + \frac18 = 0.336</span> years.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Average in stages with the tower rule. Split variance into within and between.</li>
-<li>Maximum: <span class="tex">F(x)^n</span>. Minimum: <span class="tex">1-(1-F)^n</span>. Uniform order statistics have means <span class="tex">k/(n+1)</span>.</li>
+<li>Maximum: <span class="tex" data-s="(F of x) to the power n" data-y="F	the chance of being at or below x
+x	one particular value of X
+n	how many observations">F(x)^n</span>. Minimum: <span class="tex" data-s="1 minus (1 minus F) to the power n" data-y="F	the chance of being at or below x
+n	how many observations">1-(1-F)^n</span>. Uniform order statistics have means <span class="tex" data-s="k divided by (n plus 1)" data-y="k	which place in order: 3 means third smallest
+n	how many observations">k/(n+1)</span>.</li>
 <li>Two uniforms: draw the square and find the area.</li>
 <li>Extremes regress to the mean, so selected groups need controls.</li>
 </ul></div>

@@ -2,6 +2,35 @@
 <div class="eb">Statistics · 11 of 11</div><h1>Time series and survival</h1>
 <p class="lead">Two topics where the usual "independent rows" rule fails. Time series values depend on yesterday, and survival data contains people whose story has not finished yet. Both appear in forecasting, churn and quant interviews.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">t</span><span>a time</span></li>
+<li><span class="tex">\phi</span><span>how strongly today depends on yesterday (phi)</span></li>
+<li><span class="tex">Y</span><span>the value of the series</span></li>
+<li><span class="tex">k</span><span>how many steps apart, the lag</span></li>
+<li><span class="tex">i</span><span>which event time</span></li>
+<li><span class="tex">p</span><span>the chance of staying</span></li>
+<li><span class="tex">q</span><span>the chance of leaving</span></li>
+<li><span class="tex">\rho</span><span>the correlation between a value and an earlier one</span></li>
+<li><span class="tex">n</span><span>how many are still being watched</span></li>
+<li><span class="tex">d</span><span>how many leave at that time</span></li>
+<li><span class="tex">h</span><span>the hazard: the risk of leaving now, if still here</span></li>
+<li><span class="tex">x</span><span>an input</span></li>
+<li><span class="tex">V</span><span>the value of a customer</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">N</span><span>number of points</span></li>
+<li><span class="tex">S</span><span>the share still active at time t</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">\beta</span><span>beta, a coefficient</span></li>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">\hat S</span><span>the estimated share still active</span></li>
+<li><span class="tex">\prod</span><span>multiply all the terms that follow</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">\varepsilon</span><span>random error (epsilon)</span></li>
+<li><span class="tex">\exp</span><span>exp(x) is another way to write <span class="tex">e^x</span></span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li>
+<li><span class="tex">u</span><span>a time between 0 and t</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Your weekly active users and the price of gold have a correlation of 0.8 over three years. Does it mean anything? Almost surely not. Two unrelated series that each wander will often look strongly related, and the standard p-value will agree with the illusion.</p>
 <h2>Autocorrelation and stationarity</h2>
@@ -52,13 +81,13 @@ the same walks, differenced  p &lt; 0.05 in   5%   |r| &gt; 0.5 in   0%</code></
 <td>Many short business series</td>
 </tr>
 <tr>
-<td>AR(<span class="tex">p</span>)</td>
-<td>Regress on the last <span class="tex">p</span> values</td>
+<td>AR(<span class="tex" data-s="p" data-y="p	the chance of staying">p</span>)</td>
+<td>Regress on the last <span class="tex" data-s="p" data-y="p	the chance of staying">p</span> values</td>
 <td>Momentum, mean reversion</td>
 </tr>
 <tr>
-<td>MA(<span class="tex">q</span>)</td>
-<td>Depends on the last <span class="tex">q</span> shocks</td>
+<td>MA(<span class="tex" data-s="q" data-y="q	the chance of leaving">q</span>)</td>
+<td>Depends on the last <span class="tex" data-s="q" data-y="q	the chance of leaving">q</span> shocks</td>
 <td>Short-lived disturbances</td>
 </tr>
 <tr>
@@ -85,16 +114,32 @@ With coefficient 1 it never fades: that is a random walk.</code></pre>
 <h3>Evaluating a forecast</h3>
 <p>Never shuffle time. Train on the past and test on the future, moving the split point forward several times (rolling-origin evaluation). Beware of features that would not have been known at the time. Report an error your users understand, and compare it with the seasonal naive forecast. MAPE explodes near zero and favours forecasts that are too low, so consider WAPE (total absolute error over total volume).</p>
 <div class="warn"><h4>Error bars on autocorrelated data</h4>
-<p>With lag-one autocorrelation <span class="tex">\rho</span>, the effective number of independent points is about <span class="tex">n\frac{1-\rho}{1+\rho}</span>. For <span class="tex">\rho = 0.8</span>, 365 days are worth about 41. Use Newey-West standard errors or a block bootstrap, which resamples whole stretches of time.</p></div>
+<p>With lag-one autocorrelation <span class="tex" data-s="rho" data-y="\rho	the correlation between a value and an earlier one">\rho</span>, the effective number of independent points is about <span class="tex" data-s="n times (1 minus rho) divided by (1 plus rho)" data-y="n	how many are still being watched
+\rho	the correlation between a value and an earlier one">n\frac{1-\rho}{1+\rho}</span>. For <span class="tex" data-s="rho equals 0.8" data-y="\rho	the correlation between a value and an earlier one">\rho = 0.8</span>, 365 days are worth about 41. Use Newey-West standard errors or a block bootstrap, which resamples whole stretches of time.</p></div>
 <h2>Survival analysis: when the story is not finished</h2>
 <p>You want the average customer lifetime. Many customers are still active. You know they lasted <em>at least</em> this long, but not how long they will last. This is <strong>censoring</strong>.</p>
 <pre data-lang="text" data-file="Example: the two wrong ways"><code>Five customers. Months observed: 3 (left), 5 (left), 8 (still here), 10 (left), 12 (still here)
 Drop those still here:        (3 + 5 + 10) / 3 = 6.0      ignores the loyal ones
 Treat them as having left:    (3+5+8+10+12) / 5 = 7.6     still too short
 With a constant churn rate:   total months / number who left = 38 / 3 = 12.7</code></pre>
-<p>The <strong>survival function</strong> <span class="tex">S(t)</span> is the chance of lasting beyond <span class="tex">t</span>. The <strong>hazard</strong> <span class="tex">h(t)</span> is the chance of leaving now, given survival until now. The <strong>Kaplan-Meier</strong> estimate multiplies the survival chance at each time someone leaves:</p>
+<p>The <strong>survival function</strong> <span class="tex" data-s="S of t" data-y="S	the share still active at time t
+t	a time">S(t)</span> is the chance of lasting beyond <span class="tex" data-s="t" data-y="t	a time">t</span>. The <strong>hazard</strong> <span class="tex" data-s="h of t" data-y="h	the hazard: the risk of leaving now, if still here
+t	a time">h(t)</span> is the chance of leaving now, given survival until now. The <strong>Kaplan-Meier</strong> estimate multiplies the survival chance at each time someone leaves:</p>
 <div class="texd">\hat S(t) = \prod_{t_i \le t}\left(1 - \frac{d_i}{n_i}\right)</div>
-<p>Here <span class="tex">d_i</span> people leave at time <span class="tex">t_i</span>, out of <span class="tex">n_i</span> still being observed just before.</p>
+<div class="rd">
+<p><b>In words</b> Multiply the share that survived each event: at every time someone leaves, one minus leavers over those still watched.</p>
+<ul>
+<li><span class="tex">\hat S</span> the estimated share still active</li>
+<li><span class="tex">t</span> a time</li>
+<li><span class="tex">\prod</span> multiply all the terms that follow</li>
+<li><span class="tex">i</span> which event time</li>
+<li><span class="tex">d</span> how many leave at that time</li>
+<li><span class="tex">n</span> how many are still being watched</li></ul>
+<p><b>Example</b> 10 watched and 1 leaves; later 5 watched and 1 leaves: 0.9 x 0.8 = 72% still active.</p></div>
+<p>Here <span class="tex" data-s="d sub i" data-y="d	how many leave at that time
+i	which event time">d_i</span> people leave at time <span class="tex" data-s="t sub i" data-y="t	a time
+i	which event time">t_i</span>, out of <span class="tex" data-s="n sub i" data-y="n	how many are still being watched
+i	which event time">n_i</span> still being observed just before.</p>
 <pre data-lang="python" data-file="km.py"><code>import numpy as np
 T    = np.array([3, 5, 8, 10, 12])
 left = np.array([1, 1, 0, 1, 0])          # 1 = churned, 0 = still a customer (censored)
@@ -112,7 +157,13 @@ for t in np.unique(T[left == 1]):
 <p>Censored customers count in "at risk" up to the moment we last saw them, then drop out silently. That uses what they tell us, and no more.</p>
 <ul>
 <li><strong>Log-rank test</strong> compares two survival curves.</li>
-<li><strong>Cox proportional hazards</strong> relates the hazard to covariates: <span class="tex">h(t \mid x) = h_0(t)e^{\beta x}</span>. A hazard ratio <span class="tex">e^\beta = 0.7</span> means 30% lower risk of leaving at any moment. It assumes this ratio is constant over time, so check it.</li>
+<li><strong>Cox proportional hazards</strong> relates the hazard to covariates: <span class="tex" data-s="h of t given x equals h 0 of t times e to the power (beta times x)" data-y="h	the hazard: the risk of leaving now, if still here
+t	a time
+\mid	&quot;given&quot;: only look at cases where the right side is true
+x	an input
+e	the fixed number 2.718...
+\beta	beta, a coefficient">h(t \mid x) = h_0(t)e^{\beta x}</span>. A hazard ratio <span class="tex" data-s="e to the power beta equals 0.7" data-y="e	the fixed number 2.718...
+\beta	beta, a coefficient">e^\beta = 0.7</span> means 30% lower risk of leaving at any moment. It assumes this ratio is constant over time, so check it.</li>
 <li>Both assume <strong>censoring is uninformative</strong>: those we stop observing are not about to leave in unusual numbers.</li>
 </ul>
 <div class="say"><h4>Say it in the interview: "how would you estimate customer lifetime?"</h4>
@@ -223,7 +274,20 @@ Month 6:  2 leave out of 6.              Survival = 0.77 x 4/6          = 0.51</
 <p>The two who moved abroad counted fully until month 3, and then left the calculation. Calling them churned would give a survival of 0.40, and ignoring them from the start would waste three months of good behaviour.</p>
 <h2>Going deeper</h2>
 <h3>Where the AR(1) numbers come from</h3>
-<p>For <span class="tex">x_t = \phi x_{t-1} + \varepsilon_t</span> with <span class="tex">|\phi| &lt; 1</span>: taking variances, <span class="tex">V = \phi^2V + \sigma^2</span>, so <span class="tex">V = \sigma^2/(1-\phi^2)</span>. The correlation at lag <span class="tex">k</span> is <span class="tex">\phi^k</span>. The forecast <span class="tex">k</span> steps ahead is <span class="tex">\phi^k x_t</span>, and its error variance grows as <span class="tex">\sigma^2(1 + \phi^2 + \dots + \phi^{2(k-1)})</span> up to <span class="tex">V</span>. So for a stationary series, uncertainty <strong>levels off</strong>. For a random walk (<span class="tex">\phi = 1</span>), it grows without limit, like <span class="tex">\sqrt k</span>. Look at how a vendor's forecast band widens, and you can tell which one it assumes.</p>
+<p>For <span class="tex" data-s="x sub t equals phi times x sub (t minus 1) plus epsilon sub t" data-y="x	an input
+t	a time
+\phi	how strongly today depends on yesterday (phi)
+\varepsilon	random error (epsilon)">x_t = \phi x_{t-1} + \varepsilon_t</span> with <span class="tex" data-s="the size of phi is less than 1" data-y="\phi	how strongly today depends on yesterday (phi)">|\phi| &lt; 1</span>: taking variances, <span class="tex" data-s="V equals phi squared times V plus sigma squared" data-y="V	the value of a customer
+\phi	how strongly today depends on yesterday (phi)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">V = \phi^2V + \sigma^2</span>, so <span class="tex" data-s="V equals sigma squared divided by (1 minus phi squared)" data-y="V	the value of a customer
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\phi	how strongly today depends on yesterday (phi)">V = \sigma^2/(1-\phi^2)</span>. The correlation at lag <span class="tex" data-s="k" data-y="k	how many steps apart, the lag">k</span> is <span class="tex" data-s="phi to the power k" data-y="\phi	how strongly today depends on yesterday (phi)
+k	how many steps apart, the lag">\phi^k</span>. The forecast <span class="tex" data-s="k" data-y="k	how many steps apart, the lag">k</span> steps ahead is <span class="tex" data-s="phi to the power k times x sub t" data-y="\phi	how strongly today depends on yesterday (phi)
+k	how many steps apart, the lag
+x	an input
+t	a time">\phi^k x_t</span>, and its error variance grows as <span class="tex" data-s="sigma squared times (1 plus phi squared plus … plus phi to the power (2 times (k minus 1)))" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\phi	how strongly today depends on yesterday (phi)
+k	how many steps apart, the lag">\sigma^2(1 + \phi^2 + \dots + \phi^{2(k-1)})</span> up to <span class="tex" data-s="V" data-y="V	the value of a customer">V</span>. So for a stationary series, uncertainty <strong>levels off</strong>. For a random walk (<span class="tex" data-s="phi equals 1" data-y="\phi	how strongly today depends on yesterday (phi)">\phi = 1</span>), it grows without limit, like <span class="tex" data-s="the square root of k" data-y="k	how many steps apart, the lag">\sqrt k</span>. Look at how a vendor's forecast band widens, and you can tell which one it assumes.</p>
 <h3>Reading autocorrelation plots</h3>
 <table class="stack">
 <thead>
@@ -238,12 +302,12 @@ Month 6:  2 leave out of 6.              Survival = 0.77 x 4/6          = 0.51</
 <td>Not stationary: difference it</td>
 </tr>
 <tr>
-<td>ACF fades quickly, PACF stops at lag <span class="tex">p</span></td>
-<td>AR(<span class="tex">p</span>)</td>
+<td>ACF fades quickly, PACF stops at lag <span class="tex" data-s="p" data-y="p	the chance of staying">p</span></td>
+<td>AR(<span class="tex" data-s="p" data-y="p	the chance of staying">p</span>)</td>
 </tr>
 <tr>
-<td>ACF stops at lag <span class="tex">q</span>, PACF fades</td>
-<td>MA(<span class="tex">q</span>)</td>
+<td>ACF stops at lag <span class="tex" data-s="q" data-y="q	the chance of leaving">q</span>, PACF fades</td>
+<td>MA(<span class="tex" data-s="q" data-y="q	the chance of leaving">q</span>)</td>
 </tr>
 <tr>
 <td>Spikes at 7, 14, 21</td>
@@ -260,7 +324,7 @@ Month 6:  2 leave out of 6.              Survival = 0.77 x 4/6          = 0.51</
 </tbody>
 </table>
 <h3>Does X help predict Y? Granger causality</h3>
-<p>Regress <span class="tex">Y</span> on its own past, then add the past of <span class="tex">X</span>. If the error falls significantly, <span class="tex">X</span> <strong>Granger-causes</strong> <span class="tex">Y</span>. The name oversells it: it means "helps to predict", not "causes". Umbrella sales may Granger-cause rain. A third series that leads both will also produce it.</p>
+<p>Regress <span class="tex" data-s="Y" data-y="Y	the value of the series">Y</span> on its own past, then add the past of <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>. If the error falls significantly, <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> <strong>Granger-causes</strong> <span class="tex" data-s="Y" data-y="Y	the value of the series">Y</span>. The name oversells it: it means "helps to predict", not "causes". Umbrella sales may Granger-cause rain. A third series that leads both will also produce it.</p>
 <h3>Measuring an event's effect: interrupted time series</h3>
 <p>Fit a model on the period before, with predictors the event could not touch, and project it forward. The effect is actual minus projected.</p>
 <pre data-lang="python" data-file="its.py"><code>import numpy as np, statsmodels.api as sm
@@ -279,7 +343,13 @@ print(f"placebo date, day 60         {fake.mean():5.1f}    should be near 0")</c
 after minus projection         6.3    truth 6.0
 placebo date, day 60          -0.1    should be near 0</code></pre>
 <h3>Survival: hazards, and how the curves connect</h3>
-<p>Everything follows from the hazard: <span class="tex">S(t) = \exp\left(-\int_0^t h(u)\,du\right)</span>. A constant hazard gives the exponential, a rising one means ageing, and a falling one means that survivors are increasingly loyal.</p>
+<p>Everything follows from the hazard: <span class="tex" data-s="S of t equals e to the power (minus the area from 0 to t of h of u)" data-y="S	the share still active at time t
+t	a time
+\exp	exp(x) is another way to write $e^x$
+\textstyle\int	the area under the curve; a sum of very thin slices
+h	the hazard: the risk of leaving now, if still here
+u	a time between 0 and t
+d	how many leave at that time">S(t) = \exp\left(-\int_0^t h(u)\,du\right)</span>. A constant hazard gives the exponential, a rising one means ageing, and a falling one means that survivors are increasingly loyal.</p>
 <p><strong>A trap: a falling hazard can be an illusion.</strong> Mix customers with constant 5% and constant 30% monthly churn. The second group leaves early, so the <em>overall</em> hazard falls although nobody's own risk changed.</p>
 <pre data-lang="text" data-file="Example: 1,000 customers, half at 5% and half at 30% monthly churn"><code>Month        Low-risk left   High-risk left    Overall churn that month
   1              500              500                17.5%
@@ -291,7 +361,9 @@ placebo date, day 60          -0.1    should be near 0</code></pre>
 <h3>Competing risks</h3>
 <p>A subscription can end because the user cancels or because the card fails. Treating card failures as censored assumes those users would have behaved like the rest. It also overstates the chance of cancelling, since the separate curves can add up to more than 100%. Use the <strong>cumulative incidence function</strong> to answer "what share will have cancelled by month 12?".</p>
 <h3>Backtest overfitting, with a number</h3>
-<p>If you try <span class="tex">N</span> worthless strategies over <span class="tex">Y</span> years, the best Sharpe ratio is about <span class="tex">\sqrt{2\ln N / Y}</span> by luck alone. For 200 strategies and 5 years that is <span class="tex">\sqrt{10.6/5} = 1.46</span>: a "good" strategy made of noise. Reporting <span class="tex">N</span> is part of reporting the result.</p>
+<p>If you try <span class="tex" data-s="N" data-y="N	number of points">N</span> worthless strategies over <span class="tex" data-s="Y" data-y="Y	the value of the series">Y</span> years, the best Sharpe ratio is about <span class="tex" data-s="the square root of (2 times the natural log of N divided by Y)" data-y="\ln	the natural log: which power of e gives this number?
+N	number of points
+Y	the value of the series">\sqrt{2\ln N / Y}</span> by luck alone. For 200 strategies and 5 years that is <span class="tex">\sqrt{10.6/5} = 1.46</span>: a "good" strategy made of noise. Reporting <span class="tex" data-s="N" data-y="N	number of points">N</span> is part of reporting the result.</p>
 <h2>Traps</h2>
 <ul>
 <li><strong>Random cross-validation on time series</strong>: it leaks the future.</li>
@@ -311,7 +383,7 @@ placebo date, day 60          -0.1    should be near 0</code></pre>
 <p>Users who stay longer have more time to contact support, which is immortal time bias. Treat contact as a time-varying covariate: compare those who contacted support by day 30 with those who had not, among users still active at day 30, and follow both from then on.</p></div></details>
 <details class="qa" data-topic="Time series" data-level="3"><summary><span>A strategy has a mean daily return of 0.05% and a daily standard deviation of 1%. What is its annual Sharpe ratio, and how long until you are confident it is not luck?</span></summary>
 <div>
-<p>Annual Sharpe: <span class="tex">\frac{0.05}{1}\sqrt{252} = 0.79</span> (ignoring the risk-free rate). The t-statistic after <span class="tex">Y</span> years is about <span class="tex">0.79\sqrt Y</span>, so reaching 2 needs <span class="tex">(2/0.79)^2 \approx 6.4</span> years. If this was the best of many strategies tried, the bar is higher.</p></div></details>
+<p>Annual Sharpe: <span class="tex">\frac{0.05}{1}\sqrt{252} = 0.79</span> (ignoring the risk-free rate). The t-statistic after <span class="tex" data-s="Y" data-y="Y	the value of the series">Y</span> years is about <span class="tex" data-s="0.79 times the square root of Y" data-y="Y	the value of the series">0.79\sqrt Y</span>, so reaching 2 needs <span class="tex">(2/0.79)^2 \approx 6.4</span> years. If this was the best of many strategies tried, the bar is higher.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Two trending series correlate for no reason. Difference first.</li>

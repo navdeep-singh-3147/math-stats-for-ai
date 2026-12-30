@@ -2,6 +2,20 @@
 <div class="eb">Interviews · 3 of 5</div><h1>Betting and market-making games</h1>
 <p class="lead">Trading interviews are played, not answered. You will quote prices, size bets and change your mind as information arrives. This page covers the four skills being scored and lets you practise each.</p>
 <div class="meta"><span>1 runnable program</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">b</span><span>the odds: profit for each ₹1 bet</span></li>
+<li><span class="tex">p</span><span>the chance of winning</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">w</span><span>your wealth</span></li>
+<li><span class="tex">a</span><span>the amount lost when you lose</span></li>
+<li><span class="tex">r</span><span>number of red cards</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">f</span><span>the share of your money that you bet</span></li>
+<li><span class="tex">n</span><span>number of bets</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>"I have rolled two dice, hidden. Make me a market on the sum." You say "6.5 at 7.5". They say "I buy at 7.5." What do you do next? Someone who only computes the average of 7 is now stuck. A trader asks why they bought.</p>
 <h2>Skill 1: expected value, fast</h2>
@@ -53,7 +67,14 @@ informed with chance 1.0: P(buy) = 0.50, new fair value = 8.50, our expected pro
 <h2>Skill 3: sizing the bet</h2>
 <p>An edge is not enough. Bet too much and you go broke with a winning strategy. The <strong>Kelly criterion</strong> picks the fraction of wealth that maximises long-run growth, by maximising the expected <em>logarithm</em> of wealth:</p>
 <div class="texd">f^* = p - \frac{1-p}{b} = \frac{\text{edge}}{\text{odds}}</div>
-<p>You win with probability <span class="tex">p</span>, and a win pays <span class="tex">b</span> for each 1 staked.</p>
+<div class="rd">
+<p><b>In words</b> Bet a share of your money equal to your edge divided by the odds.</p>
+<ul>
+<li><span class="tex">f</span> the share of your money that you bet</li>
+<li><span class="tex">p</span> the chance of winning</li>
+<li><span class="tex">b</span> the odds: profit for each ₹1 bet</li></ul>
+<p><b>Example</b> Win chance 60% at even odds: 0.6 - 0.4/1 = 20% of your money.</p></div>
+<p>You win with probability <span class="tex" data-s="p" data-y="p	the chance of winning">p</span>, and a win pays <span class="tex" data-s="b" data-y="b	the odds: profit for each ₹1 bet">b</span> for each 1 staked.</p>
 <div class="w"><header>Simulator · How much should you bet?<small>200 bets, 400 players</small></header>
 <div class="wb" id="kellySim"></div></div>
 <pre data-lang="text" data-file="Example: a 60% coin at even money"><code>f* = 0.60 - 0.40 = 20% of wealth
@@ -61,7 +82,7 @@ Growth per bet at f*:    0.6 ln(1.2) + 0.4 ln(0.8)  = +2.0%
 Bet 40% (twice Kelly):   0.6 ln(1.4) + 0.4 ln(0.6)  = -0.2%     the typical player shrinks
 Bet everything:          one loss and you are out
 Every one of these has a positive expected value.</code></pre>
-<p>In practice people bet <strong>half Kelly</strong> or less: it keeps about three quarters of the growth with half the swings, and protects you when your estimate of <span class="tex">p</span> is wrong. In an interview game with a few rounds and chips, bet roughly in proportion to your edge, never everything, and never on a negative edge just to look active.</p>
+<p>In practice people bet <strong>half Kelly</strong> or less: it keeps about three quarters of the growth with half the swings, and protects you when your estimate of <span class="tex" data-s="p" data-y="p	the chance of winning">p</span> is wrong. In an interview game with a few rounds and chips, bet roughly in proportion to your edge, never everything, and never on a negative edge just to look active.</p>
 <h2>Skill 4: changing your mind</h2>
 <p>Interviewers reveal information step by step. The best move is a small, explicit Bayesian update.</p>
 <pre data-lang="text" data-file="Example: a card game"><code>Ten cards numbered 1 to 10. Two are dealt face down. Pays the sum.
@@ -72,7 +93,7 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."</code></pre
 <h3>Classic games</h3>
 <ul>
 <li><strong>Guess 2/3 of the average.</strong> Everyone picks 0 to 100, and the closest to two thirds of the average wins. The only equilibrium is 0, but people do not reason that far. Choose around 15 to 25 against a normal group, and explain why.</li>
-<li><strong>Winner's curse auction.</strong> A company is worth between 0 and 100 to its owner, uniformly, and 1.5 times that to you. The owner knows its value and accepts any bid at or above it. You bid 60. If accepted, its value averages 30, and is worth 45 to you, so you lose 15. For <em>any</em> bid <span class="tex">b</span> you get <span class="tex">0.75b</span> for <span class="tex">b</span>. Bid zero.</li>
+<li><strong>Winner's curse auction.</strong> A company is worth between 0 and 100 to its owner, uniformly, and 1.5 times that to you. The owner knows its value and accepts any bid at or above it. You bid 60. If accepted, its value averages 30, and is worth 45 to you, so you lose 15. For <em>any</em> bid <span class="tex" data-s="b" data-y="b	the odds: profit for each ₹1 bet">b</span> you get <span class="tex" data-s="0.75 times b" data-y="b	the odds: profit for each ₹1 bet">0.75b</span> for <span class="tex" data-s="b" data-y="b	the odds: profit for each ₹1 bet">b</span>. Bid zero.</li>
 <li><strong>Paying to look.</strong> You may pay to see information before betting. The most it is worth is (expected value with it) − (expected value without). If it would never change your action, it is worth nothing.</li>
 </ul>
 <div class="say"><h4>Say it in the interview: when they trade against you</h4>
@@ -81,9 +102,9 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."</code></pre
 <ul>
 <li><span class="tex">37 \times 43 = 40^2 - 3^2 = 1591</span>. Use differences of squares.</li>
 <li><span class="tex">1/7 = 0.142857</span>, <span class="tex">1/6 = 0.1667</span>, <span class="tex">1/9 = 0.111</span>, <span class="tex">1/11 = 0.0909</span>, <span class="tex">1/13 = 0.0769</span>.</li>
-<li><span class="tex">\sqrt{n}</span> near a square: <span class="tex">\sqrt{50} \approx 7 + 1/14 = 7.071</span>.</li>
-<li><span class="tex">e^{-1} = 0.368</span>, <span class="tex">e^{-2} = 0.135</span>, <span class="tex">e^{-3} = 0.050</span>, <span class="tex">\ln 2 = 0.693</span>.</li>
-<li><strong>Rule of 72:</strong> at <span class="tex">r</span>% growth, doubling takes about <span class="tex">72/r</span> periods.</li>
+<li><span class="tex" data-s="the square root of n" data-y="n	number of bets">\sqrt{n}</span> near a square: <span class="tex">\sqrt{50} \approx 7 + 1/14 = 7.071</span>.</li>
+<li><span class="tex" data-s="e to the power minus 1 equals 0.368" data-y="e	the fixed number 2.718...">e^{-1} = 0.368</span>, <span class="tex" data-s="e to the power minus 2 equals 0.135" data-y="e	the fixed number 2.718...">e^{-2} = 0.135</span>, <span class="tex" data-s="e to the power minus 3 equals 0.050" data-y="e	the fixed number 2.718...">e^{-3} = 0.050</span>, <span class="tex" data-s="the natural log of 2 equals 0.693" data-y="\ln	the natural log: which power of e gives this number?">\ln 2 = 0.693</span>.</li>
+<li><strong>Rule of 72:</strong> at <span class="tex" data-s="r" data-y="r	number of red cards">r</span>% growth, doubling takes about <span class="tex" data-s="72 divided by r" data-y="r	number of red cards">72/r</span> periods.</li>
 </ul>
 <h2>Traps</h2>
 <ul>
@@ -95,19 +116,20 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."</code></pre
 <h2>Practice</h2>
 <details class="qa" data-topic="Betting games" data-level="1"><summary><span>I flip four coins and pay you ₹1 for each head, squared (so three heads pay ₹9). What is a fair price?</span></summary>
 <div>
-<p><span class="tex">E[X^2] = \mathrm{Var}(X) + E[X]^2 = 1 + 4 = 5</span>. So ₹5, not ₹4.</p></div></details>
+<p><span class="tex" data-s="the average of X squared equals the variance of X plus (the average of X) squared equals 1 plus 4 equals 5" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value">E[X^2] = \mathrm{Var}(X) + E[X]^2 = 1 + 4 = 5</span>. So ₹5, not ₹4.</p></div></details>
 <details class="qa" data-topic="Betting games" data-level="2"><summary><span>You may bet up to ₹100, at even money, on a coin that came from a bag where half the coins are fair and half are 70% heads. You see one flip first: heads. How much do you bet on heads?</span></summary>
 <div>
-<p>Posterior for the biased coin: <span class="tex">\frac{0.7}{0.7 + 0.5} = 0.583</span>. <span class="tex">P(\text{heads}) = 0.583 \times 0.7 + 0.417 \times 0.5 = 0.617</span>. The edge at even money is <span class="tex">2(0.617) - 1 = 23\%</span>. If ₹100 is all your money, Kelly says about ₹23. If ₹100 is small to you, bet all of it, since the growth argument only matters when stakes are large relative to wealth.</p></div></details>
+<p>Posterior for the biased coin: <span class="tex">\frac{0.7}{0.7 + 0.5} = 0.583</span>. <span class="tex" data-s="the probability of heads equals 0.583 times 0.7 plus 0.417 times 0.5 equals 0.617" data-y="P	the probability of what is in the brackets">P(\text{heads}) = 0.583 \times 0.7 + 0.417 \times 0.5 = 0.617</span>. The edge at even money is <span class="tex">2(0.617) - 1 = 23\%</span>. If ₹100 is all your money, Kelly says about ₹23. If ₹100 is small to you, bet all of it, since the growth argument only matters when stakes are large relative to wealth.</p></div></details>
 <details class="qa" data-topic="Betting games" data-level="2"><summary><span>Two players alternately roll a die. The first to roll a six wins ₹100. How much would you pay to go first and not second?</span></summary>
 <div>
-<p>First player: <span class="tex">w = \frac16 + \frac{25}{36}w</span>, so <span class="tex">w = 6/11</span>. Values: ₹54.5 against ₹45.5. Going first is worth ₹9.09.</p></div></details>
+<p>First player: <span class="tex" data-s="w equals 1 over 6 plus 25 over 36 times w" data-y="w	your wealth">w = \frac16 + \frac{25}{36}w</span>, so <span class="tex" data-s="w equals 6 divided by 11" data-y="w	your wealth">w = 6/11</span>. Values: ₹54.5 against ₹45.5. Going first is worth ₹9.09.</p></div></details>
 <details class="qa" data-topic="Betting games" data-level="3"><summary><span>A deck has 26 red and 26 black. I deal cards face up, one at a time. At any moment you may say "red", and you win if the next card is red. You must say it once (at the last card if you never spoke). What is the best strategy?</span></summary>
 <div>
 <p>Every strategy wins with probability exactly 1/2. At any point, the chance that the <em>next</em> card is red equals the chance that the <em>last</em> card is red, by symmetry. So stopping now is worth the same as waiting for the last card, whatever has been shown. In formal terms, the share of red cards remaining is a martingale, so by optional stopping its expected value at your stop is 1/2.</p></div></details>
 <details class="qa" data-topic="Betting games" data-level="3"><summary><span>You can pay ₹1 to see one of two dice before deciding whether to pay ₹7 for their sum. Is the look worth it?</span></summary>
 <div>
-<p>Without looking, the game is worth 0: you pay 7 for an average of 7. With a look at die <span class="tex">a</span>, you play if <span class="tex">a + 3.5 &gt; 7</span>, so for 4, 5 and 6, with gains 0.5, 1.5 and 2.5. The expected gain is <span class="tex">(0.5 + 1.5 + 2.5)/6 = 0.75</span>. That is less than ₹1, so do not pay. The value of information is ₹0.75.</p></div></details>
+<p>Without looking, the game is worth 0: you pay 7 for an average of 7. With a look at die <span class="tex" data-s="a" data-y="a	the amount lost when you lose">a</span>, you play if <span class="tex" data-s="a plus 3.5 is more than 7" data-y="a	the amount lost when you lose">a + 3.5 &gt; 7</span>, so for 4, 5 and 6, with gains 0.5, 1.5 and 2.5. The expected gain is <span class="tex">(0.5 + 1.5 + 2.5)/6 = 0.75</span>. That is less than ₹1, so do not pay. The value of information is ₹0.75.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Quote both sides, with a width that matches your uncertainty.</li>

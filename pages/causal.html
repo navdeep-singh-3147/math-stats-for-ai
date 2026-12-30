@@ -2,13 +2,44 @@
 <div class="eb">Applied · 4 of 7</div><h1>Causal inference</h1>
 <p class="lead">How to estimate the effect of something you could not randomise. Potential outcomes, drawing the causal picture, what to control for and what never to, and five methods with the assumption each one asks you to defend.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">Y</span><span>the outcome</span></li>
+<li><span class="tex">T</span><span>the treatment: 1 if received, 0 if not</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">X</span><span>what we know about the person</span></li>
+<li><span class="tex">Z</span><span>an outside push that changes T only (the instrument)</span></li>
+<li><span class="tex">e</span><span>the propensity: the chance of being treated</span></li>
+<li><span class="tex">x</span><span>one particular value</span></li>
+<li><span class="tex">i</span><span>one person</span></li>
+<li><span class="tex">t</span><span>a time period</span></li>
+<li><span class="tex">\alpha</span><span>a baseline level for each unit</span></li>
+<li><span class="tex">\lambda</span><span>a level for each time period</span></li>
+<li><span class="tex">\perp</span><span>is independent of</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">\varepsilon</span><span>random error (epsilon)</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Customers who chat with support renew at 90%, others at 70%. Does chat raise renewals by 20 points? Perhaps engaged customers both chat more and renew more. Perhaps customers with problems chat, and chat helps even more than it seems. The numbers alone cannot tell you. You need an argument about how the data came to be.</p>
 <h2>The core problem</h2>
-<p>Each person has two <strong>potential outcomes</strong>: what happens with the treatment, <span class="tex">Y(1)</span>, and without, <span class="tex">Y(0)</span>. You see only one. The effect for one person is never observed, so we estimate an average:</p>
+<p>Each person has two <strong>potential outcomes</strong>: what happens with the treatment, <span class="tex" data-s="the outcome if treated" data-y="Y	the outcome">Y(1)</span>, and without, <span class="tex" data-s="the outcome if not treated" data-y="Y	the outcome">Y(0)</span>. You see only one. The effect for one person is never observed, so we estimate an average:</p>
 <div class="texd">\text{ATE} = E[Y(1) - Y(0)]</div>
+<div class="rd">
+<p><b>In words</b> The average treatment effect is the average, over everyone, of the outcome with treatment minus the outcome without it.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">Y</span> the outcome</li></ul>
+<p><b>Example</b> Three people would gain 2, 0 and 4. The effect is (2 + 0 + 4) / 3 = 2.</p></div>
 <p>The raw comparison mixes two things:</p>
 <div class="texd">\underbrace{E[Y \mid T{=}1] - E[Y \mid T{=}0]}_{\text{what you see}} = \underbrace{E[Y(1) - Y(0) \mid T{=}1]}_{\text{effect on the treated (ATT)}} + \underbrace{E[Y(0) \mid T{=}1] - E[Y(0) \mid T{=}0]}_{\text{selection bias}}</div>
+<div class="rd">
+<p><b>In words</b> The difference you see between treated and untreated people is the real effect, plus the difference that would have been there anyway.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">Y</span> the outcome</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">T</span> the treatment: 1 if received, 0 if not</li></ul>
+<p><b>Example</b> Users of a feature spend ₹50 more. If they would have spent ₹40 more without it, the real effect is ₹10.</p></div>
 <p>Selection bias is how different the groups would have been <em>anyway</em>. Randomisation makes it zero on average. Every method below is a different argument for why it is zero, or how to remove it.</p>
 <h2>Draw the picture first</h2>
 <p>A <strong>causal graph</strong> (DAG) has an arrow from each cause to its effect. Three patterns tell you what to control for.</p>
@@ -81,7 +112,9 @@ control confounder (right)            = 0.49
 </tbody>
 </table>
 <h3>Matching and propensity scores</h3>
-<p>The <strong>propensity score</strong> is the chance of being treated given what you know. Matching on it, or weighting treated people by <span class="tex">1/e(x)</span> and others by <span class="tex">1/(1-e(x))</span>, balances the observed variables. Check the balance afterwards with standardised mean differences, aiming for below 0.1. Check <strong>overlap</strong> too: if some customers were certain to be treated, there is no one to compare them with. <strong>Doubly robust</strong> estimators combine an outcome model with weighting, and are right if either of the two is right.</p>
+<p>The <strong>propensity score</strong> is the chance of being treated given what you know. Matching on it, or weighting treated people by <span class="tex" data-s="1 divided by e times (x)" data-y="e	the propensity: the chance of being treated
+x	one particular value">1/e(x)</span> and others by <span class="tex" data-s="1 divided by (1 minus e times (x))" data-y="e	the propensity: the chance of being treated
+x	one particular value">1/(1-e(x))</span>, balances the observed variables. Check the balance afterwards with standardised mean differences, aiming for below 0.1. Check <strong>overlap</strong> too: if some customers were certain to be treated, there is no one to compare them with. <strong>Doubly robust</strong> estimators combine an outcome model with weighting, and are right if either of the two is right.</p>
 <p>It cannot fix what you did not measure. Always add a sensitivity analysis: how strong would a hidden confounder have to be to erase the effect?</p>
 <h3>Difference in differences</h3>
 <pre data-lang="text" data-file="Example: a loyalty programme launched in Pune, not in Nagpur"><code>Orders per user      Before   After    Change
@@ -95,8 +128,17 @@ Difference in differences       4 - 1 = 3</code></pre>
 <h3>Regression discontinuity</h3>
 <p>Orders above ₹999 get free delivery. Customers with baskets of ₹990 and ₹1,010 are nearly the same, so a jump in repeat purchases at ₹999 is the effect of free delivery, <em>for baskets near ₹999</em>. But people add items to reach the threshold, so check whether baskets bunch just above it. If they do, the assumption fails.</p>
 <h3>Instrumental variables</h3>
-<p>An <strong>instrument</strong> affects the treatment, and affects the outcome only through it. With a yes/no instrument <span class="tex">Z</span>, the Wald estimate is</p>
+<p>An <strong>instrument</strong> affects the treatment, and affects the outcome only through it. With a yes/no instrument <span class="tex" data-s="Z" data-y="Z	an outside push that changes T only (the instrument)">Z</span>, the Wald estimate is</p>
 <div class="texd">\frac{E[Y \mid Z{=}1] - E[Y \mid Z{=}0]}{E[T \mid Z{=}1] - E[T \mid Z{=}0]}</div>
+<div class="rd">
+<p><b>In words</b> Top: how much the push changed the outcome. Bottom: how much it changed who got treated. Divide, to get the effect per person who was moved.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">Y</span> the outcome</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li>
+<li><span class="tex">Z</span> an outside push that changes T only (the instrument)</li>
+<li><span class="tex">T</span> the treatment: 1 if received, 0 if not</li></ul>
+<p><b>Example</b> The email raises spending by ₹5 on average, and use of the feature from 10% to 30%. Effect: 5 / 0.20 = ₹25.</p></div>
 <p>It gives the effect on <strong>compliers</strong>, those the instrument actually moved. A weak instrument (first-stage F below about 10 is the old rule, and modern advice is much stricter) gives wild answers.</p>
 <pre data-lang="python" data-file="did_iv.py"><code>import numpy as np
 rng = np.random.default_rng(37)
@@ -291,22 +333,34 @@ So for those it moved, the app's effect is 400 / 0.20 = ₹2,000.</code></pre>
 <tbody>
 <tr>
 <td>Consistency</td>
-<td><span class="tex">Y = Y(T)</span></td>
+<td><span class="tex" data-s="the outcome we see is the outcome under the treatment actually received" data-y="Y	the outcome
+T	the treatment: 1 if received, 0 if not">Y = Y(T)</span></td>
 <td>The treatment is well defined: one version of it</td>
 </tr>
 <tr>
 <td>Exchangeability</td>
-<td><span class="tex">Y(1), Y(0) \perp T \mid X</span></td>
-<td>Given <span class="tex">X</span>, treatment is as good as random</td>
+<td><span class="tex" data-s="the outcome if treated, the outcome if not treated is independent of T given X" data-y="Y	the outcome
+\perp	is independent of
+T	the treatment: 1 if received, 0 if not
+\mid	&quot;given&quot;: only look at cases where the right side is true
+X	what we know about the person">Y(1), Y(0) \perp T \mid X</span></td>
+<td>Given <span class="tex" data-s="X" data-y="X	what we know about the person">X</span>, treatment is as good as random</td>
 </tr>
 <tr>
 <td>Overlap</td>
-<td><span class="tex">0 &lt; P(T{=}1 \mid X) &lt; 1</span></td>
+<td><span class="tex" data-s="0 is less than (the probability of T equals 1 given X) is less than 1" data-y="P	the probability of what is in the brackets
+T	the treatment: 1 if received, 0 if not
+\mid	&quot;given&quot;: only look at cases where the right side is true
+X	what we know about the person">0 &lt; P(T{=}1 \mid X) &lt; 1</span></td>
 <td>Every kind of person could have gone either way</td>
 </tr>
 </tbody>
 </table>
-<p>With all three, <span class="tex">E[Y(1)] = E_X\big[E[Y \mid T{=}1, X]\big]</span>. This is the <strong>adjustment formula</strong>: predict each person's outcome under treatment, then average over <em>everyone's</em> <span class="tex">X</span>. The first assumption fails more often than people expect. "The effect of obesity" is unclear, because losing weight through exercise and through illness are different treatments.</p>
+<p>With all three, <span class="tex" data-s="the average of the outcome if treated equals the average, over X, of (the average of Y given T equals 1, X)" data-y="E	the long-run average (expected value) of what is in the brackets
+Y	the outcome
+X	what we know about the person
+\mid	&quot;given&quot;: only look at cases where the right side is true
+T	the treatment: 1 if received, 0 if not">E[Y(1)] = E_X\big[E[Y \mid T{=}1, X]\big]</span>. This is the <strong>adjustment formula</strong>: predict each person's outcome under treatment, then average over <em>everyone's</em> <span class="tex" data-s="X" data-y="X	what we know about the person">X</span>. The first assumption fails more often than people expect. "The effect of obesity" is unclear, because losing weight through exercise and through illness are different treatments.</p>
 <h3>Three estimators of the same effect</h3>
 <pre data-lang="python" data-file="aipw.py"><code>import numpy as np
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -337,7 +391,14 @@ weighting            right 2.01   wrong 2.89
 doubly robust        both right 2.00   outcome wrong 2.01   weights wrong 2.00   both wrong 2.89</code></pre>
 <p>"Doubly robust" means that one of the two models may be wrong. With both wrong, it is wrong too. <strong>Double machine learning</strong> uses this estimator with flexible models, and <strong>cross-fitting</strong> (predicting each fold with models trained on the others) so that overfitting does not leak into the effect.</p>
 <h3>Deriving difference in differences</h3>
-<p>Write untreated outcomes as <span class="tex">Y_{it}(0) = \alpha_i + \lambda_t + \varepsilon_{it}</span>: a level for each unit and a shock for each period. The change over time removes <span class="tex">\alpha_i</span>. The difference between groups then removes <span class="tex">\lambda_t</span>. What remains is the effect. The method fails precisely when the period shock differs between groups. It also depends on scale: trends that are parallel in rupees are not parallel in logs, unless the levels are equal. Choose the scale before looking.</p>
+<p>Write untreated outcomes as <span class="tex" data-s="Y it times (0) equals alpha sub i plus lambda sub t plus epsilon it" data-y="Y	the outcome
+i	one person
+t	a time period
+\alpha	a baseline level for each unit
+\lambda	a level for each time period
+\varepsilon	random error (epsilon)">Y_{it}(0) = \alpha_i + \lambda_t + \varepsilon_{it}</span>: a level for each unit and a shock for each period. The change over time removes <span class="tex" data-s="alpha sub i" data-y="\alpha	a baseline level for each unit
+i	one person">\alpha_i</span>. The difference between groups then removes <span class="tex" data-s="lambda sub t" data-y="\lambda	a level for each time period
+t	a time period">\lambda_t</span>. What remains is the effect. The method fails precisely when the period shock differs between groups. It also depends on scale: trends that are parallel in rupees are not parallel in logs, unless the levels are equal. Choose the scale before looking.</p>
 <h3>Synthetic control, step by step</h3>
 <ol class="walk">
 <li>Collect the outcome for the treated unit and many untreated ones, over a long period before the change.</li>
@@ -347,7 +408,7 @@ doubly robust        both right 2.00   outcome wrong 2.01   weights wrong 2.00  
 </ol>
 <p>With 19 untreated units, the smallest possible p-value is 1/20 = 0.05. If no combination follows the treated unit well beforehand, stop: the method has nothing to offer.</p>
 <h3>Sensitivity: how strong must a hidden confounder be?</h3>
-<p>The <strong>E-value</strong> is the smallest risk ratio that an unmeasured confounder must have with <em>both</em> treatment and outcome to explain away the result: <span class="tex">E = RR + \sqrt{RR(RR-1)}</span>.</p>
+<p>The <strong>E-value</strong> is the smallest risk ratio that an unmeasured confounder must have with <em>both</em> treatment and outcome to explain away the result: <span class="tex" data-s="E equals RR plus the square root of (RR (RR minus 1))" data-y="E	the long-run average (expected value) of what is in the brackets">E = RR + \sqrt{RR(RR-1)}</span>.</p>
 <pre data-lang="text" data-file="Example: chat users renew 1.3 times as often, after adjustment"><code>E-value = 1.3 + sqrt(1.3 x 0.3) = 1.92
 A hidden factor would need to make chat 1.9 times likelier AND renewal 1.9 times likelier.
 Known drivers such as tenure have ratios of about 1.5, so this result is moderately robust.

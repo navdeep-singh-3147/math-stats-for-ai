@@ -31,7 +31,7 @@ You remove part of the effect, or create bias. See [Causal inference](#causal).
 
 ## Six-week track
 
-About 60 to 75 minutes a day, five days a week. If the symbols are unfamiliar, spend the first two days on [The maths you need first](#math-basics). Week 4 is the longest, so give it an extra weekend if you need one.
+About 60 to 75 minutes a day, five days a week. If the symbols are unfamiliar, spend the first two days on [How to read the notation](#notation) and [The maths you need first](#math-basics). Week 4 is the longest, so give it an extra weekend if you need one.
 
 | Week | Pages | Do this | Move on when you can |
 |---|---|---|---|

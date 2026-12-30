@@ -2,6 +2,21 @@
 <div class="eb">Statistics · 8 of 11</div><h1>Several variables at once</h1>
 <p class="lead">Real data has many columns that move together. This page covers the covariance matrix, the multivariate normal, distance that respects correlation, PCA, and clustering, each with an example small enough to follow by hand.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">D</span><span>the Mahalanobis distance: how unusual a row is</span></li>
+<li><span class="tex">A^\top</span><span>transpose: turn rows into columns</span></li>
+<li><span class="tex">i</span><span>a row number</span></li>
+<li><span class="tex">j</span><span>a column number</span></li>
+<li><span class="tex">x</span><span>one row of data</span></li>
+<li><span class="tex">\Sigma</span><span>the covariance matrix: how all pairs of columns move together</span></li>
+<li><span class="tex">w</span><span>weights</span></li>
+<li><span class="tex">\rho</span><span>the correlation</span></li>
+<li><span class="tex">\mu</span><span>the row of averages</span></li>
+<li><span class="tex">X</span><span>the data table</span></li>
+<li><span class="tex">V</span><span>part of the SVD: the main directions</span></li>
+<li><span class="tex">n</span><span>number of rows</span></li>
+<li><span class="tex">k</span><span>number of clusters</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>A health app has a user who is 1.9 m tall and weighs 50 kg. Neither number is strange. Together they are. If you check each column separately, you miss this. Methods that look at the columns <em>together</em> find it.</p>
 <h2>The covariance matrix</h2>
@@ -15,7 +30,10 @@ Diagonal       variances: height sd = 8 cm, weight sd = 10 kg, age sd = 12 years
 Off-diagonal   covariances, the same above and below
 Correlation of height and weight = 48 / (8 x 10) = 0.60
 Correlation of height and age    = 4 / (8 x 12)  = 0.04</code></pre>
-<p><strong>What is it for?</strong> It answers any question about a combination of the variables. If you build a score <span class="tex">w_1x_1 + w_2x_2 + \dots</span>, its variance is <span class="tex">w^\top\Sigma w</span>.</p>
+<p><strong>What is it for?</strong> It answers any question about a combination of the variables. If you build a score <span class="tex" data-s="w 1 times x 1 plus w 2 times x 2 plus …" data-y="w	weights
+x	one row of data">w_1x_1 + w_2x_2 + \dots</span>, its variance is <span class="tex" data-s="w transposed times Sigma times w" data-y="w	weights
+A^\top	transpose: turn rows into columns
+\Sigma	the covariance matrix: how all pairs of columns move together">w^\top\Sigma w</span>.</p>
 <pre data-lang="text" data-file="Example: the risk of a portfolio of two stocks"><code>Stock A: sd 20%.   Stock B: sd 30%.   Correlation 0.2.   Put half your money in each.
 Variance = 0.5² x 0.20² + 0.5² x 0.30² + 2 x 0.5 x 0.5 x (0.2 x 0.20 x 0.30)
          = 0.0100 + 0.0225 + 0.0060 = 0.0385
@@ -32,12 +50,21 @@ sd       = 19.6%      lower than EITHER stock alone, although B is much riskier<
 <h2>Distance that respects correlation</h2>
 <p>Ordinary distance treats all directions alike. The <strong>Mahalanobis distance</strong> counts in standard deviations, and takes the tilt of the ellipse into account:</p>
 <div class="texd">D^2 = (x - \mu)^\top\Sigma^{-1}(x - \mu)</div>
+<div class="rd">
+<p><b>In words</b> Take the distance from the average, correct it for spread and correlation, and square it.</p>
+<ul>
+<li><span class="tex">D</span> the Mahalanobis distance: how unusual a row is</li>
+<li><span class="tex">x</span> one row of data</li>
+<li><span class="tex">\mu</span> the row of averages</li>
+<li><span class="tex">A^\top</span> transpose: turn rows into columns</li>
+<li><span class="tex">\Sigma</span> the covariance matrix: how all pairs of columns move together</li></ul>
+<p><b>Example</b> One column, mean 50, sd 10, value 70: (20/10)² = 4. The matrix version does this for all columns together.</p></div>
 <pre data-lang="text" data-file="Example: height and weight, both in standard deviations, correlation 0.8"><code>Formula for two standardised variables:   D² = (a² - 2ρab + b²) / (1 - ρ²)
 
 Person 1:  +2 tall, +2 heavy      (4 - 6.4 + 4) / 0.36  = 4.4       D = 2.1     a large person
 Person 2:  +2 tall, -2 heavy      (4 + 6.4 + 4) / 0.36  = 40        D = 6.3     almost impossible
 Both are 2 sd from average in each column. Only one is strange.</code></pre>
-<p>For normal data, <span class="tex">D^2</span> follows a chi-square distribution with as many degrees of freedom as there are columns. So you can set an honest alarm threshold.</p>
+<p>For normal data, <span class="tex" data-s="D squared" data-y="D	the Mahalanobis distance: how unusual a row is">D^2</span> follows a chi-square distribution with as many degrees of freedom as there are columns. So you can set an honest alarm threshold.</p>
 <pre data-lang="python" data-file="mahal.py"><code>import numpy as np
 from scipy import stats
 rng = np.random.default_rng(149)
@@ -89,7 +116,9 @@ price sorts   -0.41   0.39</code></pre>
 <p>Two components keep 86% of the information in six columns, because only two habits lie behind them. Read the weights to see what each stands for. PC1 sets keen shoppers (positive) against bargain hunters (negative). PC2 is positive everywhere: overall activity. Notice that PCA found the right <em>number</em> of habits, but mixed the two of them together. It looks for directions of spread, not for tidy meanings. If you need components that are easy to name, <strong>factor analysis</strong> with rotation is made for that.</p>
 <p><strong>When not to use it.</strong> The new columns are mixtures, so they are hard to explain to a business. PCA looks for <em>spread</em>, not for what predicts your target, and a small direction can be the useful one. And it finds only straight-line structure.</p>
 <h3>PCA and SVD are the same thing</h3>
-<p>The <strong>singular value decomposition</strong> writes the centred data as <span class="tex">X = UDV^\top</span>. The columns of <span class="tex">V</span> are the principal directions, and <span class="tex">D^2/(n-1)</span> the variances. Software uses SVD, because it is more accurate and does not need to build the covariance matrix. The same decomposition, keeping only the largest values, gives low-rank approximations such as recommender factors and LoRA adapters.</p>
+<p>The <strong>singular value decomposition</strong> writes the centred data as <span class="tex" data-s="X equals U times D times V transposed" data-y="X	the data table
+A^\top	transpose: turn rows into columns">X = UDV^\top</span>. The columns of <span class="tex" data-s="V" data-y="V	part of the SVD: the main directions">V</span> are the principal directions, and <span class="tex" data-s="D squared divided by (n minus 1)" data-y="D	the Mahalanobis distance: how unusual a row is
+n	number of rows">D^2/(n-1)</span> the variances. Software uses SVD, because it is more accurate and does not need to build the covariance matrix. The same decomposition, keeping only the largest values, gives low-rank approximations such as recommender factors and LoRA adapters.</p>
 <h2>Clustering</h2>
 <h3>K-means, by hand</h3>
 <pre data-lang="text" data-file="Example: ages 20, 22, 25, 60, 64.   Two clusters, starting centres 20 and 25"><code>Round 1   nearest to 20: {20, 22}        nearest to 25: {25, 60, 64}      centres become 21 and 49.7
@@ -113,7 +142,7 @@ print("best number of groups for the shapeless data, by mixture BIC:", min(bic, 
 3 groups      0.47    0.69    0.55    0.43    0.32
 no groups     0.32    0.34    0.34    0.32    0.34
 best number of groups for the shapeless data, by mixture BIC: 1</code></pre>
-<p>K-means will happily cut a shapeless cloud into five "segments". A clustering algorithm always returns clusters, whether they exist or not. The mixture model can answer "one group", because it can be compared with <span class="tex">k = 1</span>.</p>
+<p>K-means will happily cut a shapeless cloud into five "segments". A clustering algorithm always returns clusters, whether they exist or not. The mixture model can answer "one group", because it can be compared with <span class="tex" data-s="k equals 1" data-y="k	number of clusters">k = 1</span>.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -165,7 +194,7 @@ best number of groups for the shapeless data, by mixture BIC: 1</code></pre>
 <h2>Practice</h2>
 <details class="qa" data-topic="Multivariate" data-level="1"><summary><span>Two stocks each have a standard deviation of 10%. You hold half of each. What is the portfolio's standard deviation at correlation 1, 0 and −1?</span></summary>
 <div>
-<p>Variance is <span class="tex">0.25(0.01) + 0.25(0.01) + 0.5\rho(0.01) = 0.005(1+\rho)</span>. So 10%, 7.1% and 0%. Diversification helps as long as the correlation is below 1.</p></div></details>
+<p>Variance is <span class="tex" data-s="0.25 times (0.01) plus 0.25 times (0.01) plus 0.5 times rho times (0.01) equals 0.005 times (1 plus rho)" data-y="\rho	the correlation">0.25(0.01) + 0.25(0.01) + 0.5\rho(0.01) = 0.005(1+\rho)</span>. So 10%, 7.1% and 0%. Diversification helps as long as the correlation is below 1.</p></div></details>
 <details class="qa" data-topic="Multivariate" data-level="2"><summary><span>Can this be a correlation matrix: A-B 0.9, B-C 0.9, A-C 0?</span></summary>
 <div>
 <p>No. If A is very close to B, and B to C, then A and C cannot be unrelated. The smallest possible A-C correlation is <span class="tex">0.81 - 0.19 = 0.62</span>. A valid matrix must have no negative eigenvalues, otherwise some portfolio would have negative variance.</p></div></details>
@@ -177,7 +206,8 @@ best number of groups for the shapeless data, by mixture BIC: 1</code></pre>
 <p>Refit on a different random half and compare the assignments: stable segments survive. Compare with a single-group model. Check that the segments differ on columns you did <em>not</em> use for clustering, such as later churn. Then ask whether anyone would treat them differently.</p></div></details>
 <details class="qa" data-topic="Multivariate" data-level="3"><summary><span>Why does the inverse of the covariance matrix appear in the multivariate normal, and what do its zeros mean?</span></summary>
 <div>
-<p>The inverse, called the <strong>precision matrix</strong>, undoes scale and correlation, so that distance is measured in standard deviations along the ellipse. A zero in position <span class="tex">(i,j)</span> means that variables <span class="tex">i</span> and <span class="tex">j</span> are independent <em>given all the others</em>. A zero in the covariance matrix itself means that they are independent, ignoring the others. This is the basis of graphical models: draw a line only where the precision is not zero.</p></div></details>
+<p>The inverse, called the <strong>precision matrix</strong>, undoes scale and correlation, so that distance is measured in standard deviations along the ellipse. A zero in position <span class="tex" data-s="(i, j)" data-y="i	a row number
+j	a column number">(i,j)</span> means that variables <span class="tex" data-s="i" data-y="i	a row number">i</span> and <span class="tex" data-s="j" data-y="j	a column number">j</span> are independent <em>given all the others</em>. A zero in the covariance matrix itself means that they are independent, ignoring the others. This is the basis of graphical models: draw a line only where the precision is not zero.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>The covariance matrix gives the variance of any combination.</li>

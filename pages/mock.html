@@ -17,12 +17,13 @@
 <p><strong>Candidate:</strong> First I'd check the sample ratio. Then: revenue didn't fall in a way we can detect, and time spent improved, which fits the mechanism. Time spent was a guardrail, so I'd treat the gain as supporting evidence and not the headline. If the retention interval stays above our margin, I'd ship, and keep a small holdback, because ad fatigue takes longer than two weeks to appear.</p></div>
 <div class="note"><h4>What was scored</h4>
 <p><strong>The complement, immediately.</strong> <strong>Comparing variance and not only the mean:</strong> this is what separates a good answer from a complete one. <strong>Reframing to non-inferiority</strong> when the goal was "do no harm". <strong>A decision at the end</strong>, with a follow-up plan. A weaker candidate would have said "not significant, so no effect".</p></div>
-<p>Check the 7%: <span class="tex">P(X \ge 3) = 1 - 0.349 - 0.387 - 0.194 = 0.070</span>.</p>
+<p>Check the 7%: <span class="tex" data-s="(the probability of X is at least 3) equals 1 minus 0.349 minus 0.387 minus 0.194 equals 0.070" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value">P(X \ge 3) = 1 - 0.349 - 0.387 - 0.194 = 0.070</span>.</p>
 <h2>Interview 2: ML engineer, 25 minutes</h2>
 <p><strong>Topic: likelihood, regularisation and evaluation.</strong></p>
 <div class="dlg">
 <p><strong>Interviewer:</strong> Why do we use cross-entropy for classification, and not squared error?</p>
-<p><strong>Candidate:</strong> Two reasons. Statistically, cross-entropy is the negative log-likelihood of a Bernoulli or categorical outcome, so minimising it is maximum likelihood. Practically, with a sigmoid output the gradient of cross-entropy is simply prediction minus label. With squared error there's an extra factor <span class="tex">p(1-p)</span>, which goes to zero when the model is confidently wrong, so learning stalls exactly where it should be fastest. Also, cross-entropy with a logistic model is convex, and squared error isn't.</p>
+<p><strong>Candidate:</strong> Two reasons. Statistically, cross-entropy is the negative log-likelihood of a Bernoulli or categorical outcome, so minimising it is maximum likelihood. Practically, with a sigmoid output the gradient of cross-entropy is simply prediction minus label. With squared error there's an extra factor <span class="tex" data-s="p times (1 minus p)" data-y="p	a chance or a rate">p(1-p)</span>, which goes to zero when the model is confidently wrong, so learning stalls exactly where it should be fastest. Also, cross-entropy with a logistic model is convex, and squared error isn't.</p>
 <p><strong>Interviewer:</strong> Is squared error on probabilities ever sensible?</p>
 <p><strong>Candidate:</strong> Yes, as an evaluation metric. That's the Brier score. It's also a proper scoring rule, meaning that honest probabilities minimise it. It's bounded, so one confident mistake doesn't dominate as it does in log loss.</p>
 <p><strong>Interviewer:</strong> You add L2 regularisation and validation loss improves. Explain it statistically.</p>
@@ -37,15 +38,17 @@
 <p><strong>Topic: expected value, conditioning and regression.</strong></p>
 <div class="dlg">
 <p><strong>Interviewer:</strong> I roll a die. You may take the value in rupees, or pay ₹1 to roll again, as often as you like. How much is the game worth?</p>
-<p><strong>Candidate:</strong> Let <span class="tex">V</span> be the value of the game before a roll. After seeing <span class="tex">x</span>, I take <span class="tex">x</span>, or continue for <span class="tex">V - 1</span>. So <span class="tex">V = E[\max(x, V-1)]</span>. Suppose I stop at 4 or more. Then <span class="tex">V = \frac{4+5+6}{6} + \frac12(V-1)</span>, so <span class="tex">\frac12 V = 2.5 - 0.5 = 2</span> and <span class="tex">V = 4</span>. Check: the continuation value is 3, so at a 3 I'm indifferent, and 4 and above is right to stop. The game is worth ₹4.</p>
+<p><strong>Candidate:</strong> Let <span class="tex" data-s="V">V</span> be the value of the game before a roll. After seeing <span class="tex" data-s="x" data-y="x	one particular value">x</span>, I take <span class="tex" data-s="x" data-y="x	one particular value">x</span>, or continue for <span class="tex" data-s="V minus 1">V - 1</span>. So <span class="tex" data-s="V equals the average of the largest of (x, V minus 1)" data-y="E	the long-run average (expected value) of what is in the brackets
+\max	the largest of
+x	one particular value">V = E[\max(x, V-1)]</span>. Suppose I stop at 4 or more. Then <span class="tex" data-s="V equals (4 plus 5 plus 6) divided by 6 plus one half times (V minus 1)">V = \frac{4+5+6}{6} + \frac12(V-1)</span>, so <span class="tex" data-s="one half times V equals 2.5 minus 0.5 equals 2">\frac12 V = 2.5 - 0.5 = 2</span> and <span class="tex" data-s="V equals 4">V = 4</span>. Check: the continuation value is 3, so at a 3 I'm indifferent, and 4 and above is right to stop. The game is worth ₹4.</p>
 <p><strong>Interviewer:</strong> Good. Now I roll two dice and tell you the sum is at least 10. What is the expected value of the larger die?</p>
 <p><strong>Candidate:</strong> Outcomes with sum at least 10: (4,6), (6,4), (5,5), (5,6), (6,5), (6,6). Six equally likely outcomes. The larger is 6 in five of them and 5 in one. So <span class="tex">35/6 = 5.83</span>.</p>
 <p><strong>Interviewer:</strong> You regress stock returns on a signal and get a t-statistic of 2.5. Do you trade it?</p>
 <p><strong>Candidate:</strong> Not from that alone. How many signals did I try? With 100 useless ones, I'd expect one or two above 2.5 by luck. Then: are the errors independent? Overlapping multi-day returns create autocorrelation, and stocks on the same day move together, so I'd cluster by date or use Newey-West. That often cuts a t-stat a good deal. Was the signal available at that time? Does it hold in a later period I haven't touched? And is the edge larger than trading costs?</p>
-<p><strong>Interviewer:</strong> Suppose the <span class="tex">R^2</span> is 0.2%. Isn't that useless?</p>
+<p><strong>Interviewer:</strong> Suppose the <span class="tex" data-s="R squared">R^2</span> is 0.2%. Isn't that useless?</p>
 <p><strong>Candidate:</strong> No. For daily returns that's a correlation of about 4.5% between forecast and outcome. By the rule of thumb that the information ratio is about the correlation times the square root of the number of independent bets, 0.045 over 5,000 independent bets a year gives about 3, which would be excellent. The catch is 'independent': real bets are correlated, so the effective number is much smaller.</p></div>
 <div class="note"><h4>What was scored</h4>
-<p><strong>Writing the recursion and then checking the stopping rule against it.</strong> <strong>Listing the outcomes</strong> quickly when the space is small. <strong>Raising multiple testing first</strong> when shown a t-statistic. <strong>Knowing that low <span class="tex">R^2</span> is normal in returns</strong>, and explaining why breadth matters.</p></div>
+<p><strong>Writing the recursion and then checking the stopping rule against it.</strong> <strong>Listing the outcomes</strong> quickly when the space is small. <strong>Raising multiple testing first</strong> when shown a t-statistic. <strong>Knowing that low <span class="tex" data-s="R squared">R^2</span> is normal in returns</strong>, and explaining why breadth matters.</p></div>
 <h2>Interview 4: applied AI engineer, 25 minutes</h2>
 <p><strong>Topic: evaluating an LLM agent.</strong></p>
 <div class="dlg">
@@ -60,7 +63,8 @@
 <p><strong>Interviewer:</strong> And how would you prove that it worked?</p>
 <p><strong>Candidate:</strong> Same tasks, both versions, several runs per task because the agent is random, and a paired comparison clustered by task. Going from 78% to about 95% is large, so 100 tasks would be enough to see it. For the last few points I'd need several hundred.</p></div>
 <div class="note"><h4>What was scored</h4>
-<p><strong>An interval without being asked.</strong> <strong>Comparing agreement with the base rate.</strong> <strong>Doing <span class="tex">p^k</span> in both directions.</strong> <strong>Matching sample size to effect size.</strong> The strongest moment was "hides half of our failures": turning a statistic into its consequence.</p></div>
+<p><strong>An interval without being asked.</strong> <strong>Comparing agreement with the base rate.</strong> <strong>Doing <span class="tex" data-s="p to the power k" data-y="p	a chance or a rate
+k	how many successes">p^k</span> in both directions.</strong> <strong>Matching sample size to effect size.</strong> The strongest moment was "hides half of our failures": turning a statistic into its consequence.</p></div>
 <p>Check the judge figures: <span class="tex">0.82 \times 0.97 + 0.18 \times 0.47 = 0.88</span>. And <span class="tex">0.96 + 0.04 \times 0.9 \times 0.96 = 0.9946</span>, with <span class="tex">0.9946^6 = 0.968</span>.</p>
 <h2>Score yourself</h2>
 <table class="stack">

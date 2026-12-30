@@ -8,11 +8,11 @@ Probability and statistics from first principles to senior interview level, with
 
 | Section | Topics |
 |---|---|
-| Get started | The maths you need first, how to structure an answer out loud |
+| Get started | How to read the notation, the maths you need first, how to structure an answer out loud |
 | Probability | Counting, Bayes, expectation, distributions, limit theorems, random processes, puzzles |
 | Statistics | Sampling, estimation, intervals, testing, ANOVA, Bayesian inference, several variables at once, regression, count models, time series |
 | Applied | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation |
-| Interviews | Scenarios, mock interviews, betting games, a 221-question bank, a timed drill |
+| Interviews | Scenarios, mock interviews, betting games, a 226-question bank, a timed drill |
 | Practice | Study plans, formula sheet, glossary |
 
 ## Where to start
@@ -50,6 +50,8 @@ src/          page sources in Markdown
 code/         the Python programs shown on the pages
 pages/        built pages served by the site, plus question and search data
 build.py      builds src/ into pages/ and inserts each program's real output
+speak.py      turns a formula into plain words
+notation.py   what each symbol means on each page, and notes for the main formulas
 flow.py       draws the flow diagrams, sizing each box to its text
 ```
 

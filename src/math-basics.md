@@ -5,7 +5,7 @@ meta: No prior knowledge assumed
 ---
 ## Why this page exists
 
-Most people do not get stuck on statistics. They get stuck on a symbol, such as $\sum$ or $\ln$, and stop reading. There are only about ten of them. Each one is a short way of writing something ordinary.
+Most people do not get stuck on statistics. They get stuck on a symbol, such as $\sum$ or $\ln$, and stop reading. There are only about ten of them. Each one is a short way of writing something ordinary. [How to read the notation](#notation) explains the symbols themselves. This page explains the maths behind them.
 
 :::flow Which maths each part of the site leans on. Click a box.
 n a b 20 20 140 56 | Fractions, powers | percentages | Used everywhere. Percentages against percentage points is the commonest slip.
@@ -168,24 +168,6 @@ Score     = 30 x 0.1 + 5 x 2 + 1 x (-3) = 3 + 10 - 3 = 10
 - **Inverse** $A^{-1}$: the matrix that undoes $A$, like 1/5 undoes 5. It does not exist if one column can be built from the others, which is the collinearity problem in regression.
 - **Length of a vector**: $\sqrt{x_1^2 + x_2^2 + \dots}$, Pythagoras in many dimensions.
 - **Cosine similarity**: the dot product divided by both lengths. 1 means the same direction, and 0 unrelated. Embedding search uses it, and correlation is the same thing after subtracting the means.
-
-## Greek letters and other symbols
-
-| Symbol | Say | Usually means |
-|---|---|---|
-| $\mu$ | mew | true mean |
-| $\sigma$, $\sigma^2$ | sigma | true standard deviation, variance |
-| $\lambda$ | lambda | a rate, or the strength of a penalty |
-| $\theta$ | theta | any unknown parameter |
-| $\alpha$, $\beta$ | alpha, beta | error rates in testing, coefficients in regression |
-| $\rho$ | row | correlation |
-| $\varepsilon$ | epsilon | random error |
-| $\hat{\ }$ (hat) | hat | estimated from data |
-| $\bar x$ (bar) | x bar | sample average |
-| $\sim$ | is distributed as | |
-| $\propto$ | proportional to | equal except for a constant |
-| $\approx$ | about equal | |
-| $\mid$ | given | |
 
 ## Practice
 

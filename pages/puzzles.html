@@ -2,6 +2,27 @@
 <div class="eb">Probability · 8 of 8</div><h1>Classic puzzles, solved</h1>
 <p class="lead">Twenty puzzles that keep coming back, grouped by the idea that cracks them. Learn the idea, not the answer. Interviewers change the numbers and the story, and the method survives.</p>
 <div class="meta"><span>1 runnable program</span><span>20 puzzles</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">k</span><span>how many of them</span></li>
+<li><span class="tex">n</span><span>the number of items or tries</span></li>
+<li><span class="tex">c</span><span>an unknown cut-off</span></li>
+<li><span class="tex">x</span><span>the unknown we solve for</span></li>
+<li><span class="tex">p</span><span>a chance</span></li>
+<li><span class="tex">r</span><span>a ratio</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">h</span><span>the answer when starting from this state</span></li>
+<li><span class="tex">b</span><span>number of black items</span></li>
+<li><span class="tex">i</span><span>a position</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">F</span><span>the chance of being at or below x</span></li>
+<li><span class="tex">w</span><span>the chance of winning</span></li>
+<li><span class="tex">V</span><span>the value of the game from here</span></li>
+<li><span class="tex">\max</span><span>the largest of</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li></ul></details>
 <h2>How to use this page</h2>
 <p>Read a puzzle, close the answer, and give yourself five minutes with a pen. If you are stuck, read only the group heading, which names the tool. After solving one, change a number and solve it again.</p>
 <figure class="ix flow">
@@ -12,76 +33,100 @@
 <p>9.6. The 4 aces cut the other 48 cards into 5 gaps, all equal on average by symmetry: <span class="tex">48/5 = 9.6</span>. The first ace is at position 10.6 on average. The same argument gives the expected position of any special item.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>2. 50 pairs of socks are in a drawer. You pull out 10 socks at random. How many matching pairs do you expect?</span></summary>
 <div>
-<p>Use one indicator per pair. <span class="tex">P(\text{both socks of a pair drawn}) = \frac{10}{100}\times\frac{9}{99} = \frac{1}{110}</span>. Expected pairs: <span class="tex">50/110 = 0.45</span>.</p></div></details>
+<p>Use one indicator per pair. <span class="tex" data-s="the probability of both socks of a pair drawn equals 10 over 100 times 9 over 99 equals 1 over 110" data-y="P	the probability of what is in the brackets">P(\text{both socks of a pair drawn}) = \frac{10}{100}\times\frac{9}{99} = \frac{1}{110}</span>. Expected pairs: <span class="tex">50/110 = 0.45</span>.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>3. 20 people sit at random around a round table, 10 couples. How many couples sit together, on average?</span></summary>
 <div>
 <p>There are 19 other seats and 2 of them are next to you, so each couple is together with probability <span class="tex">2/19</span>. Expected: <span class="tex">10 \times 2/19 = 1.05</span>.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>4. 100 noodles are in a bowl. You repeatedly pick two free ends at random and tie them, until no ends are left. How many loops do you expect?</span></summary>
 <div>
-<p>With <span class="tex">k</span> noodles (counting tied chains as one) there are <span class="tex">2k</span> ends. After picking one end, <span class="tex">2k-1</span> remain and one of them closes a loop, so the chance is <span class="tex">1/(2k-1)</span>. The total is <span class="tex">\sum_{k=1}^{100} \frac{1}{2k-1} = 3.28</span>. It grows only like <span class="tex">\frac12 \ln n</span>.</p></div></details>
-<details class="qa" data-topic="Puzzles" data-level="3"><summary><span>5. <span class="tex">n</span> points are placed at random on a circle. What is the chance they all lie in some half circle?</span></summary>
+<p>With <span class="tex" data-s="k" data-y="k	how many of them">k</span> noodles (counting tied chains as one) there are <span class="tex" data-s="2 times k" data-y="k	how many of them">2k</span> ends. After picking one end, <span class="tex" data-s="2 times k minus 1" data-y="k	how many of them">2k-1</span> remain and one of them closes a loop, so the chance is <span class="tex" data-s="1 divided by (2 times k minus 1)" data-y="k	how many of them">1/(2k-1)</span>. The total is <span class="tex" data-s="the sum, for k from 1 to 100, of 1 divided by (2 times k minus 1) equals 3.28" data-y="\sum	add up all the terms that follow
+k	how many of them">\sum_{k=1}^{100} \frac{1}{2k-1} = 3.28</span>. It grows only like <span class="tex" data-s="one half times the natural log of n" data-y="\ln	the natural log: which power of e gives this number?
+n	the number of items or tries">\frac12 \ln n</span>.</p></div></details>
+<details class="qa" data-topic="Puzzles" data-level="3"><summary><span>5. <span class="tex" data-s="n" data-y="n	the number of items or tries">n</span> points are placed at random on a circle. What is the chance they all lie in some half circle?</span></summary>
 <div>
-<p><span class="tex">n/2^{n-1}</span>. Give each point the event "all others lie within the half circle clockwise from me". Each has probability <span class="tex">1/2^{n-1}</span>, and at most one can happen at a time, so the probabilities add. For 3 points it is 3/4; for 4 it is 1/2. This turns "or" into a sum because the events exclude each other.</p></div></details>
+<p><span class="tex" data-s="n divided by 2 to the power (n minus 1)" data-y="n	the number of items or tries">n/2^{n-1}</span>. Give each point the event "all others lie within the half circle clockwise from me". Each has probability <span class="tex" data-s="1 divided by 2 to the power (n minus 1)" data-y="n	the number of items or tries">1/2^{n-1}</span>, and at most one can happen at a time, so the probabilities add. For 3 points it is 3/4; for 4 it is 1/2. This turns "or" into a sum because the events exclude each other.</p></div></details>
 <h2>Group 2: states and one-step equations</h2>
 <details class="qa" data-topic="Puzzles" data-level="1"><summary><span>6. How many flips until you see three heads in a row?</span></summary>
 <div>
 <ol start="14">
-<li>Let <span class="tex">E_k</span> be the expected flips to get <span class="tex">k</span> heads in a row. After reaching <span class="tex">k-1</span> in a row you flip once more; half the time you finish, half the time you start over: <span class="tex">E_k = E_{k-1} + 1 + \frac12 E_k</span>, so <span class="tex">E_k = 2E_{k-1} + 2</span>. That gives 2, 6, 14, 30, or <span class="tex">2^{k+1} - 2</span>.</li>
+<li>Let <span class="tex" data-s="E sub k" data-y="E	the long-run average (expected value) of what is in the brackets
+k	how many of them">E_k</span> be the expected flips to get <span class="tex" data-s="k" data-y="k	how many of them">k</span> heads in a row. After reaching <span class="tex" data-s="k minus 1" data-y="k	how many of them">k-1</span> in a row you flip once more; half the time you finish, half the time you start over: <span class="tex" data-s="E sub k equals E sub (k minus 1) plus 1 plus one half times E sub k" data-y="E	the long-run average (expected value) of what is in the brackets
+k	how many of them">E_k = E_{k-1} + 1 + \frac12 E_k</span>, so <span class="tex" data-s="E sub k equals 2 times E sub (k minus 1) plus 2" data-y="E	the long-run average (expected value) of what is in the brackets
+k	how many of them">E_k = 2E_{k-1} + 2</span>. That gives 2, 6, 14, 30, or <span class="tex" data-s="2 to the power (k plus 1) minus 2" data-y="k	how many of them">2^{k+1} - 2</span>.</li>
 </ol></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>7. You flip until HHT or HTT appears. Which is more likely to come first?</span></summary>
 <div>
-<p>HHT, with probability 2/3. Nothing matters until the first H. Then: a second H makes HHT certain (tails must come eventually before any HTT). If instead the next is T: another T gives HTT, an H puts you back at "one H". So <span class="tex">p = \frac12 + \frac12 \cdot \frac12\, p</span>, and <span class="tex">p = 2/3</span>.</p></div></details>
+<p>HHT, with probability 2/3. Nothing matters until the first H. Then: a second H makes HHT certain (tails must come eventually before any HTT). If instead the next is T: another T gives HTT, an H puts you back at "one H". So <span class="tex" data-s="p equals one half plus one half times one half times p" data-y="p	a chance">p = \frac12 + \frac12 \cdot \frac12\, p</span>, and <span class="tex" data-s="p equals 2 divided by 3" data-y="p	a chance">p = 2/3</span>.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>8. Bobo the amoeba either dies, stays as one, splits in two or splits in three, each with probability 1/4, every minute. All descendants act the same way. What is the chance the family dies out?</span></summary>
 <div>
-<p>Let <span class="tex">x</span> be the extinction chance. <span class="tex">x = \frac14(1 + x + x^2 + x^3)</span>, so <span class="tex">x^3 + x^2 - 3x + 1 = 0</span>, which factors as <span class="tex">(x-1)(x^2 + 2x - 1) = 0</span>. The root below 1 is <span class="tex">x = \sqrt2 - 1 \approx 0.414</span>. The smaller root is correct because the mean number of offspring, 1.5, is above 1.</p></div></details>
+<p>Let <span class="tex" data-s="x" data-y="x	the unknown we solve for">x</span> be the extinction chance. <span class="tex" data-s="x equals 1 over 4 times (1 plus x plus x squared plus x cubed)" data-y="x	the unknown we solve for">x = \frac14(1 + x + x^2 + x^3)</span>, so <span class="tex" data-s="x cubed plus x squared minus 3 times x plus 1 equals 0" data-y="x	the unknown we solve for">x^3 + x^2 - 3x + 1 = 0</span>, which factors as <span class="tex" data-s="(x minus 1) times (x squared plus 2 times x minus 1) equals 0" data-y="x	the unknown we solve for">(x-1)(x^2 + 2x - 1) = 0</span>. The root below 1 is <span class="tex" data-s="x equals the square root of 2 minus 1 is about 0.414" data-y="x	the unknown we solve for">x = \sqrt2 - 1 \approx 0.414</span>. The smaller root is correct because the mean number of offspring, 1.5, is above 1.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>9. A miner is trapped with three doors. One leads out in 2 hours. The others return him after 3 and 5 hours. He picks at random each time, with no memory. How long until he is out?</span></summary>
 <div>
-<p><span class="tex">E = \frac13(2) + \frac13(3 + E) + \frac13(5 + E)</span>, so <span class="tex">E = 10</span> hours. If he remembered which doors failed, the answer is smaller: <span class="tex">\frac13(2) + \frac13(3 + \frac12 \cdot 2 + \frac12(5+2)) + \frac13(5 + \frac12\cdot2 + \frac12(3+2)) = 6</span> hours.</p></div></details>
+<p><span class="tex" data-s="E equals one third times (2) plus one third times (3 plus E) plus one third times (5 plus E)" data-y="E	the long-run average (expected value) of what is in the brackets">E = \frac13(2) + \frac13(3 + E) + \frac13(5 + E)</span>, so <span class="tex" data-s="E equals 10" data-y="E	the long-run average (expected value) of what is in the brackets">E = 10</span> hours. If he remembered which doors failed, the answer is smaller: <span class="tex">\frac13(2) + \frac13(3 + \frac12 \cdot 2 + \frac12(5+2)) + \frac13(5 + \frac12\cdot2 + \frac12(3+2)) = 6</span> hours.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="3"><summary><span>10. You roll a die until a 6 comes up. Given that every roll was even, how many rolls do you expect?</span></summary>
 <div>
-<p>1.5, not 3. The tempting answer imagines a die with only 2, 4 and 6. But conditioning on "no odd number appeared" favours short sequences. The chance of finishing at roll <span class="tex">n</span> with all even is <span class="tex">(\frac26)^{n-1}\frac16</span>, which is a geometric with stopping probability <span class="tex">1 - \frac13 = \frac23</span>. Its mean is 3/2.</p></div></details>
+<p>1.5, not 3. The tempting answer imagines a die with only 2, 4 and 6. But conditioning on "no odd number appeared" favours short sequences. The chance of finishing at roll <span class="tex" data-s="n" data-y="n	the number of items or tries">n</span> with all even is <span class="tex" data-s="(2 over 6) to the power (n minus 1) times 1 over 6" data-y="n	the number of items or tries">(\frac26)^{n-1}\frac16</span>, which is a geometric with stopping probability <span class="tex">1 - \frac13 = \frac23</span>. Its mean is 3/2.</p></div></details>
 <h2>Group 3: Bayes and careful wording</h2>
 <details class="qa" data-topic="Puzzles" data-level="1"><summary><span>11. A bag has a fair coin, a two-headed coin and a two-tailed coin. You draw one, flip it, and see heads. What is the chance the other side is also heads?</span></summary>
 <div>
 <p>2/3. There are three heads faces: one on the fair coin and two on the two-headed coin. All are equally likely to be showing, and two have heads behind them.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>12. In a country every family has children until the first girl, then stops. What is the share of girls?</span></summary>
 <div>
-<p>Half. Every birth is a fair coin, whatever the stopping rule, so the total number of boys equals the number of girls on average. Each family has 1 girl and <span class="tex">\sum_{k\ge0} k/2^{k+1} = 1</span> boy on average. No stopping rule can change the share of a fair process, for the same reason that betting systems fail.</p></div></details>
+<p>Half. Every birth is a fair coin, whatever the stopping rule, so the total number of boys equals the number of girls on average. Each family has 1 girl and <span class="tex" data-s="the sum over k is at least 0 of k divided by 2 to the power (k plus 1) equals 1" data-y="\sum	add up all the terms that follow
+k	how many of them">\sum_{k\ge0} k/2^{k+1} = 1</span> boy on average. No stopping rule can change the share of a fair process, for the same reason that betting systems fail.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>13. Two envelopes hold money, one twice as much as the other. You open one and find ₹100. The other has ₹50 or ₹200, so on average ₹125. Should you always switch?</span></summary>
 <div>
 <p>No. The argument assumes that ₹50 and ₹200 are equally likely <em>given</em> that you saw ₹100, for every possible amount. No proper probability distribution of amounts allows that. With a real prior, large amounts are more likely to be the larger envelope. Without a prior, by symmetry switching gains nothing on average.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="3"><summary><span>14. 100 prisoners' numbers are placed in 100 boxes at random. Each prisoner may open 50 boxes. If everyone finds their own number, all go free. No communication after the start. What is the best strategy and its success rate?</span></summary>
 <div>
-<p>About 31%. Each starts at the box with their own number, then goes to the box named by the slip inside, and so on. They succeed exactly when the permutation has no cycle longer than 50. The chance of a cycle of length <span class="tex">k &gt; 50</span> is <span class="tex">1/k</span>, so success is <span class="tex">1 - \sum_{k=51}^{100} \frac1k = 0.312</span>. Opening at random gives <span class="tex">2^{-100}</span>. The strategy makes everyone's successes happen together.</p></div></details>
+<p>About 31%. Each starts at the box with their own number, then goes to the box named by the slip inside, and so on. They succeed exactly when the permutation has no cycle longer than 50. The chance of a cycle of length <span class="tex" data-s="k is more than 50" data-y="k	how many of them">k &gt; 50</span> is <span class="tex" data-s="1 divided by k" data-y="k	how many of them">1/k</span>, so success is <span class="tex" data-s="1 minus the sum, for k from 51 to 100, of 1 over k equals 0.312" data-y="\sum	add up all the terms that follow
+k	how many of them">1 - \sum_{k=51}^{100} \frac1k = 0.312</span>. Opening at random gives <span class="tex">2^{-100}</span>. The strategy makes everyone's successes happen together.</p></div></details>
 <h2>Group 4: strategies, worked backwards</h2>
 <details class="qa" data-topic="Puzzles" data-level="1"><summary><span>15. You roll a die up to three times and may stop at any point, keeping the last value. What is the game worth?</span></summary>
 <div>
 <p>4.67. Work backwards. One roll left is worth 3.5. With two left, keep 4 or more: <span class="tex">\frac12(5) + \frac12(3.5) = 4.25</span>. With three left, keep 5 or more: <span class="tex">\frac13(5.5) + \frac23(4.25) = 4.67</span>.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>16. You draw cards one at a time from 26 red and 26 black. A red pays +1, a black costs 1. You may stop whenever you like. Is the game worth playing?</span></summary>
 <div>
-<p>Yes, about 2.62. You can never lose, because the total over all 52 cards is 0, so playing to the end returns 0 at worst. With <span class="tex">r</span> red and <span class="tex">b</span> black left, the value is <span class="tex">V(r,b) = \max\big(b - r,\ \frac{r}{r+b}[V(r{-}1,b)] + \frac{b}{r+b}[V(r,b{-}1)]\big)</span>, where <span class="tex">b - r</span> is your current score if you stop. Compute it with dynamic programming, as the code below does.</p></div></details>
+<p>Yes, about 2.62. You can never lose, because the total over all 52 cards is 0, so playing to the end returns 0 at worst. With <span class="tex" data-s="r" data-y="r	a ratio">r</span> red and <span class="tex" data-s="b" data-y="b	number of black items">b</span> black left, the value is <span class="tex" data-s="V of r, b equals the largest of (b minus r, r divided by (r plus b) times (V of r minus 1, b) plus b divided by (r plus b) times (V of r, b minus 1))" data-y="V	the value of the game from here
+r	a ratio
+b	number of black items
+\max	the largest of">V(r,b) = \max\big(b - r,\ \frac{r}{r+b}[V(r{-}1,b)] + \frac{b}{r+b}[V(r,b{-}1)]\big)</span>, where <span class="tex" data-s="b minus r" data-y="b	number of black items
+r	a ratio">b - r</span> is your current score if you stop. Compute it with dynamic programming, as the code below does.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>17. You interview 100 candidates one at a time and must accept or reject on the spot. How do you maximise the chance of getting the best?</span></summary>
 <div>
-<p>Reject the first <span class="tex">100/e \approx 37</span>, then take the first one better than all of those. You succeed about 37% of the time. The reasoning: with cut-off <span class="tex">r</span>, success needs the best to be at some position <span class="tex">i &gt; r</span> and the best of the first <span class="tex">i-1</span> to be among the first <span class="tex">r</span>, so <span class="tex">P = \frac{r}{n}\sum_{i=r+1}^{n}\frac{1}{i-1} \approx x\ln(1/x)</span>, largest at <span class="tex">x = 1/e</span>.</p></div></details>
+<p>Reject the first <span class="tex" data-s="100 divided by e is about 37" data-y="e	the fixed number 2.718...">100/e \approx 37</span>, then take the first one better than all of those. You succeed about 37% of the time. The reasoning: with cut-off <span class="tex" data-s="r" data-y="r	a ratio">r</span>, success needs the best to be at some position <span class="tex" data-s="i is more than r" data-y="i	a position
+r	a ratio">i &gt; r</span> and the best of the first <span class="tex" data-s="i minus 1" data-y="i	a position">i-1</span> to be among the first <span class="tex" data-s="r" data-y="r	a ratio">r</span>, so <span class="tex" data-s="P equals r over n times the sum, for i from r plus 1 to n, of 1 divided by (i minus 1) is about x times the natural log of (1 divided by x)" data-y="P	the probability of what is in the brackets
+r	a ratio
+n	the number of items or tries
+\sum	add up all the terms that follow
+i	a position
+x	the unknown we solve for
+\ln	the natural log: which power of e gives this number?">P = \frac{r}{n}\sum_{i=r+1}^{n}\frac{1}{i-1} \approx x\ln(1/x)</span>, largest at <span class="tex" data-s="x equals 1 divided by e" data-y="x	the unknown we solve for
+e	the fixed number 2.718...">x = 1/e</span>.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="2"><summary><span>18. You and an opponent each get a private uniform number on 0 to 1. You may each redraw once, without seeing the other's choice. Higher number wins. What is your strategy?</span></summary>
 <div>
-<p>Redraw below a cut-off <span class="tex">c</span>. In equilibrium, a player holding exactly <span class="tex">c</span> is indifferent. The final value is below <span class="tex">c</span> with probability <span class="tex">c^2</span>, so keeping <span class="tex">c</span> wins with chance <span class="tex">c^2</span>. Redrawing gives you a fresh uniform number, which beats the opponent with chance <span class="tex">\int_0^1 F(x)\,dx</span>, where <span class="tex">F</span> is the distribution of their final value. That equals <span class="tex">1 - E[\text{final}] = 1 - \frac{1 + c - c^2}{2}</span>. Setting <span class="tex">c^2 = \frac{1 - c + c^2}{2}</span> gives <span class="tex">c^2 + c - 1 = 0</span>, so <span class="tex">c = 0.618</span>, the golden ratio.</p></div></details>
+<p>Redraw below a cut-off <span class="tex" data-s="c" data-y="c	an unknown cut-off">c</span>. In equilibrium, a player holding exactly <span class="tex" data-s="c" data-y="c	an unknown cut-off">c</span> is indifferent. The final value is below <span class="tex" data-s="c" data-y="c	an unknown cut-off">c</span> with probability <span class="tex" data-s="c squared" data-y="c	an unknown cut-off">c^2</span>, so keeping <span class="tex" data-s="c" data-y="c	an unknown cut-off">c</span> wins with chance <span class="tex" data-s="c squared" data-y="c	an unknown cut-off">c^2</span>. Redrawing gives you a fresh uniform number, which beats the opponent with chance <span class="tex" data-s="the area from 0 to 1 of F of x" data-y="\textstyle\int	the area under the curve; a sum of very thin slices
+F	the chance of being at or below x
+x	the unknown we solve for">\int_0^1 F(x)\,dx</span>, where <span class="tex" data-s="F" data-y="F	the chance of being at or below x">F</span> is the distribution of their final value. That equals <span class="tex" data-s="1 minus the average of final equals 1 minus (1 plus c minus c squared) divided by 2" data-y="E	the long-run average (expected value) of what is in the brackets
+c	an unknown cut-off">1 - E[\text{final}] = 1 - \frac{1 + c - c^2}{2}</span>. Setting <span class="tex" data-s="c squared equals (1 minus c plus c squared) divided by 2" data-y="c	an unknown cut-off">c^2 = \frac{1 - c + c^2}{2}</span> gives <span class="tex" data-s="c squared plus c minus 1 equals 0" data-y="c	an unknown cut-off">c^2 + c - 1 = 0</span>, so <span class="tex" data-s="c equals 0.618" data-y="c	an unknown cut-off">c = 0.618</span>, the golden ratio.</p></div></details>
 <details class="qa" data-topic="Puzzles" data-level="3"><summary><span>19. Three people are in a duel, in turn. A hits 1/3 of the time, B 1/2, C always. A shoots first, and each acts in their own interest. What should A do?</span></summary>
 <div>
-<p>Miss on purpose. If A kills C, B then shoots at A with a 1/2 chance. If A kills B, C kills A for certain. If A misses, B shoots at C, the bigger threat. Half the time B hits, and A then faces B with the first shot: <span class="tex">\frac13 + \frac23\cdot\frac12 w = w</span>, so <span class="tex">w = 1/2</span>. Otherwise C kills B, and A has one shot at C: 1/3. Total: <span class="tex">\frac12\cdot\frac12 + \frac12\cdot\frac13 = 5/12 \approx 0.417</span>, better than either target.</p></div></details>
-<details class="qa" data-topic="Puzzles" data-level="3"><summary><span>20. You have a biased coin with unknown <span class="tex">p</span>. How do you get a fair flip? How many flips does it take?</span></summary>
+<p>Miss on purpose. If A kills C, B then shoots at A with a 1/2 chance. If A kills B, C kills A for certain. If A misses, B shoots at C, the bigger threat. Half the time B hits, and A then faces B with the first shot: <span class="tex" data-s="one third plus 2 over 3 times one half times w equals w" data-y="w	the chance of winning">\frac13 + \frac23\cdot\frac12 w = w</span>, so <span class="tex" data-s="w equals 1 divided by 2" data-y="w	the chance of winning">w = 1/2</span>. Otherwise C kills B, and A has one shot at C: 1/3. Total: <span class="tex">\frac12\cdot\frac12 + \frac12\cdot\frac13 = 5/12 \approx 0.417</span>, better than either target.</p></div></details>
+<details class="qa" data-topic="Puzzles" data-level="3"><summary><span>20. You have a biased coin with unknown <span class="tex" data-s="p" data-y="p	a chance">p</span>. How do you get a fair flip? How many flips does it take?</span></summary>
 <div>
-<p>Flip twice. HT means heads, TH means tails, and otherwise repeat. HT and TH both have probability <span class="tex">p(1-p)</span>. The expected number of flips is <span class="tex">2/(2p(1-p)) = 1/(p(1-p))</span>, which is 4 for a fair coin and 11.1 for <span class="tex">p = 0.1</span>. This is von Neumann's trick, and it relies on the flips being independent.</p></div></details>
+<p>Flip twice. HT means heads, TH means tails, and otherwise repeat. HT and TH both have probability <span class="tex" data-s="p times (1 minus p)" data-y="p	a chance">p(1-p)</span>. The expected number of flips is <span class="tex" data-s="2 divided by (2 times p times (1 minus p)) equals 1 divided by (p times (1 minus p))" data-y="p	a chance">2/(2p(1-p)) = 1/(p(1-p))</span>, which is 4 for a fair coin and 11.1 for <span class="tex" data-s="p equals 0.1" data-y="p	a chance">p = 0.1</span>. This is von Neumann's trick, and it relies on the flips being independent.</p></div></details>
 <h2>Attacking a puzzle you have never seen</h2>
 <p>This is what to do with your first two minutes. Here is a full example, with the thinking written out.</p>
 <p><strong>"You roll a die repeatedly and add up the numbers. What is the chance that the running total hits exactly 100 at some point?"</strong></p>
 <ol class="walk">
 <li><strong>Restate it.</strong> Totals jump by 1 to 6. Some totals are skipped. Is 100 landed on or jumped over?</li>
 <li><strong>Make it small.</strong> What is the chance of hitting a total of 1? Only by rolling a 1 first: 1/6. A total of 2? Roll a 2, or a 1 and a 1: 1/6 + 1/36 = 7/36.</li>
-<li><strong>Look for a recursion.</strong> To hit <span class="tex">n</span>, you must have been at <span class="tex">n-1</span>, ..., <span class="tex">n-6</span>, and rolled the right number: <span class="tex">h(n) = \frac16[h(n-1) + \dots + h(n-6)]</span>.</li>
-<li><strong>Think about large <span class="tex">n</span>.</strong> The start no longer matters, so <span class="tex">h(n)</span> settles to a constant. What constant?</li>
+<li><strong>Look for a recursion.</strong> To hit <span class="tex" data-s="n" data-y="n	the number of items or tries">n</span>, you must have been at <span class="tex" data-s="n minus 1" data-y="n	the number of items or tries">n-1</span>, ..., <span class="tex" data-s="n minus 6" data-y="n	the number of items or tries">n-6</span>, and rolled the right number: <span class="tex" data-s="h of n equals 1 over 6 times ((h of n minus 1) plus … plus h of n minus 6)" data-y="h	the answer when starting from this state
+n	the number of items or tries">h(n) = \frac16[h(n-1) + \dots + h(n-6)]</span>.</li>
+<li><strong>Think about large <span class="tex" data-s="n" data-y="n	the number of items or tries">n</span>.</strong> The start no longer matters, so <span class="tex" data-s="h of n" data-y="h	the answer when starting from this state
+n	the number of items or tries">h(n)</span> settles to a constant. What constant?</li>
 <li><strong>Use an average.</strong> A roll moves you 3.5 steps on average. So in the long run you land on 1 in every 3.5 totals: 2/7 ≈ 28.6%.</li>
-<li><strong>Check.</strong> <span class="tex">h(6)</span> is 36%, and <span class="tex">h(20)</span> is about 28.6%. The guess holds.</li>
+<li><strong>Check.</strong> <span class="tex" data-s="h of 6" data-y="h	the answer when starting from this state">h(6)</span> is 36%, and <span class="tex" data-s="h of 20" data-y="h	the answer when starting from this state">h(20)</span> is about 28.6%. The guess holds.</li>
 </ol>
 <p>The steps that did the work were "make it small" and "think about large". They work on most puzzles.</p>
 <h3>Five questions to ask when you are stuck</h3>

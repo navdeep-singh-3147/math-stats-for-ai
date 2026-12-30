@@ -15,7 +15,7 @@ Interviewers ask about statistics in four different ways, and most people prepar
 Every topic page here covers all four. The Interviews section then lets you rehearse them.
 
 :::flow The six sections and how they build on each other. Click a box.
-n a b 20 90 110 70 | Get started | 3 pages | The maths you need first, how to structure an answer out loud, and what each type of company tests.
+n a b 20 90 110 70 | Get started | 4 pages | How to read the notation, the maths you need first, how to structure an answer out loud, and what each type of company tests.
 n b t 165 20 130 70 | Probability | 8 pages | Counting, Bayes, random variables, distributions, limit theorems, random processes and puzzles. Everything a quant or ML screen asks.
 n c t 165 160 130 70 | Statistics | 11 pages | Sampling, estimation, intervals, tests, ANOVA, Bayesian inference, several variables at once, regression, count models, time series. Going from data back to the truth.
 n d a 330 90 120 70 | Applied | 7 pages | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation. Where senior interviews spend most of their time.
@@ -86,5 +86,5 @@ You do not need *all* of probability first. Counting, Bayes, random variables, d
 - **Keyboard:** `Ctrl` or `⌘` + `.` toggles the sidebar. The search box finds page titles and headings.
 
 :::tip Where to go next
-If symbols such as $\sum$ or $\ln$ slow you down, start with [The maths you need first](#math-basics). Otherwise read [How to answer out loud](#answer-method), which takes ten minutes and applies to every other page. If your interview is less than two weeks away, go to the [Study plan](#study-plan) and pick the short track.
+If symbols such as $\sum$ or $P(A \mid B)$ slow you down, start with [How to read the notation](#notation), then [The maths you need first](#math-basics). On every page you can click a formula inside the text to see it in words. Otherwise read [How to answer out loud](#answer-method), which takes ten minutes and applies to every other page. If your interview is less than two weeks away, go to the [Study plan](#study-plan) and pick the short track.
 :::

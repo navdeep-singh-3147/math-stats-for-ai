@@ -2,6 +2,26 @@
 <div class="eb">Statistics · 5 of 11</div><h1>Choosing the right test</h1>
 <p class="lead">Given a situation, name the test, its assumptions, and what you would do if they fail. One decision flow, one table, and a worked example for each test that interviews ask about.</p>
 <div class="meta"><span>2 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">\beta</span><span>a coefficient in a regression</span></li>
+<li><span class="tex">y</span><span>the outcome</span></li>
+<li><span class="tex">n</span><span>sample size</span></li>
+<li><span class="tex">p</span><span>a rate or a p-value</span></li>
+<li><span class="tex">\chi</span><span>chi (say "kai"); <span class="tex">\chi^2</span> is a distribution of squared surprises</span></li>
+<li><span class="tex">U</span><span>the Mann-Whitney count of wins</span></li>
+<li><span class="tex">z</span><span>the result in standard errors</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">t</span><span>the difference divided by its standard error</span></li>
+<li><span class="tex">g</span><span>1 if in the group, 0 if not</span></li>
+<li><span class="tex">x</span><span>one observed value</span></li>
+<li><span class="tex">r</span><span>number of rows, or a correlation</span></li>
+<li><span class="tex">c</span><span>number of columns</span></li>
+<li><span class="tex">d</span><span>differences inside pairs</span></li>
+<li><span class="tex">\bar x</span><span>the sample average of our data (x bar)</span></li>
+<li><span class="tex">s</span><span>the sample standard deviation</span></li>
+<li><span class="tex">V</span><span>Cramer's V: strength of a link, 0 to 1</span></li>
+<li><span class="tex">\eta</span><span>eta; <span class="tex">\eta^2</span> is the share of variation explained</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>"You have two groups and want to know if they differ. What test?" is a trap if you answer straight away. The interviewer wants three questions back: what type is the metric, are the groups independent or paired, and what is the independent unit?</p>
 <figure class="ix flow">
@@ -128,13 +148,19 @@ p90 latency, permutation        : B - A = 46 ms, p = 0.0440</code></pre>
 <p><strong>Permutation (6).</strong> No formula was needed for a percentile. If the version label did not matter, shuffling labels would often give a gap this large. Count how often it does.</p>
 <h3>Chi-square by hand</h3>
 <div class="texd">\chi^2 = \sum \frac{(\text{observed} - \text{expected})^2}{\text{expected}} \qquad \text{expected} = \frac{\text{row total} \times \text{column total}}{\text{grand total}}</div>
+<div class="rd">
+<p><b>In words</b> For each cell, take the gap between what you saw and what you expected, square it, and divide by what you expected. Then add up the cells.</p>
+<ul>
+<li><span class="tex">\chi</span> chi (say "kai"); <span class="tex">\chi^2</span> is a distribution of squared surprises</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li></ul>
+<p><b>Example</b> Saw 60, expected 50: 100 / 50 = 2 from this cell.</p></div>
 <pre data-lang="text" data-file="Example: is this die fair? 60 rolls: 5, 8, 9, 8, 10, 20"><code>Expected 10 each.
 (25 + 4 + 1 + 4 + 0 + 100) / 10 = 13.4
 Degrees of freedom = 6 - 1 = 5.   Critical value at 5% = 11.07
 13.4 &gt; 11.07, so reject fairness (p ≈ 0.02). The sixes drive it.</code></pre>
 <p>Degrees of freedom for a table are (rows − 1)(columns − 1): how many cells you can fill freely once the totals are fixed.</p>
 <h2>Mann-Whitney is not "a t-test for skewed data"</h2>
-<p>It tests whether a random value from B tends to exceed a random value from A. It is not a test of means, nor strictly of medians. For revenue the business cares about the <strong>mean</strong>, because the mean times users is money. A variant can win on ranks and lose money by dropping a few big orders. For revenue with large <span class="tex">n</span>, use Welch's t-test on the mean, perhaps with capped values. For satisfaction scores or latencies, where the typical experience matters, ranks or percentiles make sense.</p>
+<p>It tests whether a random value from B tends to exceed a random value from A. It is not a test of means, nor strictly of medians. For revenue the business cares about the <strong>mean</strong>, because the mean times users is money. A variant can win on ranks and lose money by dropping a few big orders. For revenue with large <span class="tex" data-s="n" data-y="n	sample size">n</span>, use Welch's t-test on the mean, perhaps with capped values. For satisfaction scores or latencies, where the typical experience matters, ranks or percentiles make sense.</p>
 <div class="say"><h4>Say it in the interview: "t-test or z-test?"</h4>
 <p>"They ask the same question. The z-test assumes we know the true standard deviation; the t-test accounts for estimating it from the data, so its tails are heavier. For small samples that matters. With thousands of users they give the same answer, so I'd use Welch's t-test by default. For conversion rates I'd use the two-proportion z-test, because there the variance follows from the rate itself."</p></div>
 <h2>Worked by hand</h2>
@@ -202,7 +228,7 @@ Degrees of freedom = 6 - 1 = 5.   Critical value at 5% = 11.07
 </table>
 <h3>Paired t-test by hand</h3>
 <p>Using the five page-load drops from the <a href="#intervals">Intervals</a> page: mean 40 ms, standard error 7.07.</p>
-<p><span class="tex">t = 40/7.07 = 5.66</span> with 4 degrees of freedom, so <span class="tex">p = 0.005</span>. A clear improvement, from five users, because each was their own control.</p>
+<p><span class="tex" data-s="t equals 40 divided by 7.07 equals 5.66" data-y="t	the difference divided by its standard error">t = 40/7.07 = 5.66</span> with 4 degrees of freedom, so <span class="tex" data-s="p equals 0.005" data-y="p	a rate or a p-value">p = 0.005</span>. A clear improvement, from five users, because each was their own control.</p>
 <h3>Chi-square by hand</h3>
 <p><strong>Does the plan chosen depend on the channel?</strong></p>
 <table class="stack">
@@ -240,7 +266,7 @@ Degrees of freedom = 6 - 1 = 5.   Critical value at 5% = 11.07
 <li><strong>Compare each cell</strong>: (70−60)²/60 = 1.67, (30−40)²/40 = 2.5, (50−60)²/60 = 1.67, (50−40)²/40 = 2.5.</li>
 <li><strong>Add</strong>: 8.33.</li>
 <li><strong>Degrees of freedom</strong>: (2−1)(2−1) = 1. The 5% cut-off is 3.84.</li>
-<li><strong>Conclude</strong>: 8.33 is well above, <span class="tex">p = 0.004</span>. Channel and plan are related: referred users pay more often.</li>
+<li><strong>Conclude</strong>: 8.33 is well above, <span class="tex" data-s="p equals 0.004" data-y="p	a rate or a p-value">p = 0.004</span>. Channel and plan are related: referred users pay more often.</li>
 </ol>
 <h3>Mann-Whitney by hand</h3>
 <p>Ratings from group A: 3, 4, 6. From group B: 5, 7, 8. Do B's ratings tend to be higher?</p>
@@ -252,7 +278,7 @@ Wins for B: 8 of 9 pairs = 89%
 By luck alone, how often would 8 or 9 wins occur, for either side?  4 of the 20 arrangements: p = 0.20</code></pre>
 <p>The <em>effect</em> looks strong and the <em>evidence</em> is weak. Three against three is too few. Report both numbers.</p>
 <h3>When two tests disagree</h3>
-<p>A t-test gives <span class="tex">p = 0.30</span> and Mann-Whitney gives <span class="tex">p = 0.01</span> on revenue per user. Which one is right? Both are. They answer different questions. The typical user spends more (ranks), but the average is not clearly higher, because a few large orders make it noisy. If the decision is about money, the mean is what matters. Look at what those few large orders are doing.</p>
+<p>A t-test gives <span class="tex" data-s="p equals 0.30" data-y="p	a rate or a p-value">p = 0.30</span> and Mann-Whitney gives <span class="tex" data-s="p equals 0.01" data-y="p	a rate or a p-value">p = 0.01</span> on revenue per user. Which one is right? Both are. They answer different questions. The typical user spends more (ranks), but the average is not clearly higher, because a few large orders make it noisy. If the decision is about money, the mean is what matters. Look at what those few large orders are doing.</p>
 <h2>Going deeper</h2>
 <h3>Nearly every test is a regression</h3>
 <p>Seeing this replaces a list to memorise with one idea.</p>
@@ -267,33 +293,40 @@ By luck alone, how often would 8 or 9 wins occur, for either side?  4 of the 20 
 <tbody>
 <tr>
 <td>One-sample t</td>
-<td><span class="tex">y = \beta_0</span></td>
-<td><span class="tex">\beta_0 = 0</span></td>
+<td><span class="tex" data-s="y equals beta 0" data-y="y	the outcome
+\beta	a coefficient in a regression">y = \beta_0</span></td>
+<td><span class="tex" data-s="beta 0 equals 0" data-y="\beta	a coefficient in a regression">\beta_0 = 0</span></td>
 </tr>
 <tr>
 <td>Two-sample t</td>
-<td><span class="tex">y = \beta_0 + \beta_1\,\text{group}</span></td>
-<td><span class="tex">\beta_1 = 0</span></td>
+<td><span class="tex" data-s="y equals beta 0 plus beta 1 group" data-y="y	the outcome
+\beta	a coefficient in a regression">y = \beta_0 + \beta_1\,\text{group}</span></td>
+<td><span class="tex" data-s="beta 1 equals 0" data-y="\beta	a coefficient in a regression">\beta_1 = 0</span></td>
 </tr>
 <tr>
 <td>Paired t</td>
-<td><span class="tex">(y_2 - y_1) = \beta_0</span></td>
-<td><span class="tex">\beta_0 = 0</span></td>
+<td><span class="tex" data-s="(y 2 minus y 1) equals beta 0" data-y="y	the outcome
+\beta	a coefficient in a regression">(y_2 - y_1) = \beta_0</span></td>
+<td><span class="tex" data-s="beta 0 equals 0" data-y="\beta	a coefficient in a regression">\beta_0 = 0</span></td>
 </tr>
 <tr>
 <td>ANOVA</td>
-<td><span class="tex">y = \beta_0 + \beta_1 g_1 + \beta_2 g_2</span></td>
-<td>all <span class="tex">\beta = 0</span> (F test)</td>
+<td><span class="tex" data-s="y equals beta 0 plus beta 1 times g 1 plus beta 2 times g 2" data-y="y	the outcome
+\beta	a coefficient in a regression
+g	1 if in the group, 0 if not">y = \beta_0 + \beta_1 g_1 + \beta_2 g_2</span></td>
+<td>all <span class="tex" data-s="beta equals 0" data-y="\beta	a coefficient in a regression">\beta = 0</span> (F test)</td>
 </tr>
 <tr>
 <td>Correlation</td>
-<td><span class="tex">y = \beta_0 + \beta_1 x</span>, standardised</td>
-<td><span class="tex">\beta_1 = 0</span></td>
+<td><span class="tex" data-s="y equals beta 0 plus beta 1 times x" data-y="y	the outcome
+\beta	a coefficient in a regression
+x	one observed value">y = \beta_0 + \beta_1 x</span>, standardised</td>
+<td><span class="tex" data-s="beta 1 equals 0" data-y="\beta	a coefficient in a regression">\beta_1 = 0</span></td>
 </tr>
 <tr>
 <td>Mann-Whitney</td>
-<td>the same, on <span class="tex">\text{rank}(y)</span></td>
-<td><span class="tex">\beta_1 = 0</span>, approximately</td>
+<td>the same, on <span class="tex" data-s="rank (y)" data-y="y	the outcome">\text{rank}(y)</span></td>
+<td><span class="tex" data-s="beta 1 equals 0" data-y="\beta	a coefficient in a regression">\beta_1 = 0</span>, approximately</td>
 </tr>
 <tr>
 <td>Chi-square</td>
@@ -320,9 +353,11 @@ equal sizes, equal spread                 5.2%    4.8%
 small group has 3x the spread            33.5%    5.1%
 large group has 3x the spread             0.0%    5.1%</code></pre>
 <h3>Mann-Whitney and AUC are the same number</h3>
-<p><span class="tex">U/(n_1 n_2)</span> is the share of pairs in which a value from group 1 exceeds one from group 2. That is the AUC of using the value to classify the group. So "AUC = 0.62" and "a random treated user beats a random control user 62% of the time" say the same thing, and a test of AUC = 0.5 is a Mann-Whitney test.</p>
+<p><span class="tex" data-s="U divided by (n 1 times n 2)" data-y="U	the Mann-Whitney count of wins
+n	sample size">U/(n_1 n_2)</span> is the share of pairs in which a value from group 1 exceeds one from group 2. That is the AUC of using the value to classify the group. So "AUC = 0.62" and "a random treated user beats a random control user 62% of the time" say the same thing, and a test of AUC = 0.5 is a Mann-Whitney test.</p>
 <h3>Degrees of freedom, understood</h3>
-<p>Think of data as an arrow in <span class="tex">n</span>-dimensional space. Fitting a mean fixes its component in one direction. The residuals live in the remaining <span class="tex">n-1</span> dimensions. Under normality, the squared length of the residual part is chi-square with that many degrees of freedom, and it is independent of the fitted part. Those two facts are all the t-test needs. In a table with fixed margins, <span class="tex">(r-1)(c-1)</span> counts the free dimensions in the same way.</p>
+<p>Think of data as an arrow in <span class="tex" data-s="n" data-y="n	sample size">n</span>-dimensional space. Fitting a mean fixes its component in one direction. The residuals live in the remaining <span class="tex" data-s="n minus 1" data-y="n	sample size">n-1</span> dimensions. Under normality, the squared length of the residual part is chi-square with that many degrees of freedom, and it is independent of the fitted part. Those two facts are all the t-test needs. In a table with fixed margins, <span class="tex" data-s="(r minus 1) times (c minus 1)" data-y="r	number of rows, or a correlation
+c	number of columns">(r-1)(c-1)</span> counts the free dimensions in the same way.</p>
 <h3>Effect sizes to report beside the p-value</h3>
 <table class="stack">
 <thead>
@@ -335,7 +370,9 @@ large group has 3x the spread             0.0%    5.1%</code></pre>
 <tbody>
 <tr>
 <td>Two means</td>
-<td>Cohen's <span class="tex">d = (\bar x_1-\bar x_2)/s</span></td>
+<td>Cohen's <span class="tex" data-s="d equals (x bar 1 minus x bar 2) divided by s" data-y="d	differences inside pairs
+\bar x	the sample average of our data (x bar)
+s	the sample standard deviation">d = (\bar x_1-\bar x_2)/s</span></td>
 <td>0.2 small, 0.5 medium, 0.8 large</td>
 </tr>
 <tr>
@@ -345,18 +382,19 @@ large group has 3x the spread             0.0%    5.1%</code></pre>
 </tr>
 <tr>
 <td>Association in a table</td>
-<td>Cramér's <span class="tex">V</span></td>
+<td>Cramér's <span class="tex" data-s="V" data-y="V	Cramer&#x27;s V: strength of a link, 0 to 1">V</span></td>
 <td>0 to 1</td>
 </tr>
 <tr>
 <td>Ranks</td>
-<td><span class="tex">U/(n_1n_2)</span></td>
+<td><span class="tex" data-s="U divided by (n 1 times n 2)" data-y="U	the Mann-Whitney count of wins
+n	sample size">U/(n_1n_2)</span></td>
 <td>0.5 means none</td>
 </tr>
 <tr>
 <td>ANOVA</td>
-<td><span class="tex">\eta^2</span>, share of variance explained</td>
-<td>Like <span class="tex">R^2</span></td>
+<td><span class="tex" data-s="eta squared" data-y="\eta	eta; $\eta^2$ is the share of variation explained">\eta^2</span>, share of variance explained</td>
+<td>Like <span class="tex" data-s="R squared">R^2</span></td>
 </tr>
 </tbody>
 </table>
@@ -377,7 +415,8 @@ A headline says "halves the risk". Both are true. Report both.</code></pre>
 <p>Paired, because the same people answer twice: a paired t-test on the differences, or Wilcoxon signed-rank if you prefer ranks. Then point out the larger issue: there is no control group, so any change over time is mixed in, and those who answered twice may not be typical.</p></div></details>
 <details class="qa" data-topic="Choosing tests" data-level="2"><summary><span>When would a chi-square test and a two-proportion z-test disagree?</span></summary>
 <div>
-<p>For a 2 by 2 table without continuity correction, they do not: <span class="tex">\chi^2 = z^2</span> and the p-values are identical. The z-test also gives a direction and an interval, while chi-square extends to more categories.</p></div></details>
+<p>For a 2 by 2 table without continuity correction, they do not: <span class="tex" data-s="chi squared equals z squared" data-y="\chi	chi (say &quot;kai&quot;); $\chi^2$ is a distribution of squared surprises
+z	the result in standard errors">\chi^2 = z^2</span> and the p-values are identical. The z-test also gives a direction and an interval, while chi-square extends to more categories.</p></div></details>
 <details class="qa" data-topic="Choosing tests" data-level="2"><summary><span>Your metric is average clicks per session, and users have many sessions. Randomised by user. Which test?</span></summary>
 <div>
 <p>Not a t-test on sessions, because sessions from one user are correlated. Either compute one number per user and test those, which changes the metric's meaning a little, or keep the ratio (total clicks over total sessions) and get its variance with the delta method or a user-level bootstrap.</p></div></details>

@@ -2,11 +2,49 @@
 <div class="eb">Applied · 5 of 7</div><h1>Statistics for machine learning</h1>
 <p class="lead">The statistical ideas inside every model you train and evaluate: why models overfit, what each metric really estimates, whether a probability can be trusted, how uncertain a test score is, and how to notice that the world has changed.</p>
 <div class="meta"><span>4 runnable programs</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">P</span><span>the probability of</span></li>
+<li><span class="tex">p</span><span>the predicted probability, or the true distribution</span></li>
+<li><span class="tex">q</span><span>a second distribution, the approximation</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">x</span><span>the input</span></li>
+<li><span class="tex">n</span><span>number of rows</span></li>
+<li><span class="tex">\lambda</span><span>the strength of a penalty</span></li>
+<li><span class="tex">X</span><span>the input</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">\hat f</span><span>the trained model</span></li>
+<li><span class="tex">H</span><span>entropy: how uncertain a distribution is</span></li>
+<li><span class="tex">Y</span><span>the label</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">\rho</span><span>the correlation between models</span></li>
+<li><span class="tex">C</span><span>a cost</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">\log</span><span>the log: which power gives this number?</span></li>
+<li><span class="tex">B</span><span>number of models averaged</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">y</span><span>the true value</span></li>
+<li><span class="tex">f</span><span>the true relationship</span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\pi</span><span>the share of positives, or a policy, depending on the sentence</span></li>
+<li><span class="tex">\hat\beta</span><span>the coefficient estimated from data</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Your classifier has an AUC of 0.95, and the fraud team says 9 out of 10 alerts are wrong. Both are true. If you can explain why without notes, you understand prevalence, thresholds and precision, which is what the question tests.</p>
 <h2>Bias, variance and overfitting</h2>
-<p>Imagine training the same model on many different samples of the same size. For one input <span class="tex">x</span>:</p>
+<p>Imagine training the same model on many different samples of the same size. For one input <span class="tex" data-s="x" data-y="x	the input">x</span>:</p>
 <div class="texd">E\big[(y - \hat f(x))^2\big] = \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\mathrm{Var}(\hat f(x))}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}</div>
+<div class="rd">
+<p><b>In words</b> The average squared error of a model has three parts: being wrong on average, changing with the training data, and noise nobody can predict.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">y</span> the true value</li>
+<li><span class="tex">\hat f</span> the trained model</li>
+<li><span class="tex">x</span> the input</li>
+<li><span class="tex">f</span> the true relationship</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li></ul>
+<p><b>Example</b> Bias 2, variance 3, noise 1: 4 + 3 + 1 = 8.</p></div>
 <p><strong>Bias</strong>: the average prediction misses the truth, because the model is too simple. <strong>Variance</strong>: predictions jump around with the training sample, because the model is too flexible. <strong>Noise</strong>: cannot be reduced by any model.</p>
 <pre data-lang="python" data-file="biasvar.py"><code>import numpy as np
 from sklearn.tree import DecisionTreeRegressor
@@ -74,22 +112,25 @@ forest of 100 deep trees       0.001     0.076           0.237</code></pre>
 <tbody>
 <tr>
 <td>Recall (sensitivity, TPR)</td>
-<td><span class="tex">P(\text{flagged} \mid \text{positive})</span></td>
+<td><span class="tex" data-s="the probability of flagged given positive" data-y="P	the probability of
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(\text{flagged} \mid \text{positive})</span></td>
 <td>No</td>
 </tr>
 <tr>
 <td>False positive rate</td>
-<td><span class="tex">P(\text{flagged} \mid \text{negative})</span></td>
+<td><span class="tex" data-s="the probability of flagged given negative" data-y="P	the probability of
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(\text{flagged} \mid \text{negative})</span></td>
 <td>No</td>
 </tr>
 <tr>
 <td>Precision</td>
-<td><span class="tex">P(\text{positive} \mid \text{flagged})</span></td>
+<td><span class="tex" data-s="the probability of positive given flagged" data-y="P	the probability of
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(\text{positive} \mid \text{flagged})</span></td>
 <td><strong>Yes</strong></td>
 </tr>
 <tr>
 <td>AUC</td>
-<td><span class="tex">P(\text{score of a random positive} &gt; \text{score of a random negative})</span></td>
+<td><span class="tex" data-s="the probability of score of a random positive is more than score of a random negative" data-y="P	the probability of">P(\text{score of a random positive} &gt; \text{score of a random negative})</span></td>
 <td>No</td>
 </tr>
 </tbody>
@@ -104,8 +145,14 @@ Precision     400 / 4,380      = 9.1%      so 9 of 10 alerts are wrong
 AUC can still be 0.95. It never looks at prevalence.</code></pre>
 <p>For rare positives, look at the <strong>precision-recall</strong> curve and at precision among the number of alerts the team can handle. A random classifier has a PR-AUC equal to the prevalence, so 0.30 is excellent when prevalence is 0.5%.</p>
 <h3>Choosing the threshold</h3>
-<p>If a missed fraud costs <span class="tex">C_{FN}</span> and a false alarm costs <span class="tex">C_{FP}</span>, flag when the calibrated probability exceeds</p>
+<p>If a missed fraud costs <span class="tex" data-s="C FN" data-y="C	a cost">C_{FN}</span> and a false alarm costs <span class="tex" data-s="C FP" data-y="C	a cost">C_{FP}</span>, flag when the calibrated probability exceeds</p>
 <div class="texd">p^* = \frac{C_{FP}}{C_{FP} + C_{FN}}</div>
+<div class="rd">
+<p><b>In words</b> Act when the probability is above the cost of a false alarm divided by the total of both costs.</p>
+<ul>
+<li><span class="tex">p</span> the predicted probability, or the true distribution</li>
+<li><span class="tex">C</span> a cost</li></ul>
+<p><b>Example</b> False alarm ₹10, missed fraud ₹90: act above 10/100 = 10%.</p></div>
 <p>With a ₹50 review cost and an average loss of ₹4,000 per missed fraud, the threshold is <span class="tex">50/4050 = 1.2\%</span>, far below 0.5. The formula assumes the probabilities are honest, which brings us to calibration.</p>
 <h2>Calibration: do the probabilities mean anything?</h2>
 <p>A model is <strong>calibrated</strong> if, among cases given a 70% probability, about 70% are positive. AUC does not check this: square every score and AUC stays the same.</p>
@@ -156,23 +203,37 @@ temperature T=2.47   AUC 0.770   Brier 0.171   log loss 0.514   ECE 0.006</code>
 <tbody>
 <tr>
 <td>Entropy</td>
-<td><span class="tex">H(p) = -\sum p\log p</span></td>
+<td><span class="tex" data-s="the entropy of p equals minus the sum of p times the log of p" data-y="H	entropy: how uncertain a distribution is
+p	the predicted probability, or the true distribution
+\sum	add up all the terms that follow
+\log	the log: which power gives this number?">H(p) = -\sum p\log p</span></td>
 <td>Average surprise; the fewest bits per outcome</td>
 </tr>
 <tr>
 <td>Cross-entropy</td>
-<td><span class="tex">H(p,q) = -\sum p\log q</span></td>
-<td>Average surprise if you believe <span class="tex">q</span> but reality is <span class="tex">p</span></td>
+<td><span class="tex" data-s="the entropy of p, q equals minus the sum of p times the log of q" data-y="H	entropy: how uncertain a distribution is
+p	the predicted probability, or the true distribution
+q	a second distribution, the approximation
+\sum	add up all the terms that follow
+\log	the log: which power gives this number?">H(p,q) = -\sum p\log q</span></td>
+<td>Average surprise if you believe <span class="tex" data-s="q" data-y="q	a second distribution, the approximation">q</span> but reality is <span class="tex" data-s="p" data-y="p	the predicted probability, or the true distribution">p</span></td>
 </tr>
 <tr>
 <td>KL divergence</td>
-<td><span class="tex">\sum p\log\frac{p}{q} = H(p,q) - H(p)</span></td>
-<td>The extra cost of believing <span class="tex">q</span>. Never negative, not symmetric</td>
+<td><span class="tex" data-s="the sum of p times the log of p over q equals (the entropy of p, q) minus the entropy of p" data-y="\sum	add up all the terms that follow
+p	the predicted probability, or the true distribution
+\log	the log: which power gives this number?
+q	a second distribution, the approximation
+H	entropy: how uncertain a distribution is">\sum p\log\frac{p}{q} = H(p,q) - H(p)</span></td>
+<td>The extra cost of believing <span class="tex" data-s="q" data-y="q	a second distribution, the approximation">q</span>. Never negative, not symmetric</td>
 </tr>
 <tr>
 <td>Mutual information</td>
-<td><span class="tex">H(Y) - H(Y \mid X)</span></td>
-<td>How much knowing <span class="tex">X</span> reduces uncertainty about <span class="tex">Y</span></td>
+<td><span class="tex" data-s="the entropy of Y minus the entropy of Y given X" data-y="H	entropy: how uncertain a distribution is
+Y	the label
+\mid	&quot;given&quot;: only look at cases where the right side is true
+X	the input">H(Y) - H(Y \mid X)</span></td>
+<td>How much knowing <span class="tex" data-s="X" data-y="X	the input">X</span> reduces uncertainty about <span class="tex" data-s="Y" data-y="Y	the label">Y</span></td>
 </tr>
 </tbody>
 </table>
@@ -182,7 +243,9 @@ Split on "contract type":
   Yearly:  40 customers,  5 churn (12.5%) entropy 0.544
 After the split: 0.6 x 0.811 + 0.4 x 0.544 = 0.704
 Information gain = 1 - 0.704 = 0.296 bits. The tree picks the split with the largest gain.</code></pre>
-<p><strong>Forward or reverse KL?</strong> Minimising <span class="tex">KL(p \| q)</span> makes <span class="tex">q</span> cover everywhere <span class="tex">p</span> has mass (this is maximum likelihood). Minimising <span class="tex">KL(q \| p)</span> makes <span class="tex">q</span> settle on one mode, as in variational inference.</p>
+<p><strong>Forward or reverse KL?</strong> Minimising <span class="tex" data-s="the KL distance from p to q" data-y="p	the predicted probability, or the true distribution
+q	a second distribution, the approximation">KL(p \| q)</span> makes <span class="tex" data-s="q" data-y="q	a second distribution, the approximation">q</span> cover everywhere <span class="tex" data-s="p" data-y="p	the predicted probability, or the true distribution">p</span> has mass (this is maximum likelihood). Minimising <span class="tex" data-s="the KL distance from q to p" data-y="q	a second distribution, the approximation
+p	the predicted probability, or the true distribution">KL(q \| p)</span> makes <span class="tex" data-s="q" data-y="q	a second distribution, the approximation">q</span> settle on one mode, as in variational inference.</p>
 <h2>Drift: has the world changed?</h2>
 <table class="stack">
 <thead>
@@ -196,25 +259,31 @@ Information gain = 1 - 0.704 = 0.296 bits. The tree picks the split with the lar
 <tbody>
 <tr>
 <td>Covariate shift</td>
-<td><span class="tex">P(X)</span></td>
+<td><span class="tex" data-s="the probability of X" data-y="P	the probability of
+X	the input">P(X)</span></td>
 <td>A new city launches</td>
 <td>Feature distributions</td>
 </tr>
 <tr>
 <td>Label shift</td>
-<td><span class="tex">P(Y)</span></td>
+<td><span class="tex" data-s="the probability of Y" data-y="P	the probability of
+Y	the label">P(Y)</span></td>
 <td>Fraud doubles in the festive season</td>
 <td>Prediction rates, labels</td>
 </tr>
 <tr>
 <td>Concept drift</td>
-<td><span class="tex">P(Y \mid X)</span></td>
+<td><span class="tex" data-s="the probability of Y given X" data-y="P	the probability of
+Y	the label
+\mid	&quot;given&quot;: only look at cases where the right side is true
+X	the input">P(Y \mid X)</span></td>
 <td>Fraudsters change tactics</td>
 <td>Performance on fresh labels only</td>
 </tr>
 </tbody>
 </table>
-<p>The <strong>population stability index</strong> (PSI) sums <span class="tex">(a_i - e_i)\ln(a_i/e_i)</span> over bins. Common rules of thumb read below 0.1 as stable and above 0.25 as a real shift.</p>
+<p>The <strong>population stability index</strong> (PSI) sums <span class="tex" data-s="(a sub i minus e sub i) times the natural log of (a sub i divided by e sub i)" data-y="e	the fixed number 2.718...
+\ln	the natural log: which power of e gives this number?">(a_i - e_i)\ln(a_i/e_i)</span> over bins. Common rules of thumb read below 0.1 as stable and above 0.25 as a real shift.</p>
 <pre data-lang="python" data-file="drift.py"><code>import numpy as np
 from scipy import stats
 rng = np.random.default_rng(47)
@@ -359,9 +428,13 @@ AUC = 5 wins out of 6 pairs = 0.83</code></pre>
 <p>PSI = 0.063, below 0.1. A small shift: note it, and do not retrain because of it alone.</p>
 <h2>Going deeper</h2>
 <h3>Deriving the bias-variance decomposition</h3>
-<p>Let <span class="tex">\bar f(x) = E[\hat f(x)]</span>. Write <span class="tex">y - \hat f = (y - f) + (f - \bar f) + (\bar f - \hat f)</span>, square it, and take expectations. The three cross terms vanish: the noise has mean zero and is independent of the training set, and <span class="tex">\hat f - \bar f</span> has mean zero by definition. What is left is noise + bias² + variance. This tidy sum is special to squared error. For 0-1 loss the parts interact, and more variance can even <em>reduce</em> the error where the average prediction is on the wrong side.</p>
+<p>Let <span class="tex" data-s="f bar times (x) equals the average of f hat at x" data-y="x	the input
+E	the long-run average (expected value) of what is in the brackets
+\hat f	the trained model">\bar f(x) = E[\hat f(x)]</span>. Write <span class="tex" data-s="y minus f hat equals (y minus f) plus (f minus f bar) plus (f bar minus f hat)" data-y="y	the true value
+\hat f	the trained model
+f	the true relationship">y - \hat f = (y - f) + (f - \bar f) + (\bar f - \hat f)</span>, square it, and take expectations. The three cross terms vanish: the noise has mean zero and is independent of the training set, and <span class="tex" data-s="f hat minus f bar" data-y="\hat f	the trained model">\hat f - \bar f</span> has mean zero by definition. What is left is noise + bias² + variance. This tidy sum is special to squared error. For 0-1 loss the parts interact, and more variance can even <em>reduce</em> the error where the average prediction is on the wrong side.</p>
 <h3>AUC equals a probability: the proof, and its standard error</h3>
-<p>The ROC curve plots TPR against FPR. The area is <span class="tex">\int TPR\,d(FPR)</span>: as the threshold passes the score <span class="tex">s</span> of a random negative, TPR is the chance that a random positive scores above <span class="tex">s</span>. Averaging over negatives gives <span class="tex">P(S^+ &gt; S^-)</span>. Ties count one half.</p>
+<p>The ROC curve plots TPR against FPR. The area is <span class="tex" data-s="the area under the curve of TPR against FPR" data-y="\textstyle\int	the area under the curve; a sum of very thin slices">\int TPR\,d(FPR)</span>: as the threshold passes the score <span class="tex" data-s="s">s</span> of a random negative, TPR is the chance that a random positive scores above <span class="tex" data-s="s">s</span>. Averaging over negatives gives <span class="tex" data-s="the probability of S to the power (plus) is more than S to the power (minus)" data-y="P	the probability of">P(S^+ &gt; S^-)</span>. Ties count one half.</p>
 <p>An approximate standard error (Hanley-McNeil) shows what drives the precision: mostly the <strong>smaller class</strong>.</p>
 <pre data-lang="python" data-file="auc_se.py"><code>import numpy as np
 from scipy import stats
@@ -383,14 +456,20 @@ for pos, neg in ((50, 950), (50, 100_000), (500, 9_500)):
 <h3>Thresholds with limited capacity</h3>
 <p>If reviewers can handle 200 cases a day, the cost formula no longer applies. Rank by <strong>expected value saved</strong> (probability × amount) and take the top 200. Ranking by probability alone sends reviewers to many small, certain frauds and misses the large, likely ones.</p>
 <h3>Learning curves and extrapolation</h3>
-<p>Validation error often follows <span class="tex">a + b\,n^{-c}</span>. Fit it on subsets of the data and you can forecast what twice the data will buy.</p>
+<p>Validation error often follows <span class="tex" data-s="a plus b times n to the power minus c" data-y="n	number of rows">a + b\,n^{-c}</span>. Fit it on subsets of the data and you can forecast what twice the data will buy.</p>
 <pre data-lang="text" data-file="Example: should we label 50,000 more?"><code>n = 5,000: 14.0%    10,000: 12.0%    20,000: 10.6%    40,000: 9.6%
 Gains per doubling: 2.0, 1.4, 1.0, so each is about 0.7 of the last
 Next doubling (80,000):  9.6 - 0.7 = 8.9%
 Floor if this continues: 9.6 - 0.7/(1 - 0.7) = 7.3%
 If the product needs 5%, more of the same data will not get there. Change the features or the model.</code></pre>
 <h3>Correcting for covariate shift</h3>
-<p>If only <span class="tex">P(X)</span> changed, reweight training rows by <span class="tex">w(x) = p_{new}(x)/p_{old}(x)</span>. You do not need either density: train a classifier to tell old rows from new, and use its odds, <span class="tex">\frac{P(\text{new}\mid x)}{P(\text{old}\mid x)}</span>, scaled by the sample sizes. The AUC of that classifier is itself a good drift alarm: 0.5 means that nothing has changed. If a few weights are huge, the new region was barely seen in training, and no reweighting can invent the missing data.</p>
+<p>If only <span class="tex" data-s="the probability of X" data-y="P	the probability of
+X	the input">P(X)</span> changed, reweight training rows by <span class="tex" data-s="w times (x) equals p new times (x) divided by p old times (x)" data-y="x	the input
+p	the predicted probability, or the true distribution
+n	number of rows
+e	the fixed number 2.718...">w(x) = p_{new}(x)/p_{old}(x)</span>. You do not need either density: train a classifier to tell old rows from new, and use its odds, <span class="tex" data-s="(the probability of new given x) divided by (the probability of old given x)" data-y="P	the probability of
+\mid	&quot;given&quot;: only look at cases where the right side is true
+x	the input">\frac{P(\text{new}\mid x)}{P(\text{old}\mid x)}</span>, scaled by the sample sizes. The AUC of that classifier is itself a good drift alarm: 0.5 means that nothing has changed. If a few weights are huge, the new region was barely seen in training, and no reweighting can invent the missing data.</p>
 <h3>Double descent</h3>
 <p>As parameters increase, test error falls, rises to a peak near the point where the model can just fit the training data exactly, then <strong>falls again</strong>. At the peak there is only one way to fit the data, and it is erratic. Beyond it there are many, and gradient descent tends to find a smooth one. The classical U-shaped curve is the left part of a longer story. Regularisation tuned well largely removes the peak.</p>
 <h2>Traps</h2>
@@ -406,19 +485,29 @@ If the product needs 5%, more of the same data will not get there. Change the fe
 <p>0.5 means it ranks no better than chance. 0.2 means it ranks <em>worse</em> than chance, consistently, so flipping the score gives 0.8. In practice, 0.2 suggests that labels were swapped or that a relationship reversed between training and test.</p></div></details>
 <details class="qa" data-topic="ML statistics" data-level="2"><summary><span>Explain bagging through the variance of an average.</span></summary>
 <div>
-<p>Averaging <span class="tex">B</span> trees, each with variance <span class="tex">\sigma^2</span> and pairwise correlation <span class="tex">\rho</span>, gives variance <span class="tex">\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2</span>. More trees remove only the second term. Random forests also lower <span class="tex">\rho</span> by trying a random subset of features at each split. Bias stays that of one tree, so the trees are grown deep.</p></div></details>
+<p>Averaging <span class="tex" data-s="B" data-y="B	number of models averaged">B</span> trees, each with variance <span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span> and pairwise correlation <span class="tex" data-s="rho" data-y="\rho	the correlation between models">\rho</span>, gives variance <span class="tex" data-s="rho times sigma squared plus (1 minus rho) divided by B times sigma squared" data-y="\rho	the correlation between models
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+B	number of models averaged">\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2</span>. More trees remove only the second term. Random forests also lower <span class="tex" data-s="rho" data-y="\rho	the correlation between models">\rho</span> by trying a random subset of features at each split. Bias stays that of one tree, so the trees are grown deep.</p></div></details>
 <details class="qa" data-topic="ML statistics" data-level="2"><summary><span>What share of rows is left out of a bootstrap sample? Why is it useful?</span></summary>
 <div>
-<p><span class="tex">(1 - 1/n)^n \to e^{-1} \approx 36.8\%</span>. Those out-of-bag rows act as a validation set for the tree that did not see them, so a random forest gets an honest error estimate with no separate split.</p></div></details>
+<p><span class="tex" data-s="(1 minus 1 divided by n) to the power n goes to e to the power minus 1 is about 36.8%" data-y="n	number of rows
+\to	gets closer and closer to
+e	the fixed number 2.718...">(1 - 1/n)^n \to e^{-1} \approx 36.8\%</span>. Those out-of-bag rows act as a validation set for the tree that did not see them, so a random forest gets an honest error estimate with no separate split.</p></div></details>
 <details class="qa" data-topic="ML statistics" data-level="2"><summary><span>You trained on data balanced 50/50. Production has 1% positives. The model outputs 0.8. What is the real probability?</span></summary>
 <div>
 <p>Correct the odds. Model odds: <span class="tex">0.8/0.2 = 4</span>. Training odds were 1, true odds are <span class="tex">0.01/0.99 = 0.0101</span>. Corrected odds: <span class="tex">4 \times 0.0101 = 0.0404</span>, so the probability is 3.9%.</p></div></details>
 <details class="qa" data-topic="ML statistics" data-level="3"><summary><span>How can you estimate offline how a new ranking policy would perform, using logs from the old one?</span></summary>
 <div>
-<p>Inverse propensity scoring: average <span class="tex">r_i \times \frac{\pi_{new}(a_i \mid x_i)}{\pi_{old}(a_i \mid x_i)}</span>. It is unbiased if the old policy gave every relevant action some chance, and you logged those probabilities. Variance explodes when the policies differ a lot. Fixes: clip the weights (some bias), self-normalise, or use a doubly robust estimator that adds a reward model. If the old policy was deterministic, the data contains no information about the actions it never took.</p></div></details>
+<p>Inverse propensity scoring: average <span class="tex" data-s="r sub i times (pi new times (a sub i given x sub i)) divided by (pi old times (a sub i given x sub i))" data-y="\pi	the share of positives, or a policy, depending on the sentence
+n	number of rows
+e	the fixed number 2.718...
+\mid	&quot;given&quot;: only look at cases where the right side is true
+x	the input">r_i \times \frac{\pi_{new}(a_i \mid x_i)}{\pi_{old}(a_i \mid x_i)}</span>. It is unbiased if the old policy gave every relevant action some chance, and you logged those probabilities. Variance explodes when the policies differ a lot. Fixes: clip the weights (some bias), self-normalise, or use a doubly robust estimator that adds a reward model. If the old policy was deterministic, the data contains no information about the actions it never took.</p></div></details>
 <details class="qa" data-topic="ML statistics" data-level="3"><summary><span>Why does L2 regularisation help even if the true weights are not small?</span></summary>
 <div>
-<p>It trades bias for variance. For one standardised coefficient, ridge gives <span class="tex">\hat\beta/(1 + \lambda/n)</span>. For small <span class="tex">\lambda</span> the bias squared grows like <span class="tex">\lambda^2</span> while variance falls like <span class="tex">\lambda</span>, so there is always some <span class="tex">\lambda &gt; 0</span> that lowers the total error. The best value is roughly the noise variance over the squared coefficient, so larger true weights call for less shrinkage.</p></div></details>
+<p>It trades bias for variance. For one standardised coefficient, ridge gives <span class="tex" data-s="beta hat divided by (1 plus lambda divided by n)" data-y="\hat\beta	the coefficient estimated from data
+\lambda	the strength of a penalty
+n	number of rows">\hat\beta/(1 + \lambda/n)</span>. For small <span class="tex" data-s="lambda" data-y="\lambda	the strength of a penalty">\lambda</span> the bias squared grows like <span class="tex" data-s="lambda squared" data-y="\lambda	the strength of a penalty">\lambda^2</span> while variance falls like <span class="tex" data-s="lambda" data-y="\lambda	the strength of a penalty">\lambda</span>, so there is always some <span class="tex" data-s="lambda is more than 0" data-y="\lambda	the strength of a penalty">\lambda &gt; 0</span> that lowers the total error. The best value is roughly the noise variance over the squared coefficient, so larger true weights call for less shrinkage.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>State each metric as a conditional probability. Only precision depends on prevalence.</li>

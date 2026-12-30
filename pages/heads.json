@@ -390,7 +390,6 @@
 "Slopes: the derivative",
 "Areas: the integral",
 "Vectors and matrices",
-"Greek letters and other symbols",
 "Practice"
 ],
 "ml-stats": [
@@ -460,6 +459,24 @@
 "The curse of dimensionality",
 "Traps",
 "Practice"
+],
+"notation": [
+"Why formulas look hard",
+"Four steps to read any formula",
+"Letters: capital, small and Greek",
+"Small marks around a letter",
+"Big symbols that mean \"repeat\"",
+"P, E and Var: three questions about X",
+"Comparing and connecting",
+"Counting and logs",
+"Greek letters",
+"Pairs that people mix up",
+"One letter, several jobs",
+"Decode three famous formulas",
+"The 95% confidence interval",
+"Bayes' rule",
+"The likelihood",
+"Practise in both directions"
 ],
 "processes": [
 "The question behind this page",

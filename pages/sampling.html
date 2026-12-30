@@ -2,6 +2,15 @@
 <div class="eb">Statistics · 1 of 11</div><h1>Sampling, bias and paradoxes</h1>
 <p class="lead">Most wrong conclusions come from how the data was collected, not from the formula applied to it. This page covers describing data honestly, the ways a sample can mislead, missing data, and the three paradoxes interviewers love.</p>
 <div class="meta"><span>1 runnable program</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">i</span><span>one person</span></li>
+<li><span class="tex">n</span><span>sample size</span></li>
+<li><span class="tex">\pi</span><span>here, the chance that this person was picked for the sample. Not 3.14</span></li>
+<li><span class="tex">k</span><span>pick every k-th person</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">y</span><span>the value measured for one person</span></li>
+<li><span class="tex">N</span><span>size of the whole population</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Your app's in-product survey shows 4.6 out of 5 satisfaction, from 200,000 responses. Your CEO wants to announce it. What do you say? A large sample does not help here. People who had already left the app never saw the survey.</p>
 <h2>Describe data before you test it</h2>
@@ -70,7 +79,10 @@ Median = (10 + 11) / 2 = 10.5
 </ul>
 <p>A bigger sample makes a biased estimate <em>more precisely wrong</em>. Error has two parts:</p>
 <div class="texd">\text{MSE} = \text{bias}^2 + \text{variance}</div>
-<p>Only the variance shrinks with <span class="tex">n</span>.</p>
+<div class="rd">
+<p><b>In words</b> Total squared error is the systematic error squared, plus the random spread.</p>
+<p><b>Example</b> Always 3 too high, with sd 4: 9 + 16 = 25, a typical error of 5.</p></div>
+<p>Only the variance shrinks with <span class="tex" data-s="n" data-y="n	sample size">n</span>.</p>
 <div class="say"><h4>Say it in the interview: the 4.6 survey</h4>
 <p>"I would not publish it as customer satisfaction. The respondents are current, engaged users who chose to answer. The people we most need to hear from have left. The large count makes the number precise but not representative. I would call it 'satisfaction among active users who responded', report the response rate, and check it by sending a short survey to a random sample that includes churned users, following up with those who do not reply."</p></div>
 <h2>Sampling designs</h2>
@@ -104,9 +116,9 @@ Median = (10 + 11) / 2 = 10.5
 </tr>
 <tr>
 <td>Systematic</td>
-<td>Every <span class="tex">k</span>-th item</td>
+<td>Every <span class="tex" data-s="k" data-y="k	pick every k-th person">k</span>-th item</td>
 <td>Production lines, logs</td>
-<td>Hidden cycles that match <span class="tex">k</span></td>
+<td>Hidden cycles that match <span class="tex" data-s="k" data-y="k	pick every k-th person">k</span></td>
 </tr>
 </tbody>
 </table>
@@ -233,7 +245,7 @@ Conclusion "the test is useless" is wrong. You are looking only at people it alr
 </tr>
 </tbody>
 </table>
-<p>The squares add to 20. Divide by <span class="tex">n-1 = 3</span> to get the variance, 6.67. The square root is 2.58. We square so that negative and positive distances do not cancel, and take the root at the end to get back to the original units.</p>
+<p>The squares add to 20. Divide by <span class="tex" data-s="n minus 1 equals 3" data-y="n	sample size">n-1 = 3</span> to get the variance, 6.67. The square root is 2.58. We square so that negative and positive distances do not cancel, and take the root at the end to get back to the original units.</p>
 <h3>Correcting a sample that is out of balance</h3>
 <p>A survey has 80 answers from men and 20 from women. Your customers are half and half. Satisfaction is 70% among the men and 90% among the women.</p>
 <pre data-lang="text" data-file="Weight each group by its true share"><code>As collected     (80 x 70% + 20 x 90%) / 100 = 74%
@@ -274,7 +286,12 @@ Each man counts 50/80 = 0.625 of a person, and each woman 50/20 = 2.5.</code></p
 </table>
 <h2>Going deeper</h2>
 <h3>Weighting back: inverse probability weights</h3>
-<p>If unit <span class="tex">i</span> was sampled with probability <span class="tex">\pi_i</span>, count it as <span class="tex">1/\pi_i</span> people. The estimate of a total is <span class="tex">\sum y_i/\pi_i</span> (Horvitz-Thompson). It is unbiased for any design in which every unit had some chance of selection, and it cannot be repaired for units that had none.</p>
+<p>If unit <span class="tex" data-s="i" data-y="i	one person">i</span> was sampled with probability <span class="tex" data-s="pi sub i" data-y="\pi	here, the chance that this person was picked for the sample. Not 3.14
+i	one person">\pi_i</span>, count it as <span class="tex" data-s="1 divided by pi sub i" data-y="\pi	here, the chance that this person was picked for the sample. Not 3.14
+i	one person">1/\pi_i</span> people. The estimate of a total is <span class="tex" data-s="the sum of y sub i divided by pi sub i" data-y="\sum	add up all the terms that follow
+y	the value measured for one person
+i	one person
+\pi	here, the chance that this person was picked for the sample. Not 3.14">\sum y_i/\pi_i</span> (Horvitz-Thompson). It is unbiased for any design in which every unit had some chance of selection, and it cannot be repaired for units that had none.</p>
 <pre data-lang="text" data-file="Example: undo an oversample"><code>You surveyed 500 enterprise customers (of 1,000) and 500 small ones (of 99,000).
 Satisfied: 80% of enterprise, 60% of small.
 Unweighted    (400 + 300)/1000 = 70%       describes nobody
@@ -304,7 +321,8 @@ If it is BLOOD PRESSURE AFTER treatment, and the drug works partly by changing i
 the overall row is the total effect, and the drug harms.
 The arithmetic is the same. Only the story tells you which to use.</code></pre>
 <h3>Big data does not rescue a biased sample</h3>
-<p>The error of a sample mean can be written as (data defect correlation) × (difficulty of the problem) × <span class="tex">\sqrt{(N-n)/n}</span>, a decomposition due to Xiao-Li Meng. If being in the data is even slightly correlated with the outcome, the effective sample size collapses.</p>
+<p>The error of a sample mean can be written as (data defect correlation) × (difficulty of the problem) × <span class="tex" data-s="the square root of ((N minus n) divided by n)" data-y="N	size of the whole population
+n	sample size">\sqrt{(N-n)/n}</span>, a decomposition due to Xiao-Li Meng. If being in the data is even slightly correlated with the outcome, the effective sample size collapses.</p>
 <pre data-lang="text" data-file="Example: how small a correlation ruins a huge sample"><code>Population N = 100 million. You have data on n = 10 million (10%).
 Correlation between "is in the data" and the outcome: 0.01
 Effective size = n/(N - n) x 1/ρ² = 0.111 x 10,000 = 1,111
@@ -325,7 +343,7 @@ Ten million self-selected records are worth about 1,100 random ones.</code></pre
 <p>The mix shifted: more orders now come from slow cities. Report the change in two parts. Rate effect: each city's change at the old mix. Mix effect: the change in shares at the old speeds. Growth into harder areas is not a failure of operations.</p></div></details>
 <details class="qa" data-topic="Sampling" data-level="2"><summary><span>You want the average number of children per family and you ask students at a school. What is wrong?</span></summary>
 <div>
-<p>Families with more children are more likely to be sampled (a family with 4 children has up to 4 chances), and families with none are never sampled. Weight each answer by <span class="tex">1/\text{children}</span> to correct the first. Nothing in the data corrects the second.</p></div></details>
+<p>Families with more children are more likely to be sampled (a family with 4 children has up to 4 chances), and families with none are never sampled. Weight each answer by <span class="tex" data-s="1 divided by children">1/\text{children}</span> to correct the first. Nothing in the data corrects the second.</p></div></details>
 <details class="qa" data-topic="Sampling" data-level="2"><summary><span>A dashboard has 15% missing values for household income. What do you do?</span></summary>
 <div>
 <p>First find out why: compare rows with and without income on everything else you know. If missingness relates to observed variables, use multiple imputation or weighting. If people hide high incomes, no method can recover that from the data alone, so I would show how results change under different assumptions. I would add a missing flag for prediction, and never silently fill the mean.</p></div></details>

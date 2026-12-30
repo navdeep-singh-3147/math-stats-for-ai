@@ -2,12 +2,58 @@
 <div class="eb">Probability · 3 of 8</div><h1>Random variables and expectation</h1>
 <p class="lead">Expected value answers half of all quant questions and most capacity-planning ones. The single most useful fact is that expectations add even when things are dependent. This page covers it, then variance, covariance, and the tricks built on them.</p>
 <div class="meta"><span>1 runnable program</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">Y</span><span>a second random quantity</span></li>
+<li><span class="tex">n</span><span>how many items</span></li>
+<li><span class="tex">x</span><span>one particular value that X can take</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">k</span><span>a count</span></li>
+<li><span class="tex">g</span><span>any function, a rule that turns one number into another</span></li>
+<li><span class="tex">\rho</span><span>the correlation, from -1 to 1 (rho, say "row")</span></li>
+<li><span class="tex">i</span><span>a position: 1st, 2nd, 3rd ...</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">y</span><span>one particular value that Y can take</span></li>
+<li><span class="tex">T</span><span>a waiting time</span></li>
+<li><span class="tex">p</span><span>the chance of success</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">\bar X</span><span>the sample average, before we have seen the data</span></li>
+<li><span class="tex">N</span><span>a random count</span></li>
+<li><span class="tex">I</span><span>an indicator: 1 if it happens, 0 if not</span></li>
+<li><span class="tex">z</span><span>a standard normal value</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li>
+<li><span class="tex">f</span><span>the density: how thick the probability is near x</span></li>
+<li><span class="tex">\mu</span><span>the true average (say "mew")</span></li>
+<li><span class="tex">\in</span><span>is one of, or lies in</span></li>
+<li><span class="tex">\longrightarrow</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\infty</span><span>infinity: larger than any number</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>You shard 1,000 customers at random across 1,000 partitions. How many partitions sit empty? Working out the probability of every possible pattern is hopeless. With one idea, the answer takes two lines: about 368.</p>
 <h2>Random variables and expected value</h2>
 <p>A <strong>random variable</strong> is a number whose value depends on chance: tomorrow's orders, the sum of two dice. Its <strong>expected value</strong> is the average you would get over a very large number of repeats:</p>
 <div class="texd">E[X] = \sum_x x\,P(X = x) \qquad\text{or}\qquad E[X] = \int x f(x)\,dx</div>
-<p>For a function of <span class="tex">X</span> you do not need a new distribution. Weight the function by the same probabilities: <span class="tex">E[g(X)] = \sum g(x)P(X=x)</span>.</p>
+<div class="rd">
+<p><b>In words</b> Multiply each value by its chance and add. If X can be any number, not only a few values, use an area instead of a sum.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">x</span> one particular value that X can take</li>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">\textstyle\int</span> the area under the curve; a sum of very thin slices</li>
+<li><span class="tex">f</span> the density: how thick the probability is near x</li></ul>
+<p><b>Example</b> A die: (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.</p></div>
+<p>For a function of <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> you do not need a new distribution. Weight the function by the same probabilities: <span class="tex" data-s="the average of g of X equals the sum of g of x times the probability of X equals x" data-y="E	the long-run average (expected value) of what is in the brackets
+g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value
+\sum	add up all the terms that follow
+x	one particular value that X can take
+P	the probability of what is in the brackets">E[g(X)] = \sum g(x)P(X=x)</span>.</p>
 <pre data-lang="text" data-file="Example: should we offer free returns?"><code>Order margin           ₹300
 Return rate            20%, and each return costs us ₹450
 
@@ -17,9 +63,22 @@ Returned      300 - 300 - 450    0.20           -90
                                                 ----
 Expected profit per order                       ₹150</code></pre>
 <div class="warn"><h4>Expected value is not the value you expect</h4>
-<p>The expected roll of a die is 3.5, which never occurs. And <span class="tex">E[g(X)] \ne g(E[X])</span> in general. If a trip takes 1 hour half the time and 3 hours otherwise, the average speed over 60 km is <span class="tex">E[60/T] = 40</span> km/h, not <span class="tex">60/E[T] = 30</span> km/h. For a function that curves upward, <span class="tex">E[g(X)] \ge g(E[X])</span>. This is <strong>Jensen's inequality</strong>.</p></div>
+<p>The expected roll of a die is 3.5, which never occurs. And <span class="tex" data-s="(the average of g of X) is not g of the average of X" data-y="E	the long-run average (expected value) of what is in the brackets
+g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value">E[g(X)] \ne g(E[X])</span> in general. If a trip takes 1 hour half the time and 3 hours otherwise, the average speed over 60 km is <span class="tex" data-s="the average of 60 divided by T equals 40" data-y="E	the long-run average (expected value) of what is in the brackets
+T	a waiting time">E[60/T] = 40</span> km/h, not <span class="tex" data-s="60 divided by the average of T equals 30" data-y="E	the long-run average (expected value) of what is in the brackets
+T	a waiting time">60/E[T] = 30</span> km/h. For a function that curves upward, <span class="tex" data-s="the average of g of X is at least g of the average of X" data-y="E	the long-run average (expected value) of what is in the brackets
+g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value">E[g(X)] \ge g(E[X])</span>. This is <strong>Jensen's inequality</strong>.</p></div>
 <h2>Linearity: the idea to reach for first</h2>
 <div class="texd">E[X + Y] = E[X] + E[Y] \quad\text{always, even if } X \text{ and } Y \text{ are dependent}</div>
+<div class="rd">
+<p><b>In words</b> The average of a sum is the sum of the averages.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">Y</span> a second random quantity</li></ul>
+<p><b>Example</b> Two dice: 3.5 + 3.5 = 7.</p></div>
 <p>An <strong>indicator variable</strong> is 1 if an event happens and 0 otherwise. Its expected value is the probability of the event. Together these give a recipe that solves any "expected number of" question where you can list the things being counted.</p>
 <ol class="walk">
 <li><strong>Break the count into yes/no pieces</strong>, one indicator per item, pair or position.</li>
@@ -53,7 +112,7 @@ print("types seen        formula", round(50 * (1 - 0.98**100), 2), " simulated",
 own hat           formula 1.0   simulated 1.0
 runs in 20 flips  formula 10.5  simulated 10.51
 types seen        formula 43.37  simulated 43.34</code></pre>
-<p>The hat answer is worth remembering: on average exactly one person gets their own hat, whether there are 3 people or 3 million, because <span class="tex">n \times \frac1n = 1</span>.</p>
+<p>The hat answer is worth remembering: on average exactly one person gets their own hat, whether there are 3 people or 3 million, because <span class="tex" data-s="n times 1 over n equals 1" data-y="n	how many items">n \times \frac1n = 1</span>.</p>
 <h2>First-step analysis: expected time until something</h2>
 <p>When the question is "how long until", linearity over items does not fit. Instead, write an equation for the expected remaining time from each <strong>state</strong>, by looking one step ahead.</p>
 <figure class="ix flow">
@@ -70,11 +129,27 @@ And for HT:  from H, a head KEEPS you in H instead of sending you back.
 E1 = 1 + ½ E1  -&gt;  E1 = 2,  E0 = 2 + E1 = 4</code></pre>
 <p>HH takes 6 flips on average and HT takes 4, although each has probability 1/4 in any two given flips. A failed attempt at HH loses all progress, and a failed attempt at HT keeps its H. This is a favourite follow-up.</p>
 <h3>Coupon collector</h3>
-<p>You collect one of <span class="tex">n</span> equally likely types at each step. How long until you have them all? Once you hold <span class="tex">k</span> types, a new one appears with probability <span class="tex">(n-k)/n</span>, so it takes <span class="tex">n/(n-k)</span> steps on average. Adding up the stages:</p>
+<p>You collect one of <span class="tex" data-s="n" data-y="n	how many items">n</span> equally likely types at each step. How long until you have them all? Once you hold <span class="tex" data-s="k" data-y="k	a count">k</span> types, a new one appears with probability <span class="tex" data-s="(n minus k) divided by n" data-y="n	how many items
+k	a count">(n-k)/n</span>, so it takes <span class="tex" data-s="n divided by (n minus k)" data-y="n	how many items
+k	a count">n/(n-k)</span> steps on average. Adding up the stages:</p>
 <div class="texd">E = n\left(1 + \tfrac12 + \tfrac13 + \dots + \tfrac1n\right) \approx n \ln n + 0.577\,n</div>
-<p>For a die it is <span class="tex">6(1 + \frac12 + \dots + \frac16) = 14.7</span> rolls. The last coupon alone takes <span class="tex">n</span> steps on average, which is why the end of any coverage effort is slow, such as testing every code path with random inputs.</p>
+<div class="rd">
+<p><b>In words</b> To collect all n kinds, add the waiting time for each new one. The last ones take longest.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">n</span> how many items</li>
+<li><span class="tex">\ln</span> the natural log: which power of e gives this number?</li></ul>
+<p><b>Example</b> A die, all six faces: 6 x (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6) = 14.7 rolls.</p></div>
+<p>For a die it is <span class="tex">6(1 + \frac12 + \dots + \frac16) = 14.7</span> rolls. The last coupon alone takes <span class="tex" data-s="n" data-y="n	how many items">n</span> steps on average, which is why the end of any coverage effort is slow, such as testing every code path with random inputs.</p>
 <h2>Variance: how far from average</h2>
 <div class="texd">\mathrm{Var}(X) = E\big[(X - \mu)^2\big] = E[X^2] - (E[X])^2</div>
+<div class="rd">
+<p><b>In words</b> Average squared distance from the mean. A shorter way: the average of the squares, minus the square of the average.</p>
+<ul>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">\mu</span> the true average (say "mew")</li></ul>
+<p><b>Example</b> Values 1 and 3, equally likely: (1 + 9)/2 - 2² = 1.</p></div>
 <p>The <strong>standard deviation</strong> is the square root of the variance, back in the original units. The rules that matter:</p>
 <table class="stack">
 <thead>
@@ -85,19 +160,23 @@ E1 = 1 + ½ E1  -&gt;  E1 = 2,  E0 = 2 + E1 = 4</code></pre>
 </thead>
 <tbody>
 <tr>
-<td><span class="tex">\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)</span></td>
+<td><span class="tex" data-s="the variance of a times X plus b equals a squared times the variance of X" data-y="X	a random quantity, before we know its value">\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)</span></td>
 <td>Shifting does nothing. Scaling is squared.</td>
 </tr>
 <tr>
-<td><span class="tex">\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X,Y)</span></td>
+<td><span class="tex" data-s="the variance of X plus Y equals the variance of X plus the variance of Y plus 2 times the covariance of X and Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X,Y)</span></td>
 <td>Always true</td>
 </tr>
 <tr>
-<td><span class="tex">\mathrm{Var}(X - Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) - 2\,\mathrm{Cov}(X,Y)</span></td>
+<td><span class="tex" data-s="the variance of X minus Y equals the variance of X plus the variance of Y minus 2 times the covariance of X and Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">\mathrm{Var}(X - Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) - 2\,\mathrm{Cov}(X,Y)</span></td>
 <td>Independent: variances still <strong>add</strong></td>
 </tr>
 <tr>
-<td><span class="tex">\mathrm{Var}(\bar X) = \sigma^2/n</span></td>
+<td><span class="tex" data-s="the variance of X bar equals sigma squared divided by n" data-y="\bar X	the sample average, before we have seen the data
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+n	how many items">\mathrm{Var}(\bar X) = \sigma^2/n</span></td>
 <td>For independent values. The reason averages are stable.</td>
 </tr>
 </tbody>
@@ -110,15 +189,37 @@ Same expected value (zero), same total staked, a tenth of the swing.</code></pre
 <p>The same arithmetic is why insurers pool policies, why portfolios are diversified, and why averaging several model runs steadies a metric. It also shows the limit: if the bets are all on the <em>same</em> coin, the covariance terms bring back the full ₹100.</p>
 <h2>Covariance and correlation</h2>
 <div class="texd">\mathrm{Cov}(X,Y) = E[XY] - E[X]E[Y] \qquad \rho = \frac{\mathrm{Cov}(X,Y)}{\sigma_X \sigma_Y} \in [-1, 1]</div>
+<div class="rd">
+<p><b>In words</b> Covariance: the average of the product, minus the product of the averages. Correlation: divide by both spreads, so it lies between -1 and 1.</p>
+<ul>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">Y</span> a second random quantity</li>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">\rho</span> the correlation, from -1 to 1 (rho, say "row")</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li>
+<li><span class="tex">\in</span> is one of, or lies in</li></ul>
+<p><b>Example</b> Covariance 48, spreads 8 and 10: 48 / 80 = 0.6.</p></div>
 <p>Covariance is positive when two things tend to be high together. Its size depends on units, so we divide by the standard deviations to get <strong>correlation</strong>, which has none.</p>
 <ul>
-<li><strong>Independent implies zero correlation.</strong> The reverse is false. If <span class="tex">X</span> is −1, 0 or 1 with equal chance and <span class="tex">Y = X^2</span>, the correlation is 0 yet <span class="tex">Y</span> is completely determined by <span class="tex">X</span>. Correlation only measures <em>straight-line</em> association.</li>
-<li><strong>The exception:</strong> if <span class="tex">X</span> and <span class="tex">Y</span> are <em>jointly</em> normal, zero correlation does imply independence.</li>
+<li><strong>Independent implies zero correlation.</strong> The reverse is false. If <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> is −1, 0 or 1 with equal chance and <span class="tex" data-s="Y equals X squared" data-y="Y	a second random quantity
+X	a random quantity, before we know its value">Y = X^2</span>, the correlation is 0 yet <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> is completely determined by <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span>. Correlation only measures <em>straight-line</em> association.</li>
+<li><strong>The exception:</strong> if <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> are <em>jointly</em> normal, zero correlation does imply independence.</li>
 </ul>
 <h3>Averages of correlated values</h3>
-<p>If <span class="tex">n</span> values each have variance <span class="tex">\sigma^2</span> and every pair has correlation <span class="tex">\rho</span>, then</p>
+<p>If <span class="tex" data-s="n" data-y="n	how many items">n</span> values each have variance <span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span> and every pair has correlation <span class="tex" data-s="rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho</span>, then</p>
 <div class="texd">\mathrm{Var}(\bar X) = \frac{\sigma^2}{n}\big(1 + (n-1)\rho\big) \;\longrightarrow\; \rho\,\sigma^2 \text{ as } n \to \infty</div>
-<p>More data stops helping. With <span class="tex">\rho = 0.1</span>, a million values are no better than about 10 independent ones. The same formula explains why random forests choose random features for each split (to lower <span class="tex">\rho</span> between trees), and why 200 eval runs on 40 tasks are worth far fewer than 200.</p>
+<div class="rd">
+<p><b>In words</b> If observations are related, more of them stop helping. The variance never falls below the correlation times σ².</p>
+<ul>
+<li><span class="tex">\bar X</span> the sample average, before we have seen the data</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li>
+<li><span class="tex">n</span> how many items</li>
+<li><span class="tex">\rho</span> the correlation, from -1 to 1 (rho, say "row")</li>
+<li><span class="tex">\longrightarrow</span> gets closer and closer to</li>
+<li><span class="tex">\to</span> gets closer and closer to</li>
+<li><span class="tex">\infty</span> infinity: larger than any number</li></ul>
+<p><b>Example</b> Correlation 0.1, σ² = 100, n = 1,000: 0.1 x 100.9 = 10.1. Independent data would give 0.1.</p></div>
+<p>More data stops helping. With <span class="tex" data-s="rho equals 0.1" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho = 0.1</span>, a million values are no better than about 10 independent ones. The same formula explains why random forests choose random features for each split (to lower <span class="tex" data-s="rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho</span> between trees), and why 200 eval runs on 40 tasks are worth far fewer than 200.</p>
 <div class="say"><h4>Say it in the interview: "what is the difference between covariance and correlation?"</h4>
 <p>"Both measure whether two quantities move together. Covariance carries the units of both, so its size is hard to read: change metres to centimetres and it grows a hundred times. Correlation divides by the two standard deviations, so it is always between −1 and 1 and comparable across pairs. Both only see linear relationships, so I would always look at a scatter plot, and zero correlation does not mean independent."</p></div>
 <h2>Worked by hand</h2>
@@ -127,10 +228,12 @@ Same expected value (zero), same total staked, a tenth of the swing.</code></pre
 <table class="stack">
 <thead>
 <tr>
-<th>Items <span class="tex">x</span></th>
+<th>Items <span class="tex" data-s="x" data-y="x	one particular value that X can take">x</span></th>
 <th>Probability</th>
-<th><span class="tex">x \times P</span></th>
-<th><span class="tex">x^2 \times P</span></th>
+<th><span class="tex" data-s="x times P" data-y="x	one particular value that X can take
+P	the probability of what is in the brackets">x \times P</span></th>
+<th><span class="tex" data-s="x squared times P" data-y="x	one particular value that X can take
+P	the probability of what is in the brackets">x^2 \times P</span></th>
 </tr>
 </thead>
 <tbody>
@@ -177,7 +280,7 @@ Same expected value (zero), same total staked, a tenth of the swing.</code></pre
 <ul>
 <li><strong>PMF</strong>: for things you count. It gives the probability of each exact value.</li>
 <li><strong>PDF</strong> (density): for things you measure, such as time. The chance of <em>exactly</em> 3.000... minutes is zero, so you ask for a range, and probability is the area under the curve.</li>
-<li><strong>CDF</strong>: works for both. <span class="tex">F(x)</span> is the chance of being at or below <span class="tex">x</span>. It climbs from 0 to 1.</li>
+<li><strong>CDF</strong>: works for both. <span class="tex" data-s="F of x" data-y="x	one particular value that X can take">F(x)</span> is the chance of being at or below <span class="tex" data-s="x" data-y="x	one particular value that X can take">x</span>. It climbs from 0 to 1.</li>
 </ul>
 <pre data-lang="text" data-file="Example: using a CDF, with the shop&#x27;s table"><code>F(0) = 0.50     F(1) = 0.80     F(2) = 0.95     F(5) = 1.00
 P(more than 1 item)   = 1 - F(1)     = 0.20
@@ -244,9 +347,32 @@ Multiply by 1.1      mean 220     sd 55     the gaps stretch too</code></pre>
 <h2>Going deeper</h2>
 <h3>Proof that expectations add, dependence or not</h3>
 <div class="texd">E[X+Y] = \sum_{x,y}(x+y)P(x,y) = \sum_x x \underbrace{\sum_y P(x,y)}_{P(x)} + \sum_y y\underbrace{\sum_x P(x,y)}_{P(y)} = E[X] + E[Y]</div>
-<p>Nowhere did we split <span class="tex">P(x,y)</span> into a product, so independence was never used. For <span class="tex">E[XY]</span> you would need exactly that split.</p>
+<div class="rd">
+<p><b>In words</b> Split the sum into an x part and a y part. In each part, adding over the other variable leaves its own chances.</p>
+<ul>
+<li><span class="tex">E</span> the long-run average (expected value) of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">Y</span> a second random quantity</li>
+<li><span class="tex">\sum</span> add up all the terms that follow</li>
+<li><span class="tex">x</span> one particular value that X can take</li>
+<li><span class="tex">y</span> one particular value that Y can take</li>
+<li><span class="tex">P</span> the probability of what is in the brackets</li></ul>
+<p><b>Note</b> Nothing here needed X and Y to be independent. That is the whole point.</p></div>
+<p>Nowhere did we split <span class="tex" data-s="the probability of x, y" data-y="P	the probability of what is in the brackets
+x	one particular value that X can take
+y	one particular value that Y can take">P(x,y)</span> into a product, so independence was never used. For <span class="tex" data-s="the average of X times Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+Y	a second random quantity">E[XY]</span> you would need exactly that split.</p>
 <h3>Variance with indicators</h3>
-<p>For a count <span class="tex">N = \sum I_i</span>, use pairs: <span class="tex">E[N^2] = E[N] + \sum_{i \ne j}P(I_i = 1, I_j = 1)</span>.</p>
+<p>For a count <span class="tex" data-s="N equals the sum of I sub i" data-y="N	a random count
+\sum	add up all the terms that follow
+I	an indicator: 1 if it happens, 0 if not
+i	a position: 1st, 2nd, 3rd ...">N = \sum I_i</span>, use pairs: <span class="tex" data-s="the average of N squared equals the average of N plus the sum over i is not j of the probability of I sub i equals 1, I sub j equals 1" data-y="E	the long-run average (expected value) of what is in the brackets
+N	a random count
+\sum	add up all the terms that follow
+i	a position: 1st, 2nd, 3rd ...
+P	the probability of what is in the brackets
+I	an indicator: 1 if it happens, 0 if not">E[N^2] = E[N] + \sum_{i \ne j}P(I_i = 1, I_j = 1)</span>.</p>
 <pre data-lang="text" data-file="Example: variance of the number of people who get their own hat"><code>E[N] = n x 1/n = 1
 P(two given people both match) = 1/(n(n-1)),  and there are n(n-1) ordered pairs
 E[N²] = 1 + 1 = 2
@@ -254,7 +380,7 @@ Var(N) = 2 - 1² = 1
 Mean 1 and variance 1, for any n of 2 or more. N is close to Poisson(1), so P(N = 0) is near e^(-1).</code></pre>
 <p>This is the <strong>Poisson approximation</strong>: a count of many rare, weakly dependent events is close to Poisson with the same mean. It gives quick answers to "what is the chance of none?".</p>
 <h3>Expected time for any pattern</h3>
-<p>First-step equations always work, but there is a shortcut for fair coins. For each length <span class="tex">k</span>, check whether the first <span class="tex">k</span> symbols of the pattern equal its last <span class="tex">k</span>. Add <span class="tex">2^k</span> for each match, including the full length.</p>
+<p>First-step equations always work, but there is a shortcut for fair coins. For each length <span class="tex" data-s="k" data-y="k	a count">k</span>, check whether the first <span class="tex" data-s="k" data-y="k	a count">k</span> symbols of the pattern equal its last <span class="tex" data-s="k" data-y="k	a count">k</span>. Add <span class="tex" data-s="2 to the power k" data-y="k	a count">2^k</span> for each match, including the full length.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -290,48 +416,64 @@ Mean 1 and variance 1, for any n of 2 or more. N is close to Poisson(1), so P(N 
 <h3>Which pattern comes first is not transitive</h3>
 <p>Between two three-flip patterns, the second player can always choose a better one (Penney's game). Against HHH choose THH: the only way HHH wins is in the first three flips, so THH wins 7/8 of the time. A longer average wait does not tell you who comes first.</p>
 <h3>Conditional expectation is the best prediction</h3>
-<p>Among all functions <span class="tex">g(X)</span>, the one that minimises <span class="tex">E[(Y - g(X))^2]</span> is <span class="tex">g(X) = E[Y \mid X]</span>. This is why models trained with squared error estimate the conditional <strong>mean</strong>, and models trained with absolute error the conditional <strong>median</strong>. If your delivery-time model must not be late, neither is right: train for a high quantile using the pinball loss.</p>
+<p>Among all functions <span class="tex" data-s="g of X" data-y="g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value">g(X)</span>, the one that minimises <span class="tex" data-s="the average of (Y minus g of X) squared" data-y="E	the long-run average (expected value) of what is in the brackets
+Y	a second random quantity
+g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value">E[(Y - g(X))^2]</span> is <span class="tex" data-s="g of X equals the average of Y given X" data-y="g	any function, a rule that turns one number into another
+X	a random quantity, before we know its value
+E	the long-run average (expected value) of what is in the brackets
+Y	a second random quantity
+\mid	&quot;given&quot;: only look at cases where the right side is true">g(X) = E[Y \mid X]</span>. This is why models trained with squared error estimate the conditional <strong>mean</strong>, and models trained with absolute error the conditional <strong>median</strong>. If your delivery-time model must not be late, neither is right: train for a high quantile using the pinball loss.</p>
 <pre data-lang="text" data-file="Example: the loss chooses the answer"><code>Delivery times for one route: 20, 22, 25, 30, 78 minutes
 Squared error  -&gt; predicts 35     the mean, later than 4 of the 5
 Absolute error -&gt; predicts 25     the median, exceeded 2 times in 5
 90% quantile   -&gt; predicts near 78, a promise you can keep</code></pre>
 <h2>Traps</h2>
 <ul>
-<li><strong>Multiplying expectations of dependent variables.</strong> <span class="tex">E[XY] = E[X]E[Y]</span> needs zero covariance.</li>
-<li><strong>Subtracting variances for a difference.</strong> For independent variables the variance of <span class="tex">X - Y</span> is the <em>sum</em>. This is why comparing two noisy groups needs so much data.</li>
+<li><strong>Multiplying expectations of dependent variables.</strong> <span class="tex" data-s="the average of X times Y equals the average of X times the average of Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+Y	a second random quantity">E[XY] = E[X]E[Y]</span> needs zero covariance.</li>
+<li><strong>Subtracting variances for a difference.</strong> For independent variables the variance of <span class="tex" data-s="X minus Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">X - Y</span> is the <em>sum</em>. This is why comparing two noisy groups needs so much data.</li>
 <li><strong>Averaging ratios.</strong> The average of per-user click rates is not total clicks over total views. Decide which one you want.</li>
-<li><strong>Infinite expectations.</strong> In the St Petersburg game you win ₹2^k if the first head comes on flip <span class="tex">k</span>. The expected value is infinite, yet nobody would pay ₹10,000 to play. Mention limited bankrolls and that people value money on a curve, such as its logarithm.</li>
+<li><strong>Infinite expectations.</strong> In the St Petersburg game you win ₹2^k if the first head comes on flip <span class="tex" data-s="k" data-y="k	a count">k</span>. The expected value is infinite, yet nobody would pay ₹10,000 to play. Mention limited bankrolls and that people value money on a curve, such as its logarithm.</li>
 </ul>
 <h2>Practice</h2>
 <details class="qa" data-topic="Expectation" data-level="1"><summary><span>What is the expected number of rolls of a die until you see a six?</span></summary>
 <div>
 <ol start="6">
-<li>If <span class="tex">E</span> is the answer, <span class="tex">E = 1 + \frac56 E</span>, so <span class="tex">E = 6</span>. In general, waiting for an event of probability <span class="tex">p</span> takes <span class="tex">1/p</span> tries on average.</li>
+<li>If <span class="tex" data-s="E" data-y="E	the long-run average (expected value) of what is in the brackets">E</span> is the answer, <span class="tex" data-s="E equals 1 plus 5 over 6 times E" data-y="E	the long-run average (expected value) of what is in the brackets">E = 1 + \frac56 E</span>, so <span class="tex" data-s="E equals 6" data-y="E	the long-run average (expected value) of what is in the brackets">E = 6</span>. In general, waiting for an event of probability <span class="tex" data-s="p" data-y="p	the chance of success">p</span> takes <span class="tex" data-s="1 divided by p" data-y="p	the chance of success">1/p</span> tries on average.</li>
 </ol></div></details>
 <details class="qa" data-topic="Expectation" data-level="1"><summary><span>You roll a die and may re-roll once, keeping the second value. What is the best strategy and its value?</span></summary>
 <div>
 <p>Re-roll if the first roll is below the value of a fresh roll, 3.5. So keep 4, 5 and 6 (average 5) and re-roll 1, 2 and 3. Value: <span class="tex">\frac12 \times 5 + \frac12 \times 3.5 = 4.25</span>. With a third roll available, compare to 4.25: keep only 5 and 6, for <span class="tex">\frac13 \times 5.5 + \frac23 \times 4.25 = 4.67</span>. Work backwards from the last decision.</p></div></details>
 <details class="qa" data-topic="Expectation" data-level="2"><summary><span>What is the expected number of distinct values when you roll 6 dice?</span></summary>
 <div>
-<p>Use one indicator per face. <span class="tex">P(\text{face appears}) = 1 - (5/6)^6 = 0.665</span>. Expected distinct faces <span class="tex">= 6 \times 0.665 = 3.99</span>.</p></div></details>
-<details class="qa" data-topic="Expectation" data-level="2"><summary><span>In a random permutation of 1 to <span class="tex">n</span>, how many values are larger than everything before them?</span></summary>
+<p>Use one indicator per face. <span class="tex" data-s="the probability of face appears equals 1 minus (5 divided by 6) to the power 6 equals 0.665" data-y="P	the probability of what is in the brackets">P(\text{face appears}) = 1 - (5/6)^6 = 0.665</span>. Expected distinct faces <span class="tex">= 6 \times 0.665 = 3.99</span>.</p></div></details>
+<details class="qa" data-topic="Expectation" data-level="2"><summary><span>In a random permutation of 1 to <span class="tex" data-s="n" data-y="n	how many items">n</span>, how many values are larger than everything before them?</span></summary>
 <div>
-<p>Position <span class="tex">i</span> is a record if it holds the largest of the first <span class="tex">i</span> values, which by symmetry has probability <span class="tex">1/i</span>. The expected count is <span class="tex">1 + \frac12 + \dots + \frac1n \approx \ln n + 0.577</span>. For <span class="tex">n = 1000</span> that is about 7.5. The same sum gives the expected number of times you update a running maximum in code.</p></div></details>
-<details class="qa" data-topic="Expectation" data-level="2"><summary><span><span class="tex">X</span> and <span class="tex">Y</span> are independent with variances 4 and 9. What is <span class="tex">\mathrm{Var}(2X - 3Y + 5)</span>?</span></summary>
+<p>Position <span class="tex" data-s="i" data-y="i	a position: 1st, 2nd, 3rd ...">i</span> is a record if it holds the largest of the first <span class="tex" data-s="i" data-y="i	a position: 1st, 2nd, 3rd ...">i</span> values, which by symmetry has probability <span class="tex" data-s="1 divided by i" data-y="i	a position: 1st, 2nd, 3rd ...">1/i</span>. The expected count is <span class="tex" data-s="1 plus one half plus … plus 1 over n is about the natural log of n plus 0.577" data-y="n	how many items
+\ln	the natural log: which power of e gives this number?">1 + \frac12 + \dots + \frac1n \approx \ln n + 0.577</span>. For <span class="tex" data-s="n equals 1000" data-y="n	how many items">n = 1000</span> that is about 7.5. The same sum gives the expected number of times you update a running maximum in code.</p></div></details>
+<details class="qa" data-topic="Expectation" data-level="2"><summary><span><span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> and <span class="tex" data-s="Y" data-y="Y	a second random quantity">Y</span> are independent with variances 4 and 9. What is <span class="tex" data-s="the variance of (2 times X minus 3 times Y plus 5)" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">\mathrm{Var}(2X - 3Y + 5)</span>?</span></summary>
 <div>
 <p><span class="tex">4 \times 4 + 9 \times 9 = 97</span>. Coefficients are squared, the constant vanishes, and the minus sign becomes a plus.</p></div></details>
 <details class="qa" data-topic="Expectation" data-level="3"><summary><span>A stick is broken at two random points. What is the expected length of the shortest piece?</span></summary>
 <div>
-<p>1/9 of the stick. For <span class="tex">n</span> uniform pieces, the shortest has mean <span class="tex">1/n^2</span>. For three pieces the ordered expected lengths are <span class="tex">\frac19, \frac{5}{18}, \frac{11}{18}</span>, which sum to 1 as a check.</p></div></details>
+<p>1/9 of the stick. For <span class="tex" data-s="n" data-y="n	how many items">n</span> uniform pieces, the shortest has mean <span class="tex" data-s="1 divided by n squared" data-y="n	how many items">1/n^2</span>. For three pieces the ordered expected lengths are <span class="tex">\frac19, \frac{5}{18}, \frac{11}{18}</span>, which sum to 1 as a check.</p></div></details>
 <details class="qa" data-topic="Expectation" data-level="3"><summary><span>The correlation between X and Y is 0.8, and between Y and Z is 0.8. What is the smallest possible correlation between X and Z?</span></summary>
 <div>
-<p>Correlations are cosines of angles between vectors. <span class="tex">\cos^{-1}(0.8) \approx 36.9°</span>, so the angle between X and Z is at most <span class="tex">73.7°</span>, and <span class="tex">\cos(73.7°) = 2(0.8)^2 - 1 = 0.28</span>. In general the bound is <span class="tex">\rho_{xy}\rho_{yz} - \sqrt{(1-\rho_{xy}^2)(1-\rho_{yz}^2)}</span>, which comes from the correlation matrix having a non-negative determinant.</p></div></details>
+<p>Correlations are cosines of angles between vectors. <span class="tex">\cos^{-1}(0.8) \approx 36.9°</span>, so the angle between X and Z is at most <span class="tex">73.7°</span>, and <span class="tex">\cos(73.7°) = 2(0.8)^2 - 1 = 0.28</span>. In general the bound is <span class="tex" data-s="rho xy times rho yz minus the square root of ((1 minus rho xy squared) times (1 minus rho yz squared))" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)
+x	one particular value that X can take
+y	one particular value that Y can take
+z	a standard normal value">\rho_{xy}\rho_{yz} - \sqrt{(1-\rho_{xy}^2)(1-\rho_{yz}^2)}</span>, which comes from the correlation matrix having a non-negative determinant.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>"Expected number of": indicators plus linearity, dependence allowed.</li>
 <li>"Expected time until": define states, write one equation per state.</li>
 <li>Variances add for sums <em>and</em> differences of independent variables.</li>
-<li>Correlated data has an effective sample size much smaller than <span class="tex">n</span>.</li>
+<li>Correlated data has an effective sample size much smaller than <span class="tex" data-s="n" data-y="n	how many items">n</span>.</li>
 </ul></div>
 <h2>References</h2>
 <ol class="refs">

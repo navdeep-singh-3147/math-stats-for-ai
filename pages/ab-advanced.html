@@ -2,19 +2,51 @@
 <div class="eb">Applied · 2 of 7</div><h1>A/B testing, the hard parts</h1>
 <p class="lead">What senior interviews ask after you have described a clean experiment. Variance reduction, ratio metrics, users who affect each other, long-term effects, and running hundreds of tests.</p>
 <div class="meta"><span>3 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">Y</span><span>the metric during the test</span></li>
+<li><span class="tex">X</span><span>the same metric before the test, or the bottom of a ratio</span></li>
+<li><span class="tex">\theta</span><span>how strongly Y follows X (theta), the CUPED slope</span></li>
+<li><span class="tex">\rho</span><span>the correlation between before and during</span></li>
+<li><span class="tex">\bar X</span><span>the sample average, before we have seen the data</span></li>
+<li><span class="tex">R</span><span>a ratio of two averages, such as clicks per view</span></li>
+<li><span class="tex">\bar Y</span><span>the average of the Y values</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">\mu</span><span>the true average (say "mew")</span></li>
+<li><span class="tex">W</span><span>the treatment effect of one user</span></li>
+<li><span class="tex">i</span><span>one user</span></li>
+<li><span class="tex">\tau</span><span>the true effect (tau)</span></li>
+<li><span class="tex">k</span><span>number of looks or groups</span></li>
+<li><span class="tex">n</span><span>number of users</span></li>
+<li><span class="tex">s</span><span>a standard deviation from the sample</span></li>
+<li><span class="tex">a</span><span>a fixed number</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">\hat R</span><span>the measured ratio</span></li>
+<li><span class="tex">\hat\delta</span><span>the measured difference</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>"Your users share drivers with each other. Does your A/B test still work?" If you treat riders with a discount, they book more, drivers run out, and the <em>control</em> group waits longer. The test compares a helped group with a harmed one, and overstates the benefit. Knowing when the simple design fails is what separates levels.</p>
 <h2>CUPED: use the past to remove noise</h2>
 <p>Much of the variation in a metric comes from users being different from each other <em>before</em> the test. <strong>CUPED</strong> (controlled-experiment using pre-experiment data) subtracts the predictable part.</p>
 <ol class="walk">
-<li>For each user, take <span class="tex">Y</span>, the metric during the test, and <span class="tex">X</span>, the same metric before the test.</li>
-<li>Compute <span class="tex">\theta = \mathrm{Cov}(X, Y)/\mathrm{Var}(X)</span>, pooling both arms.</li>
-<li>Replace <span class="tex">Y</span> with <span class="tex">Y - \theta(X - \bar X)</span>.</li>
+<li>For each user, take <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span>, the metric during the test, and <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span>, the same metric before the test.</li>
+<li>Compute <span class="tex" data-s="theta equals (the covariance of X and Y) divided by the variance of X" data-y="\theta	how strongly Y follows X (theta), the CUPED slope
+X	the same metric before the test, or the bottom of a ratio
+Y	the metric during the test">\theta = \mathrm{Cov}(X, Y)/\mathrm{Var}(X)</span>, pooling both arms.</li>
+<li>Replace <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span> with <span class="tex" data-s="Y minus theta times (X minus X bar)" data-y="Y	the metric during the test
+\theta	how strongly Y follows X (theta), the CUPED slope
+X	the same metric before the test, or the bottom of a ratio
+\bar X	the sample average, before we have seen the data">Y - \theta(X - \bar X)</span>.</li>
 <li>Run the usual test on the adjusted values.</li>
 </ol>
 <div class="texd">\mathrm{Var}(Y_{\text{adj}}) = \mathrm{Var}(Y)\,(1 - \rho^2)</div>
-<p><span class="tex">\rho</span> is the correlation between before and after. At <span class="tex">\rho = 0.7</span> variance falls by 49%, so you need about half the users. The original paper reported a variance reduction of about 50% on Bing's experiments<span class="cite" data-r="1"></span>.</p>
-<p><strong>Why is it unbiased?</strong> <span class="tex">X</span> was fixed before randomisation, so its average is the same in both arms apart from chance. Subtracting it cannot remove any treatment effect. This is also why you must <strong>never</strong> use a covariate measured <em>after</em> the test began.</p>
+<div class="rd">
+<p><b>In words</b> The spread of the adjusted metric is the old spread, multiplied by one minus the correlation squared.</p>
+<ul>
+<li><span class="tex">Y</span> the metric during the test</li>
+<li><span class="tex">\rho</span> the correlation between before and during</li></ul>
+<p><b>Example</b> Correlation 0.7: 1 - 0.49 = 0.51. The variance is roughly halved, so you need about half the users.</p></div>
+<p><span class="tex" data-s="rho" data-y="\rho	the correlation between before and during">\rho</span> is the correlation between before and after. At <span class="tex" data-s="rho equals 0.7" data-y="\rho	the correlation between before and during">\rho = 0.7</span> variance falls by 49%, so you need about half the users. The original paper reported a variance reduction of about 50% on Bing's experiments<span class="cite" data-r="1"></span>.</p>
+<p><strong>Why is it unbiased?</strong> <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span> was fixed before randomisation, so its average is the same in both arms apart from chance. Subtracting it cannot remove any treatment effect. This is also why you must <strong>never</strong> use a covariate measured <em>after</em> the test began.</p>
 <pre data-lang="python" data-file="cuped.py"><code>import numpy as np
 rng = np.random.default_rng(17)
 
@@ -42,12 +74,24 @@ print(f"variance reduction              {1 - (r[5]/r[2])**2:.0%}   (theory: rho 
 plain : estimate 0.1040  SE 0.0556  power 46%   false alarms 4.9%
 CUPED : estimate 0.1055  SE 0.0411  power 74%   false alarms 4.1%
 variance reduction              45%   (theory: rho squared = 45%)</code></pre>
-<p>Same estimate, smaller error, more power, and the false alarm rate stays at 5%. Limits: it does nothing for new users, who have no history, and little for metrics that barely persist, such as rare large purchases. Using a machine-learning prediction of <span class="tex">Y</span> from many pre-experiment features in place of <span class="tex">X</span> extends the idea.</p>
+<p>Same estimate, smaller error, more power, and the false alarm rate stays at 5%. Limits: it does nothing for new users, who have no history, and little for metrics that barely persist, such as rare large purchases. Using a machine-learning prediction of <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span> from many pre-experiment features in place of <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span> extends the idea.</p>
 <p><strong>Related tools:</strong> stratified sampling (balance at assignment), post-stratification (balance at analysis), and capping extreme values, which adds a little bias to remove a lot of variance.</p>
 <h2>Ratio metrics: the unit mismatch</h2>
 <p>You randomise users, but the metric is clicks per view. Views from one user are correlated, so treating each view as independent understates the error.</p>
-<p>The delta method gives the correct variance for <span class="tex">R = \bar Y/\bar X</span>, where <span class="tex">Y</span> is clicks per user and <span class="tex">X</span> is views per user:</p>
+<p>The delta method gives the correct variance for <span class="tex" data-s="R equals Y bar divided by X bar" data-y="R	a ratio of two averages, such as clicks per view
+\bar Y	the average of the Y values
+\bar X	the sample average, before we have seen the data">R = \bar Y/\bar X</span>, where <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span> is clicks per user and <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span> is views per user:</p>
 <div class="texd">\mathrm{Var}(R) \approx \frac{1}{n\bar X^2}\left(s_Y^2 - 2R\,s_{XY} + R^2 s_X^2\right)</div>
+<div class="rd">
+<p><b>In words</b> The uncertainty of a ratio has three parts: how much the top varies, how much the bottom varies, and a correction because they move together.</p>
+<ul>
+<li><span class="tex">R</span> a ratio of two averages, such as clicks per view</li>
+<li><span class="tex">n</span> number of users</li>
+<li><span class="tex">\bar X</span> the sample average, before we have seen the data</li>
+<li><span class="tex">s</span> a standard deviation from the sample</li>
+<li><span class="tex">Y</span> the metric during the test</li>
+<li><span class="tex">X</span> the same metric before the test, or the bottom of a ratio</li></ul>
+<p><b>Note</b> If top and bottom move closely together, the middle part is large and the ratio is steadier than either of them.</p></div>
 <pre data-lang="python" data-file="ratio.py"><code>import numpy as np
 rng = np.random.default_rng(23)
 
@@ -100,7 +144,7 @@ Effective sample = 100,000 / 5.9 = about 17,000</code></pre>
 <p>"Not with a user-level split, because riders share drivers and prices change supply for everyone. I'd use a switchback: randomise city by 30-minute or hour slots between algorithms, with a short buffer at each change so leftover effects do not mix. The unit of analysis is the city-slot, and I'd use the same slot in the previous week as a covariate to cut noise. Primary metric: completed trips or contribution per slot. Guardrails: wait time and driver earnings. Slot length is a trade-off: longer slots reduce carry-over but give fewer units. I'd use historical data to simulate and choose. It won't show whether drivers change their habits, so I'd follow with a longer city-level rollout."</p></div>
 <h2>Worked by hand</h2>
 <h3>CUPED on six users</h3>
-<p>Before the test, users already differed. <span class="tex">X</span> is last month's orders, and <span class="tex">Y</span> is orders during the test.</p>
+<p>Before the test, users already differed. <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span> is last month's orders, and <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span> is orders during the test.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -156,7 +200,7 @@ Adjusted Y               Y - 0.92 x (X - 5.5)
    control average       6.67 - 0.92 x (6 - 5.5) = 6.21
    treatment average     6.67 - 0.92 x (5 - 5.5) = 7.13
 Adjusted difference      +0.92 orders</code></pre>
-<p>The plain comparison hid the gain, because treatment happened to get quieter users. CUPED asks a fairer question: did each group do better <em>than its own past suggests</em>? With thousands of users the averages of <span class="tex">X</span> would be almost equal, and the main benefit is less noise.</p>
+<p>The plain comparison hid the gain, because treatment happened to get quieter users. CUPED asks a fairer question: did each group do better <em>than its own past suggests</em>? With thousands of users the averages of <span class="tex" data-s="X" data-y="X	the same metric before the test, or the bottom of a ratio">X</span> would be almost equal, and the main benefit is less noise.</p>
 <h3>Why rows are not people: a tiny example</h3>
 <p>Click rate, with views as rows. Two users per group.</p>
 <pre data-lang="text" data-file="Same totals, very different certainty"><code>Group A:  user 1 clicked 50 of 100 views.   user 2 clicked 0 of 100 views.     Total 50/200 = 25%
@@ -197,10 +241,33 @@ Spread between users: 50% and 0%, so the standard error is 25 points.</code></pr
 <p>Ten teams test ten ideas. All are worthless, and each result is pure luck, like rolling a die. The best team rolled a 6. If you launch that idea and roll again, you expect 3.5, not 6. The idea did not get worse. It was picked <em>because</em> it was lucky. Always expect a winner to shrink, and re-test the big ones.</p>
 <h2>Going deeper</h2>
 <h3>Why the CUPED formula is optimal</h3>
-<p>Take <span class="tex">Y_{adj} = Y - \theta(X - E[X])</span>. Its variance is <span class="tex">\sigma_Y^2 - 2\theta\sigma_{XY} + \theta^2\sigma_X^2</span>, a parabola in <span class="tex">\theta</span>. The minimum is at <span class="tex">\theta = \sigma_{XY}/\sigma_X^2</span>, the regression slope, and the value there is <span class="tex">\sigma_Y^2(1-\rho^2)</span>. Any other <span class="tex">\theta</span> remains unbiased, only less efficient. So using a slightly wrong <span class="tex">\theta</span> is safe.</p>
-<p><strong>CUPED, regression adjustment and difference in differences</strong> are one family. Setting <span class="tex">\theta = 1</span> gives the difference between after and before. When <span class="tex">\rho &lt; 0.5</span> (with equal variances) that choice makes the variance <em>larger</em> than doing nothing. CUPED can never do worse than nothing in large samples.</p>
+<p>Take <span class="tex" data-s="Y adj equals Y minus theta times (X minus the average of X)" data-y="Y	the metric during the test
+a	a fixed number
+\theta	how strongly Y follows X (theta), the CUPED slope
+X	the same metric before the test, or the bottom of a ratio
+E	the long-run average (expected value) of what is in the brackets">Y_{adj} = Y - \theta(X - E[X])</span>. Its variance is <span class="tex" data-s="sigma Y squared minus 2 times theta times sigma XY plus theta squared times sigma X squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+Y	the metric during the test
+\theta	how strongly Y follows X (theta), the CUPED slope
+X	the same metric before the test, or the bottom of a ratio">\sigma_Y^2 - 2\theta\sigma_{XY} + \theta^2\sigma_X^2</span>, a parabola in <span class="tex" data-s="theta" data-y="\theta	how strongly Y follows X (theta), the CUPED slope">\theta</span>. The minimum is at <span class="tex" data-s="theta equals sigma XY divided by sigma X squared" data-y="\theta	how strongly Y follows X (theta), the CUPED slope
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+X	the same metric before the test, or the bottom of a ratio
+Y	the metric during the test">\theta = \sigma_{XY}/\sigma_X^2</span>, the regression slope, and the value there is <span class="tex" data-s="sigma Y squared times (1 minus rho squared)" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+Y	the metric during the test
+\rho	the correlation between before and during">\sigma_Y^2(1-\rho^2)</span>. Any other <span class="tex" data-s="theta" data-y="\theta	how strongly Y follows X (theta), the CUPED slope">\theta</span> remains unbiased, only less efficient. So using a slightly wrong <span class="tex" data-s="theta" data-y="\theta	how strongly Y follows X (theta), the CUPED slope">\theta</span> is safe.</p>
+<p><strong>CUPED, regression adjustment and difference in differences</strong> are one family. Setting <span class="tex" data-s="theta equals 1" data-y="\theta	how strongly Y follows X (theta), the CUPED slope">\theta = 1</span> gives the difference between after and before. When <span class="tex" data-s="rho is less than 0.5" data-y="\rho	the correlation between before and during">\rho &lt; 0.5</span> (with equal variances) that choice makes the variance <em>larger</em> than doing nothing. CUPED can never do worse than nothing in large samples.</p>
 <h3>Deriving the ratio variance</h3>
-<p>Write <span class="tex">R = \bar Y/\bar X</span> and expand around the means: <span class="tex">\hat R - R \approx \frac{1}{\mu_X}(\bar Y - R\bar X)</span>. So the ratio behaves like the average of the per-user value <span class="tex">W_i = Y_i - RX_i</span>, divided by <span class="tex">\mu_X</span>. This is <strong>linearisation</strong>. In practice, compute <span class="tex">W_i</span> for each user with <span class="tex">R</span> from control, and you can run ordinary t-tests and CUPED on it.</p>
+<p>Write <span class="tex" data-s="R equals Y bar divided by X bar" data-y="R	a ratio of two averages, such as clicks per view
+\bar Y	the average of the Y values
+\bar X	the sample average, before we have seen the data">R = \bar Y/\bar X</span> and expand around the means: <span class="tex" data-s="R hat minus R is about 1 over mu X times (Y bar minus R times X bar)" data-y="\hat R	the measured ratio
+R	a ratio of two averages, such as clicks per view
+\mu	the true average (say &quot;mew&quot;)
+X	the same metric before the test, or the bottom of a ratio
+\bar Y	the average of the Y values
+\bar X	the sample average, before we have seen the data">\hat R - R \approx \frac{1}{\mu_X}(\bar Y - R\bar X)</span>. So the ratio behaves like the average of the per-user value <span class="tex" data-s="W sub i equals Y sub i minus R times X sub i" data-y="W	the treatment effect of one user
+i	one user
+Y	the metric during the test">W_i = Y_i - RX_i</span>, divided by <span class="tex" data-s="mu X" data-y="\mu	the true average (say &quot;mew&quot;)
+X	the same metric before the test, or the bottom of a ratio">\mu_X</span>. This is <strong>linearisation</strong>. In practice, compute <span class="tex" data-s="W sub i" data-y="W	the treatment effect of one user
+i	one user">W_i</span> for each user with <span class="tex" data-s="R" data-y="R	a ratio of two averages, such as clicks per view">R</span> from control, and you can run ordinary t-tests and CUPED on it.</p>
 <h3>Choosing a switchback slot length</h3>
 <ol class="walk">
 <li><strong>Carry-over</strong> time: how long after a switch does the old regime still affect outcomes? For deliveries, about the length of one delivery.</li>
@@ -232,7 +299,8 @@ change from last year  effect   8.7   p = 0.002   (924 possible assignments)</co
 <h3>Estimating interference itself</h3>
 <p>Randomise at <strong>two levels</strong>: some clusters get 80% treated, others 20%. Then compare <em>untreated</em> users in the two kinds of cluster. Any difference is spillover. The effect that matters for a launch is "everyone treated against nobody treated" (the global treatment effect), and it includes the spillover.</p>
 <h3>Correcting for the winner's curse</h3>
-<p>If the true effects of your past experiments have mean 0 and standard deviation <span class="tex">\tau</span>, the best estimate of a new one is <span class="tex">\hat\delta \cdot \frac{\tau^2}{\tau^2 + SE^2}</span>.</p>
+<p>If the true effects of your past experiments have mean 0 and standard deviation <span class="tex" data-s="tau" data-y="\tau	the true effect (tau)">\tau</span>, the best estimate of a new one is <span class="tex" data-s="delta hat times tau squared divided by (tau squared plus SE squared)" data-y="\hat\delta	the measured difference
+\tau	the true effect (tau)">\hat\delta \cdot \frac{\tau^2}{\tau^2 + SE^2}</span>.</p>
 <pre data-lang="text" data-file="Example: what to put in the forecast"><code>Past launches: true effects have sd τ = 0.5%.   New test: +1.5% with SE 0.6%  (z = 2.5, p = 0.012)
 Shrinkage factor = 0.25/(0.25 + 0.36) = 0.41
 Honest forecast  = 0.41 x 1.5% = +0.6%
@@ -240,10 +308,10 @@ Add up quarterly impact with the shrunk numbers, and the finance team will start
 <h2>Practice</h2>
 <details class="qa" data-topic="A/B advanced" data-level="2"><summary><span>Can you use CUPED with a covariate other than the same metric?</span></summary>
 <div>
-<p>Yes, anything measured before exposure: country, device, tenure, a model's prediction. The same metric in the pre-period usually has the highest correlation. Several covariates at once is equivalent to a regression of <span class="tex">Y</span> on treatment and pre-treatment covariates. Never use anything the treatment could have changed.</p></div></details>
+<p>Yes, anything measured before exposure: country, device, tenure, a model's prediction. The same metric in the pre-period usually has the highest correlation. Several covariates at once is equivalent to a regression of <span class="tex" data-s="Y" data-y="Y	the metric during the test">Y</span> on treatment and pre-treatment covariates. Never use anything the treatment could have changed.</p></div></details>
 <details class="qa" data-topic="A/B advanced" data-level="2"><summary><span>You have 5 variants against one control. How do you split traffic, and how do you handle multiplicity?</span></summary>
 <div>
-<p>All comparisons share the control, so it deserves more traffic. The optimal ratio is <span class="tex">\sqrt{k} : 1</span>, so with 5 variants give control about 2.2 times each variant's share. For multiplicity, Dunnett's test is designed for many-to-one comparisons and is less strict than Bonferroni. Confirm the winner in a follow-up, because the best of five is inflated.</p></div></details>
+<p>All comparisons share the control, so it deserves more traffic. The optimal ratio is <span class="tex" data-s="the square root of k: 1" data-y="k	number of looks or groups">\sqrt{k} : 1</span>, so with 5 variants give control about 2.2 times each variant's share. For multiplicity, Dunnett's test is designed for many-to-one comparisons and is less strict than Bonferroni. Confirm the winner in a follow-up, because the best of five is inflated.</p></div></details>
 <details class="qa" data-topic="A/B advanced" data-level="3"><summary><span>Only 30% of users in the treatment group actually used the feature. How do you measure its effect on users?</span></summary>
 <div>
 <p>Comparing users with non-users is biased, since they chose to use it. Report the <strong>intention-to-treat</strong> effect: everyone assigned, against everyone in control. For the effect on those who used it because they were offered it (the complier average effect), divide by the uptake difference: ITT / 0.30, if nobody in control has access. This is an instrumental variable estimate, with assignment as the instrument. It assumes that being offered the feature has no effect other than through using it.</p></div></details>
@@ -255,7 +323,7 @@ Add up quarterly impact with the shrunk numbers, and the finance team will start
 <p>Use <strong>interleaving</strong>: mix results from both rankers in one list for each user and count which ranker's items get the clicks. Every user compares both, so between-user noise disappears, and far fewer users are needed. It tells you which ranker users prefer, but not the effect on revenue or retention. So use it as a filter, then A/B test the winner. Offline evaluation on logged data with inverse propensity weighting is another filter, but it needs randomness in the logging policy.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
-<li>CUPED removes a share <span class="tex">\rho^2</span> of the variance, using only pre-test data.</li>
+<li>CUPED removes a share <span class="tex" data-s="rho squared" data-y="\rho	the correlation between before and during">\rho^2</span> of the variance, using only pre-test data.</li>
 <li>Randomise by user, analyse by user, or use the delta method for ratios.</li>
 <li>Shared supply or social links break user-level tests: use switchback, clusters or geography.</li>
 <li>ICC and cluster size decide your true sample size.</li>

@@ -2,6 +2,45 @@
 <div class="eb">Probability · 4 of 8</div><h1>The distributions</h1>
 <p class="lead">You need about a dozen distributions. Do not memorise formulas first. Learn the story each one tells, because the interview question gives you the story and expects you to name the distribution.</p>
 <div class="meta"><span>1 runnable program</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">\lambda</span><span>a rate (lambda), such as events per hour</span></li>
+<li><span class="tex">n</span><span>number of tries</span></li>
+<li><span class="tex">k</span><span>number of successes</span></li>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">p</span><span>chance of success in one try</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">x</span><span>one particular value</span></li>
+<li><span class="tex">z</span><span>how many standard deviations from the mean</span></li>
+<li><span class="tex">\mu</span><span>the true average (say "mew")</span></li>
+<li><span class="tex">a</span><span>a fixed number</span></li>
+<li><span class="tex">b</span><span>a fixed number</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">t</span><span>an amount of time</span></li>
+<li><span class="tex">Z</span><span>a standard normal quantity: mean 0, sd 1</span></li>
+<li><span class="tex">M</span><span>the moment generating function</span></li>
+<li><span class="tex">\tbinom{n}{k}</span><span>"choose": how many ways to pick the lower number from the upper one</span></li>
+<li><span class="tex">n!</span><span>factorial: 4! = 4 x 3 x 2 x 1 = 24</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\alpha</span><span>alpha, the false alarm rate we accept</span></li>
+<li><span class="tex">T</span><span>a waiting time</span></li>
+<li><span class="tex">N</span><span>the normal distribution, N(mean, variance)</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">\log</span><span>the log: which power gives this number?</span></li>
+<li><span class="tex">i</span><span>a position</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li>
+<li><span class="tex">\min</span><span>the smallest of</span></li>
+<li><span class="tex">s</span><span>time already waited</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">f</span><span>the density: height of the curve at x</span></li>
+<li><span class="tex">\pi</span><span>3.14159..., the circle number</span></li>
+<li><span class="tex">\exp</span><span>exp(x) is another way to write <span class="tex">e^x</span></span></li>
+<li><span class="tex">Y</span><span>a second random quantity</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">\chi</span><span>chi (say "kai"); <span class="tex">\chi^2</span> is a distribution of squared surprises</span></li>
+<li><span class="tex">F</span><span>the chance of being at or below x</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Your support queue gets 4 tickets an hour on average. What is the chance of 10 or more in the next hour? And if the logs show that such hours happen nine times more often than the formula says, what does that tell you? The first is a Poisson calculation. The second, noticing that the story does not fit, is what the job needs.</p>
 <h2>The map</h2>
@@ -22,50 +61,59 @@
 <tr>
 <td>"out of 500 users, how many"</td>
 <td>Binomial</td>
-<td><span class="tex">np</span></td>
-<td><span class="tex">np(1-p)</span></td>
+<td><span class="tex" data-s="n times p" data-y="n	number of tries
+p	chance of success in one try">np</span></td>
+<td><span class="tex" data-s="n times p times (1 minus p)" data-y="n	number of tries
+p	chance of success in one try">np(1-p)</span></td>
 </tr>
 <tr>
 <td>"how many per hour / page / day"</td>
 <td>Poisson</td>
-<td><span class="tex">\lambda</span></td>
-<td><span class="tex">\lambda</span></td>
+<td><span class="tex" data-s="lambda" data-y="\lambda	a rate (lambda), such as events per hour">\lambda</span></td>
+<td><span class="tex" data-s="lambda" data-y="\lambda	a rate (lambda), such as events per hour">\lambda</span></td>
 </tr>
 <tr>
 <td>"how many attempts until"</td>
 <td>Geometric (counting the success)</td>
-<td><span class="tex">1/p</span></td>
-<td><span class="tex">(1-p)/p^2</span></td>
+<td><span class="tex" data-s="1 divided by p" data-y="p	chance of success in one try">1/p</span></td>
+<td><span class="tex" data-s="(1 minus p) divided by p squared" data-y="p	chance of success in one try">(1-p)/p^2</span></td>
 </tr>
 <tr>
 <td>"how long until the next"</td>
 <td>Exponential</td>
-<td><span class="tex">1/\lambda</span></td>
-<td><span class="tex">1/\lambda^2</span></td>
+<td><span class="tex" data-s="1 divided by lambda" data-y="\lambda	a rate (lambda), such as events per hour">1/\lambda</span></td>
+<td><span class="tex" data-s="1 divided by lambda squared" data-y="\lambda	a rate (lambda), such as events per hour">1/\lambda^2</span></td>
 </tr>
 <tr>
 <td>"drawn without replacement"</td>
 <td>Hypergeometric</td>
-<td><span class="tex">nK/N</span></td>
-<td>binomial variance <span class="tex">\times \frac{N-n}{N-1}</span></td>
+<td><span class="tex" data-s="n times K divided by N" data-y="n	number of tries
+N	the normal distribution, N(mean, variance)">nK/N</span></td>
+<td>binomial variance <span class="tex" data-s="times (N minus n) divided by (N minus 1)" data-y="N	the normal distribution, N(mean, variance)
+n	number of tries">\times \frac{N-n}{N-1}</span></td>
 </tr>
 <tr>
 <td>"anywhere in the range, equally"</td>
-<td>Uniform<span class="tex">(a,b)</span></td>
-<td><span class="tex">\frac{a+b}{2}</span></td>
-<td><span class="tex">\frac{(b-a)^2}{12}</span></td>
+<td>Uniform<span class="tex" data-s="(a, b)" data-y="a	a fixed number
+b	a fixed number">(a,b)</span></td>
+<td><span class="tex" data-s="(a plus b) divided by 2" data-y="a	a fixed number
+b	a fixed number">\frac{a+b}{2}</span></td>
+<td><span class="tex" data-s="((b minus a) squared) divided by 12" data-y="b	a fixed number
+a	a fixed number">\frac{(b-a)^2}{12}</span></td>
 </tr>
 <tr>
 <td>"total or average of many"</td>
 <td>Normal</td>
-<td><span class="tex">\mu</span></td>
-<td><span class="tex">\sigma^2</span></td>
+<td><span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span></td>
+<td><span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span></td>
 </tr>
 <tr>
 <td>"the true rate itself is uncertain"</td>
 <td>Beta</td>
-<td><span class="tex">\frac{a}{a+b}</span></td>
-<td><span class="tex">\frac{ab}{(a+b)^2(a+b+1)}</span></td>
+<td><span class="tex" data-s="a divided by (a plus b)" data-y="a	a fixed number
+b	a fixed number">\frac{a}{a+b}</span></td>
+<td><span class="tex" data-s="(a times b) divided by ((a plus b) squared times (a plus b plus 1))" data-y="a	a fixed number
+b	a fixed number">\frac{ab}{(a+b)^2(a+b+1)}</span></td>
 </tr>
 <tr>
 <td>"a few huge, most small"</td>
@@ -79,18 +127,40 @@
 <div class="wb" id="distSim"></div></div>
 <h2>Binomial: conversions</h2>
 <div class="texd">P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}</div>
-<p>It needs four things: a fixed number of trials, two outcomes, the same <span class="tex">p</span> each time, and independence. Check them against your data. Ten page views by one person are not ten independent trials.</p>
+<div class="rd">
+<p><b>In words</b> Ways to place the k successes, times the chance of k successes, times the chance that all the others fail.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">k</span> number of successes</li>
+<li><span class="tex">\tbinom{n}{k}</span> "choose": how many ways to pick the lower number from the upper one</li>
+<li><span class="tex">n</span> number of tries</li>
+<li><span class="tex">p</span> chance of success in one try</li></ul>
+<p><b>Example</b> 2 heads in 3 tosses: 3 x 0.5² x 0.5 = 0.375.</p></div>
+<p>It needs four things: a fixed number of trials, two outcomes, the same <span class="tex" data-s="p" data-y="p	chance of success in one try">p</span> each time, and independence. Check them against your data. Ten page views by one person are not ten independent trials.</p>
 <pre data-lang="text" data-file="Example: mean, spread and a quick estimate"><code>10,000 visitors, 5% conversion.
 Mean        10,000 x 0.05                 = 500
 Std dev     sqrt(10,000 x 0.05 x 0.95)    = 21.8
 So a normal day is about 500 ± 44 (two standard deviations): 456 to 544.
 A day with 430 conversions is 3.2 standard deviations low. Investigate.</code></pre>
-<p>"What is the variance of the binomial?" is a literal question in some screens. Derive it: each trial has variance <span class="tex">p(1-p)</span>, the trials are independent, so <span class="tex">n</span> of them have <span class="tex">np(1-p)</span>.</p>
+<p>"What is the variance of the binomial?" is a literal question in some screens. Derive it: each trial has variance <span class="tex" data-s="p times (1 minus p)" data-y="p	chance of success in one try">p(1-p)</span>, the trials are independent, so <span class="tex" data-s="n" data-y="n	number of tries">n</span> of them have <span class="tex" data-s="n times p times (1 minus p)" data-y="n	number of tries
+p	chance of success in one try">np(1-p)</span>.</p>
 <h2>Poisson: events in a period</h2>
 <div class="texd">P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}</div>
+<div class="rd">
+<p><b>In words</b> The chance of exactly k events when you expect lambda of them.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">X</span> a random quantity, before we know its value</li>
+<li><span class="tex">k</span> number of successes</li>
+<li><span class="tex">e</span> the fixed number 2.718...</li>
+<li><span class="tex">\lambda</span> a rate (lambda), such as events per hour</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li></ul>
+<p><b>Example</b> You expect 2 calls. Exactly 3: 0.135 x 8 / 6 = 18%.</p></div>
 <p>It arises when many people could each cause an event, each with a tiny chance, independently. Useful facts:</p>
 <ul>
-<li><strong>Zero events</strong> has probability <span class="tex">e^{-\lambda}</span>. This is the piece interviews use most.</li>
+<li><strong>Zero events</strong> has probability <span class="tex" data-s="e to the power minus lambda" data-y="e	the fixed number 2.718...
+\lambda	a rate (lambda), such as events per hour">e^{-\lambda}</span>. This is the piece interviews use most.</li>
 <li><strong>Rates scale.</strong> 4 per hour is 2 per half hour.</li>
 <li><strong>Sums stay Poisson.</strong> Independent streams of 3 and 5 per hour merge into 8 per hour.</li>
 <li><strong>Splitting works too.</strong> If each ticket is urgent with probability 0.25, the urgent ones alone are Poisson with rate <span class="tex">4 \times 0.25 = 1</span>, independent of the others.</li>
@@ -122,6 +192,15 @@ Poisson formula, P(10 or more) = 0.0081</code></pre>
 <h2>Geometric and exponential: waiting without memory</h2>
 <p><strong>Memoryless</strong> means the past gives no information about the remaining wait:</p>
 <div class="texd">P(T &gt; s + t \mid T &gt; s) = P(T &gt; t)</div>
+<div class="rd">
+<p><b>In words</b> If you have already waited s, the chance of waiting another t is the same as for somebody who has just arrived.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">T</span> a waiting time</li>
+<li><span class="tex">s</span> time already waited</li>
+<li><span class="tex">t</span> an amount of time</li>
+<li><span class="tex">\mid</span> "given": only look at cases where the right side is true</li></ul>
+<p><b>Example</b> A bus of this kind has no memory. Waiting 10 minutes already does not bring it closer.</p></div>
 <p>If a server fails at a constant random rate with a mean of 100 hours, then after 100 hours without failure the expected remaining life is still 100 hours. It is not "due".</p>
 <pre data-lang="text" data-file="Example: which waiting question is this?"><code>Buses come exactly every 10 minutes. You arrive at a random time.
    Wait is uniform on 0 to 10.                      Mean 5 minutes
@@ -132,12 +211,27 @@ Buses come as a Poisson process, 10 minutes apart on average.
 <p>Ask whether age matters. Hardware wears out and customers become more loyal with time, so their hazard, meaning the chance of the event right now given that it has not happened yet, is not constant. The Weibull distribution lets the hazard rise or fall. See <a href="#time-series">survival analysis</a>.</p></div>
 <h2>Normal</h2>
 <div class="texd">f(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)</div>
-<p>To answer any normal question, convert to a <strong>z-score</strong>, <span class="tex">z = (x - \mu)/\sigma</span>: how many standard deviations from the mean.</p>
+<div class="rd">
+<p><b>In words</b> The bell curve. The part in the exponent is the squared distance from the mean, in standard deviations. The part in front only makes the total area 1.</p>
+<ul>
+<li><span class="tex">f</span> the density: height of the curve at x</li>
+<li><span class="tex">x</span> one particular value</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li>
+<li><span class="tex">\pi</span> 3.14159..., the circle number</li>
+<li><span class="tex">\exp</span> exp(x) is another way to write <span class="tex">e^x</span></li>
+<li><span class="tex">\mu</span> the true average (say "mew")</li></ul>
+<p><b>Example</b> At the mean the exponent is 0, so exp is 1: the highest point. Two sd away: exp(-2) = 0.135, or 13.5% of the peak.</p></div>
+<p>To answer any normal question, convert to a <strong>z-score</strong>, <span class="tex" data-s="z equals (x minus mu) divided by sigma" data-y="z	how many standard deviations from the mean
+x	one particular value
+\mu	the true average (say &quot;mew&quot;)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">z = (x - \mu)/\sigma</span>: how many standard deviations from the mean.</p>
 <table class="stack">
 <thead>
 <tr>
-<th><span class="tex">z</span></th>
-<th><span class="tex">P(Z &lt; z)</span></th>
+<th><span class="tex" data-s="z" data-y="z	how many standard deviations from the mean">z</span></th>
+<th><span class="tex" data-s="the probability of Z is less than z" data-y="P	the probability of what is in the brackets
+Z	a standard normal quantity: mean 0, sd 1
+z	how many standard deviations from the mean">P(Z &lt; z)</span></th>
 <th>Use</th>
 </tr>
 </thead>
@@ -181,7 +275,10 @@ For the MEAN of 25 requests to exceed 220 ms:
 z = (220 - 200) / (50 / sqrt(25)) = 2         also 2.3%</code></pre>
 <p>Then add the caveat: latencies are nearly always skewed right, so the normal tail understates slow requests. Use the empirical percentile.</p>
 <h2>Heavy tails: when averages mislead</h2>
-<p>Some quantities, such as revenue per user, file sizes, followers and losses, have rare values large enough to dominate the total. In a <strong>lognormal</strong>, the logarithm is normal. In a <strong>Pareto</strong> (power law), <span class="tex">P(X &gt; x) = (x_m/x)^\alpha</span>, and for <span class="tex">\alpha \le 2</span> the variance is infinite.</p>
+<p>Some quantities, such as revenue per user, file sizes, followers and losses, have rare values large enough to dominate the total. In a <strong>lognormal</strong>, the logarithm is normal. In a <strong>Pareto</strong> (power law), <span class="tex" data-s="(the probability of X is more than x) equals (x sub m divided by x) to the power alpha" data-y="P	the probability of what is in the brackets
+X	a random quantity, before we know its value
+x	one particular value
+\alpha	alpha, the false alarm rate we accept">P(X &gt; x) = (x_m/x)^\alpha</span>, and for <span class="tex" data-s="alpha is at most 2" data-y="\alpha	alpha, the false alarm rate we accept">\alpha \le 2</span> the variance is infinite.</p>
 <pre data-lang="text" data-file="Example: what a heavy tail does to a revenue metric"><code>Order values are lognormal: median ₹800, sigma of the log = 1.2
 Mean     = 800 x e^(1.2²/2) = 800 x 2.05        = ₹1,644
 The mean is twice the median, and the top few orders decide whether today "grew".
@@ -208,7 +305,9 @@ With a huge batch at the same 20% rate:  0.8^5 = 32.8%       (binomial)
 Not putting back matters when you sample a large part of the batch.</code></pre>
 <h3>Exponential: time until</h3>
 <p><strong>A server fails on average once in 40 days. What is the chance that it survives 30 days?</strong></p>
-<p><span class="tex">P(T &gt; 30) = e^{-30/40} = 47.2\%</span>. The <em>median</em> life is <span class="tex">40 \times \ln 2 = 27.7</span> days, shorter than the average, because a few long lives pull the average up.</p>
+<p><span class="tex" data-s="(the probability of T is more than 30) equals e to the power (minus 30 divided by 40) equals 47.2%" data-y="P	the probability of what is in the brackets
+T	a waiting time
+e	the fixed number 2.718...">P(T &gt; 30) = e^{-30/40} = 47.2\%</span>. The <em>median</em> life is <span class="tex" data-s="40 times the natural log of 2 equals 27.7" data-y="\ln	the natural log: which power of e gives this number?">40 \times \ln 2 = 27.7</span> days, shorter than the average, because a few long lives pull the average up.</p>
 <h3>Normal: both directions</h3>
 <p><strong>Weights of packets are normal with mean 500 g and standard deviation 8 g.</strong></p>
 <pre data-lang="text" data-file="Forward: from a value to a probability"><code>P(under 490 g)?     z = (490 - 500) / 8 = -1.25     P(Z &lt; -1.25) = 10.6%
@@ -219,7 +318,7 @@ weight = 500 + (-1.645) x 8 = 486.8 g
 
 Between two values
 P(492 to 508)?      z from -1 to 1                  = 68.3%</code></pre>
-<p>The backward question is the one used for setting limits, thresholds and stock levels. Turn the probability into <span class="tex">z</span>, then use value = mean + <span class="tex">z</span> × sd.</p>
+<p>The backward question is the one used for setting limits, thresholds and stock levels. Turn the probability into <span class="tex" data-s="z" data-y="z	how many standard deviations from the mean">z</span>, then use value = mean + <span class="tex" data-s="z" data-y="z	how many standard deviations from the mean">z</span> × sd.</p>
 <h3>Poisson: more than one way to ask</h3>
 <p><strong>A page gets 2 errors an hour on average.</strong></p>
 <pre data-lang="text" data-file="Solution"><code>P(exactly 0)           e^(-2)                        = 13.5%
@@ -229,11 +328,41 @@ P(none in 3 hours)     rate becomes 6:  e^(-6)       = 0.25%</code></pre>
 <p>Always change the rate to match the time window before using the formula.</p>
 <h2>Going deeper</h2>
 <h3>From binomial to Poisson, step by step</h3>
-<p>Split an hour into <span class="tex">n</span> tiny slots, each with an event with probability <span class="tex">\lambda/n</span>. Then</p>
+<p>Split an hour into <span class="tex" data-s="n" data-y="n	number of tries">n</span> tiny slots, each with an event with probability <span class="tex" data-s="lambda divided by n" data-y="\lambda	a rate (lambda), such as events per hour
+n	number of tries">\lambda/n</span>. Then</p>
 <div class="texd">\binom nk\left(\frac\lambda n\right)^k\left(1-\frac\lambda n\right)^{n-k} \to \frac{\lambda^k}{k!}e^{-\lambda}</div>
-<p>because <span class="tex">\binom nk / n^k \to 1/k!</span> and <span class="tex">(1-\lambda/n)^n \to e^{-\lambda}</span>. The error is small: the two distributions differ by at most about <span class="tex">\lambda^2/n</span> in the probability of any event. With <span class="tex">n = 10{,}000</span> and <span class="tex">\lambda = 4</span>, that is 0.0016.</p>
+<div class="rd">
+<p><b>In words</b> With very many tries, each with a very small chance, the binomial turns into the Poisson.</p>
+<ul>
+<li><span class="tex">\tbinom{n}{k}</span> "choose": how many ways to pick the lower number from the upper one</li>
+<li><span class="tex">n</span> number of tries</li>
+<li><span class="tex">k</span> number of successes</li>
+<li><span class="tex">\lambda</span> a rate (lambda), such as events per hour</li>
+<li><span class="tex">\to</span> gets closer and closer to</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li>
+<li><span class="tex">e</span> the fixed number 2.718...</li></ul>
+<p><b>Example</b> 1,000 tries at 0.2%: chance of zero is 0.998¹⁰⁰⁰ = 13.5%. Poisson with 2 gives e⁻² = 13.5%.</p></div>
+<p>because <span class="tex" data-s="(n choose k) divided by n to the power k goes to 1 divided by k factorial" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+n	number of tries
+k	number of successes
+\to	gets closer and closer to
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">\binom nk / n^k \to 1/k!</span> and <span class="tex" data-s="(1 minus lambda divided by n) to the power n goes to e to the power minus lambda" data-y="\lambda	a rate (lambda), such as events per hour
+n	number of tries
+\to	gets closer and closer to
+e	the fixed number 2.718...">(1-\lambda/n)^n \to e^{-\lambda}</span>. The error is small: the two distributions differ by at most about <span class="tex" data-s="lambda squared divided by n" data-y="\lambda	a rate (lambda), such as events per hour
+n	number of tries">\lambda^2/n</span> in the probability of any event. With <span class="tex" data-s="n equals 10,000" data-y="n	number of tries">n = 10{,}000</span> and <span class="tex" data-s="lambda equals 4" data-y="\lambda	a rate (lambda), such as events per hour">\lambda = 4</span>, that is 0.0016.</p>
 <h3>Moment generating functions: one tool for sums</h3>
-<p><span class="tex">M_X(t) = E[e^{tX}]</span> has two uses. Its derivatives at 0 give the moments: <span class="tex">M'(0) = E[X]</span>, <span class="tex">M''(0) = E[X^2]</span>. And for independent variables, <span class="tex">M_{X+Y} = M_X M_Y</span>, so it identifies the distribution of a sum.</p>
+<p><span class="tex" data-s="the moment generating function of X at t is the average of e to the power t times X" data-y="M	the moment generating function
+X	a random quantity, before we know its value
+t	an amount of time
+E	the long-run average (expected value) of what is in the brackets
+e	the fixed number 2.718...">M_X(t) = E[e^{tX}]</span> has two uses. Its derivatives at 0 give the moments: <span class="tex" data-s="M prime times (0) equals the average of X" data-y="M	the moment generating function
+E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value">M'(0) = E[X]</span>, <span class="tex" data-s="M prime times (0) equals the average of X squared" data-y="M	the moment generating function
+E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value">M''(0) = E[X^2]</span>. And for independent variables, <span class="tex" data-s="M sub (X plus Y) equals M X times M Y" data-y="M	the moment generating function
+X	a random quantity, before we know its value
+Y	a second random quantity">M_{X+Y} = M_X M_Y</span>, so it identifies the distribution of a sum.</p>
 <pre data-lang="text" data-file="Example: prove that independent Poissons add up"><code>M for Poisson(a) is exp(a(e^t - 1)).
 Product for a and b:  exp((a + b)(e^t - 1)),  which is the M of Poisson(a + b).   Done.
 
@@ -241,9 +370,15 @@ The same one-line argument gives:
 Normals add:  N(m1, s1²) + N(m2, s2²)  =  N(m1 + m2, s1² + s2²)
 Gammas with the SAME rate add their shapes.   Binomials with the SAME p add their n.</code></pre>
 <h3>The negative binomial, properly</h3>
-<p>If the rate varies between units as a Gamma with mean <span class="tex">\mu</span> and shape <span class="tex">k</span>, the counts have</p>
+<p>If the rate varies between units as a Gamma with mean <span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span> and shape <span class="tex" data-s="k" data-y="k	number of successes">k</span>, the counts have</p>
 <div class="texd">\text{variance} = \mu + \frac{\mu^2}{k}</div>
-<p>A small <span class="tex">k</span> means very uneven units. You can estimate <span class="tex">k</span> from data by solving for it: in the ticket example above, <span class="tex">12.02 = 3.99 + 3.99^2/k</span> gives <span class="tex">k = 1.98</span>, and the simulation used 2.</p>
+<div class="rd">
+<p><b>In words</b> Spread is the average, as in the Poisson, plus something extra that is large when k is small.</p>
+<ul>
+<li><span class="tex">\mu</span> the true average (say "mew")</li>
+<li><span class="tex">k</span> number of successes</li></ul>
+<p><b>Example</b> Average 10. k = 5: variance 10 + 100/5 = 30, three times the Poisson value.</p></div>
+<p>A small <span class="tex" data-s="k" data-y="k	number of successes">k</span> means very uneven units. You can estimate <span class="tex" data-s="k" data-y="k	number of successes">k</span> from data by solving for it: in the ticket example above, <span class="tex" data-s="12.02 equals 3.99 plus 3.99 squared divided by k" data-y="k	number of successes">12.02 = 3.99 + 3.99^2/k</span> gives <span class="tex" data-s="k equals 1.98" data-y="k	number of successes">k = 1.98</span>, and the simulation used 2.</p>
 <pre data-lang="text" data-file="Example: why customers&#x27; purchase counts are misread"><code>Average 2 orders a month, k = 0.5 (very uneven customers)
 Poisson says      P(0 orders) = e^(-2)               = 13.5%
 Neg. binomial     P(0 orders) = (k/(k+μ))^k = 0.2^0.5 = 44.7%
@@ -252,48 +387,70 @@ And a customer with 6 orders this month should be forecast lower next month:
    (k + 6)/(k + μ) x μ = 6.5/2.5 x 2 = 5.2</code></pre>
 <p>The last line is a Bayesian update with a Gamma prior, and it is the engine inside "buy till you die" customer-value models.</p>
 <h3>Extreme values: the maximum has its own limit theorem</h3>
-<p>Averages tend to a normal. Maxima do not. For light-tailed data (normal, exponential), the maximum of <span class="tex">n</span> values tends to a <strong>Gumbel</strong> distribution and grows slowly, like <span class="tex">\ln n</span> for exponentials. For power laws it tends to a <strong>Fréchet</strong> and grows like <span class="tex">n^{1/\alpha}</span>.</p>
+<p>Averages tend to a normal. Maxima do not. For light-tailed data (normal, exponential), the maximum of <span class="tex" data-s="n" data-y="n	number of tries">n</span> values tends to a <strong>Gumbel</strong> distribution and grows slowly, like <span class="tex" data-s="the natural log of n" data-y="\ln	the natural log: which power of e gives this number?
+n	number of tries">\ln n</span> for exponentials. For power laws it tends to a <strong>Fréchet</strong> and grows like <span class="tex" data-s="n to the power (1 divided by alpha)" data-y="n	number of tries
+\alpha	alpha, the false alarm rate we accept">n^{1/\alpha}</span>.</p>
 <pre data-lang="text" data-file="Example: worst latency in a day"><code>Exponential latencies, mean 100 ms. Typical maximum = 100 x ln(n)
    10,000 requests       921 ms
    1,000,000 requests    1,382 ms         100x more traffic, only 1.5x worse
 Pareto tail with α = 2, minimum 50 ms. Typical maximum = 50 x sqrt(n)
    10,000 requests       5,000 ms
    1,000,000 requests    50,000 ms        10x worse</code></pre>
-<p>Knowing which tail you have decides whether scaling up makes your worst case a nuisance or an outage. To check, plot <span class="tex">\log P(X &gt; x)</span> against <span class="tex">\log x</span>: a power law gives a straight line, a lognormal bends down.</p>
+<p>Knowing which tail you have decides whether scaling up makes your worst case a nuisance or an outage. To check, plot <span class="tex" data-s="the log of the probability of X is more than x" data-y="\log	the log: which power gives this number?
+P	the probability of what is in the brackets
+X	a random quantity, before we know its value
+x	one particular value">\log P(X &gt; x)</span> against <span class="tex" data-s="the log of x" data-y="\log	the log: which power gives this number?
+x	one particular value">\log x</span>: a power law gives a straight line, a lognormal bends down.</p>
 <h3>Simpler than it looks: the t, chi-square and F family</h3>
-<p>All three come from standard normals <span class="tex">Z_i</span>. Chi-square: <span class="tex">\sum_{i=1}^k Z_i^2</span>. t: <span class="tex">Z/\sqrt{\chi^2_k/k}</span>. F: the ratio of two chi-squares, each over its degrees of freedom. So <span class="tex">t_k^2 = F_{1,k}</span>, and an ANOVA with two groups gives the same p-value as the equal-variance t-test.</p>
+<p>All three come from standard normals <span class="tex" data-s="Z sub i" data-y="Z	a standard normal quantity: mean 0, sd 1
+i	a position">Z_i</span>. Chi-square: <span class="tex" data-s="the sum, for i from 1 to k, of Z sub i squared" data-y="\sum	add up all the terms that follow
+i	a position
+k	number of successes
+Z	a standard normal quantity: mean 0, sd 1">\sum_{i=1}^k Z_i^2</span>. t: <span class="tex" data-s="Z divided by the square root of (chi squared sub k divided by k)" data-y="Z	a standard normal quantity: mean 0, sd 1
+\chi	chi (say &quot;kai&quot;); $\chi^2$ is a distribution of squared surprises
+k	number of successes">Z/\sqrt{\chi^2_k/k}</span>. F: the ratio of two chi-squares, each over its degrees of freedom. So <span class="tex" data-s="t sub k squared equals F sub 1, k" data-y="t	an amount of time
+k	number of successes
+F	the chance of being at or below x">t_k^2 = F_{1,k}</span>, and an ANOVA with two groups gives the same p-value as the equal-variance t-test.</p>
 <h2>Traps</h2>
 <ul>
 <li><strong>"The data is large so it is normal."</strong> The <em>average</em> becomes approximately normal. The data keeps its own shape.</li>
 <li><strong>Mixing up rate and scale.</strong> An exponential with rate 2 per hour has mean ½ hour. SciPy uses <code>scale = 1/rate</code>.</li>
-<li><strong>Two geometrics.</strong> Some books count failures before the success (mean <span class="tex">(1-p)/p</span>), others count tries including it (mean <span class="tex">1/p</span>). Say which.</li>
+<li><strong>Two geometrics.</strong> Some books count failures before the success (mean <span class="tex" data-s="(1 minus p) divided by p" data-y="p	chance of success in one try">(1-p)/p</span>), others count tries including it (mean <span class="tex" data-s="1 divided by p" data-y="p	chance of success in one try">1/p</span>). Say which.</li>
 <li><strong>Assuming a normal tail for risk.</strong> A "six sigma day" in markets happens far more often than a normal predicts.</li>
 </ul>
 <h2>Practice</h2>
 <details class="qa" data-topic="Distributions" data-level="1"><summary><span>A page gets 3 errors per day on average. What is the chance of a day with no errors? Of a week with no errors?</span></summary>
 <div>
-<p>Poisson. One day: <span class="tex">e^{-3} = 5.0\%</span>. One week: <span class="tex">e^{-21} \approx 7.6 \times 10^{-10}</span>. If your error log shows a clean week, suspect the logging before celebrating.</p></div></details>
-<details class="qa" data-topic="Distributions" data-level="1"><summary><span><span class="tex">X</span> is uniform on 0 to 1. What are its mean and variance?</span></summary>
+<p>Poisson. One day: <span class="tex" data-s="e to the power minus 3 equals 5.0%" data-y="e	the fixed number 2.718...">e^{-3} = 5.0\%</span>. One week: <span class="tex" data-s="e to the power minus 21 is about 7.6 times 10 to the power minus 10" data-y="e	the fixed number 2.718...">e^{-21} \approx 7.6 \times 10^{-10}</span>. If your error log shows a clean week, suspect the logging before celebrating.</p></div></details>
+<details class="qa" data-topic="Distributions" data-level="1"><summary><span><span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> is uniform on 0 to 1. What are its mean and variance?</span></summary>
 <div>
-<p>Mean 1/2. <span class="tex">E[X^2] = \int_0^1 x^2 dx = 1/3</span>, so the variance is <span class="tex">1/3 - 1/4 = 1/12</span>.</p></div></details>
+<p>Mean 1/2. <span class="tex" data-s="the average of X squared equals the area from 0 to 1 of x squared equals 1 divided by 3" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+\textstyle\int	the area under the curve; a sum of very thin slices
+x	one particular value">E[X^2] = \int_0^1 x^2 dx = 1/3</span>, so the variance is <span class="tex">1/3 - 1/4 = 1/12</span>.</p></div></details>
 <details class="qa" data-topic="Distributions" data-level="2"><summary><span>Average time on page is 4 minutes and the standard deviation is 8 minutes. What does that say about the distribution?</span></summary>
 <div>
 <p>Times cannot be negative, so with a standard deviation twice the mean the distribution must be heavily skewed right. An exponential would have them equal, so this has an even heavier tail. The median is probably far below 4. I would report percentiles and consider a lognormal model.</p></div></details>
-<details class="qa" data-topic="Distributions" data-level="2"><summary><span>Two servers have independent exponential times to failure with rates <span class="tex">\lambda_1</span> and <span class="tex">\lambda_2</span>. What is the distribution of the first failure, and which one fails first?</span></summary>
+<details class="qa" data-topic="Distributions" data-level="2"><summary><span>Two servers have independent exponential times to failure with rates <span class="tex" data-s="lambda 1" data-y="\lambda	a rate (lambda), such as events per hour">\lambda_1</span> and <span class="tex" data-s="lambda 2" data-y="\lambda	a rate (lambda), such as events per hour">\lambda_2</span>. What is the distribution of the first failure, and which one fails first?</span></summary>
 <div>
-<p><span class="tex">P(\min &gt; t) = e^{-\lambda_1 t}e^{-\lambda_2 t}</span>, so the minimum is exponential with rate <span class="tex">\lambda_1 + \lambda_2</span>. Server 1 fails first with probability <span class="tex">\lambda_1/(\lambda_1+\lambda_2)</span>. If the mean lifetimes are 100 and 50 hours, the first failure comes after <span class="tex">1/(0.01+0.02) = 33</span> hours on average, and server 2 is the culprit two times out of three.</p></div></details>
+<p><span class="tex" data-s="(the probability of the smallest is more than t) equals e to the power (minus lambda 1 times t) times e to the power (minus lambda 2 times t)" data-y="P	the probability of what is in the brackets
+\min	the smallest of
+t	an amount of time
+e	the fixed number 2.718...
+\lambda	a rate (lambda), such as events per hour">P(\min &gt; t) = e^{-\lambda_1 t}e^{-\lambda_2 t}</span>, so the minimum is exponential with rate <span class="tex" data-s="lambda 1 plus lambda 2" data-y="\lambda	a rate (lambda), such as events per hour">\lambda_1 + \lambda_2</span>. Server 1 fails first with probability <span class="tex" data-s="lambda 1 divided by (lambda 1 plus lambda 2)" data-y="\lambda	a rate (lambda), such as events per hour">\lambda_1/(\lambda_1+\lambda_2)</span>. If the mean lifetimes are 100 and 50 hours, the first failure comes after <span class="tex">1/(0.01+0.02) = 33</span> hours on average, and server 2 is the culprit two times out of three.</p></div></details>
 <details class="qa" data-topic="Distributions" data-level="2"><summary><span>How do you check whether data is normal? Do you need to?</span></summary>
 <div>
-<p>Look at a Q-Q plot, which plots the data's quantiles against normal quantiles and should be a straight line. Tests such as Shapiro-Wilk exist, but with a large sample they reject for trivial departures, and with a small one they miss real ones. Usually you do not need normal data. A t-test needs a roughly normal <em>mean</em>, which the central limit theorem gives for moderate <span class="tex">n</span>, unless the data is extremely skewed.</p></div></details>
+<p>Look at a Q-Q plot, which plots the data's quantiles against normal quantiles and should be a straight line. Tests such as Shapiro-Wilk exist, but with a large sample they reject for trivial departures, and with a small one they miss real ones. Usually you do not need normal data. A t-test needs a roughly normal <em>mean</em>, which the central limit theorem gives for moderate <span class="tex" data-s="n" data-y="n	number of tries">n</span>, unless the data is extremely skewed.</p></div></details>
 <details class="qa" data-topic="Distributions" data-level="3"><summary><span>Emails arrive as a Poisson process at 6 per hour. Exactly 3 arrived in the last hour. What is the chance all 3 came in the first 20 minutes?</span></summary>
 <div>
 <p>Given the count, the arrival times are independent and uniform over the hour. Each lands in the first third with probability 1/3, so <span class="tex">(1/3)^3 = 1/27</span>. The rate of 6 does not matter, because conditioning on the count removes it.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Match the story, then write the formula.</li>
-<li>Poisson: zero events is <span class="tex">e^{-\lambda}</span>, and variance above the mean signals a varying rate.</li>
+<li>Poisson: zero events is <span class="tex" data-s="e to the power minus lambda" data-y="e	the fixed number 2.718...
+\lambda	a rate (lambda), such as events per hour">e^{-\lambda}</span>, and variance above the mean signals a varying rate.</li>
 <li>Exponential waits have no memory. A random observer lands in long gaps.</li>
-<li>Know <span class="tex">z</span> = 1.28, 1.645, 1.96, 2.576 and the 68-95-99.7 rule.</li>
+<li>Know <span class="tex" data-s="z" data-y="z	how many standard deviations from the mean">z</span> = 1.28, 1.645, 1.96, 2.576 and the 68-95-99.7 rule.</li>
 </ul></div>
 <h2>References</h2>
 <ol class="refs">

@@ -2,15 +2,32 @@
 <div class="eb">Statistics · 4 of 11</div><h1>Hypothesis testing and power</h1>
 <p class="lead">The most examined topic in data science interviews. What a p-value is and is not, the two ways to be wrong, how to size a test, and what happens when you run twenty of them.</p>
 <div class="meta"><span>2 runnable programs</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">H</span><span>a hypothesis; <span class="tex">H_0</span> is "nothing is going on", <span class="tex">H_1</span> is "there is an effect"</span></li>
+<li><span class="tex">\alpha</span><span>the false alarm rate we accept, usually 5%</span></li>
+<li><span class="tex">p</span><span>the p-value, or a rate</span></li>
+<li><span class="tex">\delta</span><span>the smallest difference we want to detect</span></li>
+<li><span class="tex">n</span><span>users in each group</span></li>
+<li><span class="tex">m</span><span>how many tests we run</span></li>
+<li><span class="tex">t</span><span>the difference divided by its standard error</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">k</span><span>a position in the sorted list</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">\beta</span><span>the chance of missing a real effect; power is <span class="tex">1-\beta</span></span></li>
+<li><span class="tex">R</span><span>a risk or a ratio</span></li>
+<li><span class="tex">\tbinom{n}{k}</span><span>"choose": how many ways to pick the lower number from the upper one</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>You test a new checkout button. The p-value is 0.04. Your manager says "so there's a 96% chance it works". If only one idea in ten at your company truly works, the chance is closer to 78%, and lower still if the test was small. This page shows why, and how to say it politely.</p>
 <h2>The logic: a trial, not a proof</h2>
 <ol class="walk">
-<li><strong>Null hypothesis, <span class="tex">H_0</span></strong>: the dull explanation. "The button changes nothing." We assume it, as a court assumes innocence.</li>
-<li><strong>Alternative, <span class="tex">H_1</span></strong>: what we would conclude instead. "It changes conversion."</li>
-<li><strong>Test statistic</strong>: one number for how far the data is from what <span class="tex">H_0</span> predicts, usually (estimate − expected) / standard error.</li>
-<li><strong>p-value</strong>: if <span class="tex">H_0</span> were true, how often would we see a statistic at least this extreme?</li>
-<li><strong>Decision</strong>: if the p-value is below a level <span class="tex">\alpha</span> fixed in advance (often 0.05), reject <span class="tex">H_0</span>.</li>
+<li><strong>Null hypothesis, <span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span></strong>: the dull explanation. "The button changes nothing." We assume it, as a court assumes innocence.</li>
+<li><strong>Alternative, <span class="tex" data-s="H 1" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_1</span></strong>: what we would conclude instead. "It changes conversion."</li>
+<li><strong>Test statistic</strong>: one number for how far the data is from what <span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span> predicts, usually (estimate − expected) / standard error.</li>
+<li><strong>p-value</strong>: if <span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span> were true, how often would we see a statistic at least this extreme?</li>
+<li><strong>Decision</strong>: if the p-value is below a level <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span> fixed in advance (often 0.05), reject <span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span>.</li>
 </ol>
 <pre data-lang="text" data-file="Example: a two-proportion z-test by hand"><code>Control: 500 of 10,000 buy (5.0%).   Treatment: 570 of 10,000 buy (5.7%).
 
@@ -34,7 +51,11 @@ The low end is small, so check that a 0.1 point gain would still pay for the cha
 <tbody>
 <tr>
 <td>"p = 0.03 means a 3% chance the null is true"</td>
-<td>It is <span class="tex">P(\text{data} \mid H_0)</span>, not <span class="tex">P(H_0 \mid \text{data})</span></td>
+<td>It is <span class="tex" data-s="the probability of data given H 0" data-y="P	the probability of what is in the brackets
+\mid	&quot;given&quot;: only look at cases where the right side is true
+H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">P(\text{data} \mid H_0)</span>, not <span class="tex" data-s="the probability of H 0 given data" data-y="P	the probability of what is in the brackets
+H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(H_0 \mid \text{data})</span></td>
 </tr>
 <tr>
 <td>"p = 0.20 means there is no effect"</td>
@@ -63,31 +84,38 @@ Among significant WINS only          22.5 / 102.5  = 22% are false</code></pre>
 <thead>
 <tr>
 <th></th>
-<th><span class="tex">H_0</span> true (no effect)</th>
-<th><span class="tex">H_0</span> false (real effect)</th>
+<th><span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span> true (no effect)</th>
+<th><span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span> false (real effect)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Reject</strong></td>
-<td>Type I error, probability <span class="tex">\alpha</span>: false alarm</td>
-<td>Correct, probability <span class="tex">1-\beta</span>: <strong>power</strong></td>
+<td>Type I error, probability <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span>: false alarm</td>
+<td>Correct, probability <span class="tex" data-s="1 minus beta" data-y="\beta	the chance of missing a real effect; power is $1-\beta$">1-\beta</span>: <strong>power</strong></td>
 </tr>
 <tr>
 <td><strong>Do not reject</strong></td>
 <td>Correct</td>
-<td>Type II error, probability <span class="tex">\beta</span>: a miss</td>
+<td>Type II error, probability <span class="tex" data-s="beta" data-y="\beta	the chance of missing a real effect; power is $1-\beta$">\beta</span>: a miss</td>
 </tr>
 </tbody>
 </table>
-<p>"Which is worse?" is a favourite follow-up, and the answer depends on the product. For a change to payment code, a false "it's fine" can cost a great deal. For a cheap, reversible copy change, missing real gains may cost more than an occasional dud. Set <span class="tex">\alpha</span> and power from those costs, not from habit.</p>
+<p>"Which is worse?" is a favourite follow-up, and the answer depends on the product. For a change to payment code, a false "it's fine" can cost a great deal. For a cheap, reversible copy change, missing real gains may cost more than an occasional dud. Set <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span> and power from those costs, not from habit.</p>
 <h2>Power and sample size</h2>
-<p><strong>Power</strong> is the chance of detecting an effect that is really there. It rises with effect size, sample size and <span class="tex">\alpha</span>, and falls with noise.</p>
+<p><strong>Power</strong> is the chance of detecting an effect that is really there. It rises with effect size, sample size and <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span>, and falls with noise.</p>
 <div class="w"><header>Simulator · Power<small>two curves and a threshold</small></header>
 <div class="wb" id="powerSim"></div></div>
-<p>For two groups of <span class="tex">n</span> each, 5% two-sided and 80% power:</p>
+<p>For two groups of <span class="tex" data-s="n" data-y="n	users in each group">n</span> each, 5% two-sided and 80% power:</p>
 <div class="texd">n \approx \frac{2(1.96 + 0.84)^2\sigma^2}{\delta^2} \approx \frac{16\,\sigma^2}{\delta^2}</div>
-<p>Here <span class="tex">\delta</span> is the smallest effect worth detecting, the <strong>minimum detectable effect</strong> (MDE). Memorise the 16.</p>
+<div class="rd">
+<p><b>In words</b> Users needed in each group: noisier data needs more, and smaller effects need many more. The 16 comes from 5% false alarms and 80% power.</p>
+<ul>
+<li><span class="tex">n</span> users in each group</li>
+<li><span class="tex">\sigma</span> the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</li>
+<li><span class="tex">\delta</span> the smallest difference we want to detect</li></ul>
+<p><b>Example</b> sd 10, difference 1: 16 x 100 / 1 = 1,600 in each group. Half the difference: 6,400.</p></div>
+<p>Here <span class="tex" data-s="delta" data-y="\delta	the smallest difference we want to detect">\delta</span> is the smallest effect worth detecting, the <strong>minimum detectable effect</strong> (MDE). Memorise the 16.</p>
 <pre data-lang="text" data-file="Example: sizing a test aloud"><code>Baseline conversion 5%. We care about a relative lift of 5%, so δ = 0.0025.
 σ² = 0.05 x 0.95 = 0.0475
 n = 16 x 0.0475 / 0.0025² = 121,600 per group
@@ -97,7 +125,7 @@ Want to detect a 2.5% lift instead?  Four times as many: about 486,000 per group
 <div class="warn"><h4>Underpowered tests exaggerate</h4>
 <p>If power is low, the only results that pass the threshold are lucky ones. At 10% power, a significant estimate is on average several times the true effect. This is the <strong>winner's curse</strong>. Never compute "observed power" after the test from the observed effect. It is only the p-value in another form and adds nothing.</p></div>
 <h2>One-sided or two-sided?</h2>
-<p>Two-sided asks "is it different?" and is the default. One-sided asks "is it better?" and needs about 20% fewer users for the same power. Use it only if you would act identically on "no change" and "worse", and decide before looking. Switching to one-sided after seeing <span class="tex">p = 0.08</span> is cheating.</p>
+<p>Two-sided asks "is it different?" and is the default. One-sided asks "is it better?" and needs about 20% fewer users for the same power. Use it only if you would act identically on "no change" and "worse", and decide before looking. Switching to one-sided after seeing <span class="tex" data-s="p equals 0.08" data-y="p	the p-value, or a rate">p = 0.08</span> is cheating.</p>
 <h2>Many tests at once</h2>
 <p>If you run 20 independent tests with no real effects, the chance of at least one false alarm is <span class="tex">1 - 0.95^{20} = 64\%</span>.</p>
 <table class="stack">
@@ -113,19 +141,25 @@ Want to detect a 2.5% lift instead?  Four times as many: about 486,000 per group
 <tr>
 <td>Bonferroni</td>
 <td>Chance of <em>any</em> false alarm</td>
-<td>reject if <span class="tex">p &lt; \alpha/m</span></td>
+<td>reject if <span class="tex" data-s="p is less than alpha divided by m" data-y="p	the p-value, or a rate
+\alpha	the false alarm rate we accept, usually 5%
+m	how many tests we run">p &lt; \alpha/m</span></td>
 <td>Few tests, costly mistakes</td>
 </tr>
 <tr>
 <td>Holm</td>
 <td>Same, more powerful</td>
-<td>Sort; compare the <span class="tex">k</span>-th smallest to <span class="tex">\alpha/(m-k+1)</span></td>
+<td>Sort; compare the <span class="tex" data-s="k" data-y="k	a position in the sorted list">k</span>-th smallest to <span class="tex" data-s="alpha divided by (m minus k plus 1)" data-y="\alpha	the false alarm rate we accept, usually 5%
+m	how many tests we run
+k	a position in the sorted list">\alpha/(m-k+1)</span></td>
 <td>Always better than Bonferroni</td>
 </tr>
 <tr>
 <td>Benjamini-Hochberg</td>
 <td>Expected <em>share</em> of false discoveries (FDR)</td>
-<td>Sort; largest <span class="tex">k</span> with <span class="tex">p_{(k)} \le \frac{k}{m}q</span>, reject all up to it</td>
+<td>Sort; largest <span class="tex" data-s="k" data-y="k	a position in the sorted list">k</span> with <span class="tex" data-s="p sub k is at most k over m times q" data-y="p	the p-value, or a rate
+k	a position in the sorted list
+m	how many tests we run">p_{(k)} \le \frac{k}{m}q</span>, reject all up to it</td>
 <td>Many metrics, screening features</td>
 </tr>
 </tbody>
@@ -153,7 +187,7 @@ bonferroni                 5%         0.9%         4.8 of 15
 holm                       5%         0.9%         4.9 of 15
 fdr_bh                    34%         4.3%         8.6 of 15</code></pre>
 <p>Read the last two columns together. With no correction you find the most real changes, but about a quarter of your list is false. Benjamini-Hochberg keeps that share under 5% and finds clearly more than Bonferroni.</p>
-<p>In practice, choose <strong>one primary metric</strong> in advance, tested at full <span class="tex">\alpha</span>. Correct across the secondary metrics, and treat slices as ideas for the next test.</p>
+<p>In practice, choose <strong>one primary metric</strong> in advance, tested at full <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span>. Correct across the secondary metrics, and treat slices as ideas for the next test.</p>
 <h2>Proving "no difference"</h2>
 <p>A large p-value does not show that two things are equal. To show it, choose a margin and test against that.</p>
 <ul>
@@ -181,9 +215,9 @@ The interval stays above -1, so non-inferior. Switch and save the cost.</code></
 <p>Six new pages scored 7, 8, 9 and old pages 4, 5, 6. The difference in averages is 3. Is it luck?</p>
 <ol class="walk">
 <li>If the label "new" means nothing, any three of the six scores could have been the "new" ones.</li>
-<li>There are <span class="tex">\binom63 = 20</span> ways to choose three.</li>
+<li>There are <span class="tex" data-s="(6 choose 3) equals 20" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom63 = 20</span> ways to choose three.</li>
 <li>Only one of them, {7, 8, 9}, gives a difference of +3. One, {4, 5, 6}, gives −3.</li>
-<li>So a gap this large, in either direction, happens in 2 of 20 cases: <span class="tex">p = 0.10</span>.</li>
+<li>So a gap this large, in either direction, happens in 2 of 20 cases: <span class="tex" data-s="p equals 0.10" data-y="p	the p-value, or a rate">p = 0.10</span>.</li>
 </ol>
 <p>Even a perfect separation of three against three cannot be significant at 5%. There is not enough data for luck to be ruled out.</p>
 <h3>Errors and power through a smoke alarm</h3>
@@ -208,7 +242,7 @@ The interval stays above -1, so non-inferior. Switch and save the cost.</code></
 </tr>
 </tbody>
 </table>
-<p>Make the alarm more sensitive, and you catch more fires (more power) with more burnt toast (higher <span class="tex">\alpha</span>). The only way to improve both is a better sensor, which in statistics means <strong>more data or less noise</strong>.</p>
+<p>Make the alarm more sensitive, and you catch more fires (more power) with more burnt toast (higher <span class="tex" data-s="alpha" data-y="\alpha	the false alarm rate we accept, usually 5%">\alpha</span>). The only way to improve both is a better sensor, which in statistics means <strong>more data or less noise</strong>.</p>
 <h3>Power calculated by hand</h3>
 <p><strong>True conversion lift is 1 point, from 10% to 11%. You test 5,000 users per group. What is your chance of finding it?</strong></p>
 <pre data-lang="text" data-file="Solution"><code>Standard error   sqrt(0.10 x 0.90/5000 + 0.11 x 0.89/5000)   = 0.00613
@@ -219,13 +253,17 @@ Power            P(Z &gt; 1.96 - 1.63) = P(Z &gt; 0.33)            = 37%</code><
 <h2>Going deeper</h2>
 <h3>Deriving the sample size formula</h3>
 <ol class="walk">
-<li>The estimated difference has standard error <span class="tex">SE = \sqrt{2\sigma^2/n}</span>.</li>
-<li>To reject at 5%, the estimate must exceed <span class="tex">1.96\,SE</span>.</li>
-<li>If the true effect is <span class="tex">\delta</span>, the estimate is centred at <span class="tex">\delta</span>. For 80% of estimates to exceed the line, the line must sit <span class="tex">0.84\,SE</span> below the centre.</li>
-<li>So <span class="tex">\delta = (1.96 + 0.84)\,SE = 2.8\,SE</span>.</li>
-<li>Square and solve: <span class="tex">n = 2 \times 2.8^2\,\sigma^2/\delta^2 = 15.7\,\sigma^2/\delta^2</span>.</li>
+<li>The estimated difference has standard error <span class="tex" data-s="SE equals the square root of (2 times sigma squared divided by n)" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+n	users in each group">SE = \sqrt{2\sigma^2/n}</span>.</li>
+<li>To reject at 5%, the estimate must exceed <span class="tex" data-s="1.96 times SE">1.96\,SE</span>.</li>
+<li>If the true effect is <span class="tex" data-s="delta" data-y="\delta	the smallest difference we want to detect">\delta</span>, the estimate is centred at <span class="tex" data-s="delta" data-y="\delta	the smallest difference we want to detect">\delta</span>. For 80% of estimates to exceed the line, the line must sit <span class="tex" data-s="0.84 times SE">0.84\,SE</span> below the centre.</li>
+<li>So <span class="tex" data-s="delta equals (1.96 plus 0.84) times SE equals 2.8 times SE" data-y="\delta	the smallest difference we want to detect">\delta = (1.96 + 0.84)\,SE = 2.8\,SE</span>.</li>
+<li>Square and solve: <span class="tex" data-s="n equals 2 times 2.8 squared times sigma squared divided by delta squared equals 15.7 times sigma squared divided by delta squared" data-y="n	users in each group
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\delta	the smallest difference we want to detect">n = 2 \times 2.8^2\,\sigma^2/\delta^2 = 15.7\,\sigma^2/\delta^2</span>.</li>
 </ol>
-<p>Step 4 is the one to remember. A test with 80% power can find effects about 2.8 standard errors in size. If you know the standard error your platform usually gets, you know its MDE at once. With an unequal split, <span class="tex">n_{total}</span> grows by <span class="tex">\frac{1}{4r(1-r)}</span>, where <span class="tex">r</span> is the treatment share: 10/90 needs 2.8 times the users of 50/50.</p>
+<p>Step 4 is the one to remember. A test with 80% power can find effects about 2.8 standard errors in size. If you know the standard error your platform usually gets, you know its MDE at once. With an unequal split, <span class="tex" data-s="n total" data-y="n	users in each group
+t	the difference divided by its standard error">n_{total}</span> grows by <span class="tex" data-s="1 divided by (4 times r times (1 minus r))">\frac{1}{4r(1-r)}</span>, where <span class="tex" data-s="r">r</span> is the treatment share: 10/90 needs 2.8 times the users of 50/50.</p>
 <h3>How badly do small tests exaggerate?</h3>
 <pre data-lang="python" data-file="type_m.py"><code>import numpy as np
 from scipy import stats
@@ -256,7 +294,10 @@ for power in (0.80, 0.50, 0.20, 0.08):
   8       0.740        0.05000         no
 Reject ranks 1 to 4. Everything up to the last yes counts, even if an earlier one had failed.
 Bonferroni (0.05/8 = 0.00625) rejects only the first. Holm also stops after the first.</code></pre>
-<p>Why it controls the share: if <span class="tex">m_0</span> metrics are truly null, about <span class="tex">m_0 t</span> of them fall below a threshold <span class="tex">t</span>. If <span class="tex">R</span> are rejected in total, the false share is about <span class="tex">m_0t/R \le mt/R</span>. BH picks the largest <span class="tex">t</span> that keeps this estimate under 5%. It is valid when tests are independent or positively related. For arbitrary dependence, use Benjamini-Yekutieli.</p>
+<p>Why it controls the share: if <span class="tex" data-s="m 0" data-y="m	how many tests we run">m_0</span> metrics are truly null, about <span class="tex" data-s="m 0 times t" data-y="m	how many tests we run
+t	the difference divided by its standard error">m_0 t</span> of them fall below a threshold <span class="tex" data-s="t" data-y="t	the difference divided by its standard error">t</span>. If <span class="tex" data-s="R" data-y="R	a risk or a ratio">R</span> are rejected in total, the false share is about <span class="tex" data-s="m 0 times t divided by R is at most m times t divided by R" data-y="m	how many tests we run
+t	the difference divided by its standard error
+R	a risk or a ratio">m_0t/R \le mt/R</span>. BH picks the largest <span class="tex" data-s="t" data-y="t	the difference divided by its standard error">t</span> that keeps this estimate under 5%. It is valid when tests are independent or positively related. For arbitrary dependence, use Benjamini-Yekutieli.</p>
 <h3>Choosing alpha from costs</h3>
 <pre data-lang="text" data-file="Example: launch decision as expected value"><code>Prior chance the idea works: 20%.  If it works: +₹50 lakh.  If it does not: -₹10 lakh (upkeep, clutter).
 Compare rules, with power computed for the same sample size:
@@ -268,10 +309,10 @@ Compare rules, with power computed for the same sample size:
  30%             0.98        9.80 - 2.40 = 7.40</code></pre>
 <p>When false launches are cheap and wins are large, a looser threshold is right. When a false launch is expensive, the same calculation points to 1%. The 5% convention is a default for people who have not done this sum.</p>
 <h3>Multiple looks and multiple metrics are the same problem</h3>
-<p>Each look at the data, each metric, each segment and each way of handling outliers is another chance for noise. With many reasonable choices, a researcher can reach <span class="tex">p &lt; 0.05</span> without ever consciously cheating. This is the <strong>garden of forking paths</strong>. The remedy is to write down the primary analysis before looking at the outcome.</p>
+<p>Each look at the data, each metric, each segment and each way of handling outliers is another chance for noise. With many reasonable choices, a researcher can reach <span class="tex" data-s="p is less than 0.05" data-y="p	the p-value, or a rate">p &lt; 0.05</span> without ever consciously cheating. This is the <strong>garden of forking paths</strong>. The remedy is to write down the primary analysis before looking at the outcome.</p>
 <h2>Traps</h2>
 <ul>
-<li><strong>Peeking</strong>: checking daily and stopping at the first <span class="tex">p &lt; 0.05</span>. See <a href="#ab-testing">A/B testing</a>.</li>
+<li><strong>Peeking</strong>: checking daily and stopping at the first <span class="tex" data-s="p is less than 0.05" data-y="p	the p-value, or a rate">p &lt; 0.05</span>. See <a href="#ab-testing">A/B testing</a>.</li>
 <li><strong>Statistical is not practical.</strong> Always give the effect size and what it is worth.</li>
 <li><strong>"Accept the null."</strong> Say "fail to reject".</li>
 <li><strong>Testing hypotheses suggested by the same data.</strong> Split the data, or test on new data.</li>
@@ -285,7 +326,8 @@ Compare rules, with power computed for the same sample size:
 <p>If there is any real difference, however tiny, it heads toward zero. If the null is exactly true, it does not settle: it stays uniform between 0 and 1. So with huge samples nearly everything is "significant", and the effect size should drive the decision.</p></div></details>
 <details class="qa" data-topic="Testing" data-level="2"><summary><span>What is the distribution of the p-value when the null is true? Why does it matter?</span></summary>
 <div>
-<p>Uniform on 0 to 1, for a continuous statistic. That is what makes <span class="tex">P(p &lt; 0.05) = 5\%</span>. It gives a practical check: run many A/A tests, where both groups get the same product, and plot their p-values. If the histogram is not flat, your variance estimate or your randomisation is broken.</p></div></details>
+<p>Uniform on 0 to 1, for a continuous statistic. That is what makes <span class="tex" data-s="(the probability of p is less than 0.05) equals 5%" data-y="P	the probability of what is in the brackets
+p	the p-value, or a rate">P(p &lt; 0.05) = 5\%</span>. It gives a practical check: run many A/A tests, where both groups get the same product, and plot their p-values. If the histogram is not flat, your variance estimate or your randomisation is broken.</p></div></details>
 <details class="qa" data-topic="Testing" data-level="2"><summary><span>You ran the test on 12 country segments. One shows p = 0.03. Your PM wants to launch there. What do you say?</span></summary>
 <div>
 <p>With 12 segments and no effects, the chance of at least one p below 0.05 is <span class="tex">1 - 0.95^{12} = 46\%</span>. A Bonferroni threshold would be 0.004. First test whether the effect <em>differs</em> between countries (an interaction test). If there is a plausible reason for that country, run a dedicated test there. Otherwise treat it as noise.</p></div></details>
@@ -294,14 +336,17 @@ Compare rules, with power computed for the same sample size:
 <p>The 5% is the false alarm rate <em>among changes that do nothing</em>. The chance that this particular significant result is wrong depends on how often our ideas work and on power. If 10% of ideas work and power is 80%, about 22% of significant wins are false.</p></div></details>
 <details class="qa" data-topic="Testing" data-level="3"><summary><span>What is the Neyman-Pearson lemma, in plain words?</span></summary>
 <div>
-<p>For two fully specified hypotheses, the best test at a given false alarm rate rejects when the likelihood ratio, how much better <span class="tex">H_1</span> explains the data than <span class="tex">H_0</span>, exceeds a threshold. No other test has more power. The ROC curve of the likelihood ratio is the best possible one, and this is why a well-trained classifier, which estimates that ratio, is the right score to threshold.</p></div></details>
+<p>For two fully specified hypotheses, the best test at a given false alarm rate rejects when the likelihood ratio, how much better <span class="tex" data-s="H 1" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_1</span> explains the data than <span class="tex" data-s="H 0" data-y="H	a hypothesis; $H_0$ is &quot;nothing is going on&quot;, $H_1$ is &quot;there is an effect&quot;">H_0</span>, exceeds a threshold. No other test has more power. The ROC curve of the likelihood ratio is the best possible one, and this is why a well-trained classifier, which estimates that ratio, is the right score to threshold.</p></div></details>
 <details class="qa" data-topic="Testing" data-level="3"><summary><span>You combine two independent tests of the same hypothesis with p = 0.06 and p = 0.07. Are they significant together?</span></summary>
 <div>
-<p>Yes. Fisher's method: <span class="tex">-2(\ln 0.06 + \ln 0.07) = 10.95</span>, compared with a chi-square with 4 degrees of freedom, gives <span class="tex">p = 0.027</span>. Alternatively, if both effects point the same way, combine the estimates by inverse variance. It is only fair if you would have reported both tests whatever they showed.</p></div></details>
+<p>Yes. Fisher's method: <span class="tex" data-s="minus 2 times (the natural log of 0.06 plus the natural log of 0.07) equals 10.95" data-y="\ln	the natural log: which power of e gives this number?">-2(\ln 0.06 + \ln 0.07) = 10.95</span>, compared with a chi-square with 4 degrees of freedom, gives <span class="tex" data-s="p equals 0.027" data-y="p	the p-value, or a rate">p = 0.027</span>. Alternatively, if both effects point the same way, combine the estimates by inverse variance. It is only fair if you would have reported both tests whatever they showed.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
-<li>The p-value is <span class="tex">P(\text{data this extreme} \mid \text{no effect})</span>. To judge whether an effect is real, add the base rate.</li>
-<li><span class="tex">n \approx 16\sigma^2/\delta^2</span> per group for 80% power.</li>
+<li>The p-value is <span class="tex" data-s="the probability of data this extreme given no effect" data-y="P	the probability of what is in the brackets
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(\text{data this extreme} \mid \text{no effect})</span>. To judge whether an effect is real, add the base rate.</li>
+<li><span class="tex" data-s="n is about 16 times sigma squared divided by delta squared" data-y="n	users in each group
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\delta	the smallest difference we want to detect">n \approx 16\sigma^2/\delta^2</span> per group for 80% power.</li>
 <li>Pick one primary metric. Use BH across many.</li>
 <li>To show "no worse", choose a margin and test against it.</li>
 </ul></div>

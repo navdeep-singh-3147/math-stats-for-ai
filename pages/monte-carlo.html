@@ -2,6 +2,42 @@
 <div class="eb">Applied · 7 of 7</div><h1>Simulation and sampling</h1>
 <p class="lead">Coding interviews ask you to generate randomness, and hard probability becomes easy once you can simulate it. This page covers the standard algorithms, each short enough to write on a whiteboard, with the proof you will be asked for.</p>
 <div class="meta"><span>5 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">n</span><span>number of random draws</span></li>
+<li><span class="tex">k</span><span>how many hit</span></li>
+<li><span class="tex">p</span><span>the true chance</span></li>
+<li><span class="tex">i</span><span>a draw number</span></li>
+<li><span class="tex">g</span><span>the quantity we want to average</span></li>
+<li><span class="tex">x</span><span>one draw</span></li>
+<li><span class="tex">U</span><span>a random number between 0 and 1</span></li>
+<li><span class="tex">M</span><span>a constant large enough to cover f</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">\pi</span><span>3.14159..., or the target distribution</span></li>
+<li><span class="tex">w</span><span>a weight</span></li>
+<li><span class="tex">f</span><span>the target density</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">F</span><span>the chance of being at or below x</span></li>
+<li><span class="tex">X</span><span>a random quantity, before we know its value</span></li>
+<li><span class="tex">H</span><span>the function we average</span></li>
+<li><span class="tex">u</span><span>one uniform draw</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">n!</span><span>factorial: 4! = 4 x 3 x 2 x 1 = 24</span></li>
+<li><span class="tex">N</span><span>a number of draws</span></li>
+<li><span class="tex">z</span><span>a standard normal value</span></li>
+<li><span class="tex">\hat p</span><span>the proportion we measured (p hat). A hat always means "estimated from data"</span></li>
+<li><span class="tex">R</span><span>a radius</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">\propto</span><span>is proportional to: equal after multiplying by a constant</span></li>
+<li><span class="tex">\hat R</span><span>a check that chains agree; should be near 1</span></li>
+<li><span class="tex">\rho</span><span>the correlation, from -1 to 1 (rho, say "row")</span></li>
+<li><span class="tex">\theta</span><span>the unknown number we want to learn (theta)</span></li>
+<li><span class="tex">\mu</span><span>the true average (say "mew")</span></li>
+<li><span class="tex">\sim</span><span>"follows": has this distribution</span></li>
+<li><span class="tex">q</span><span>the proposal: how we suggest the next point</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>"You have a function that returns 1 to 5 uniformly. Write one that returns 1 to 7." Or: "pick one random line from a file too large for memory, in a single pass." Both take five lines. The interviewer cares about whether you can <em>prove</em> the result is uniform.</p>
 <h2>The toolbox</h2>
@@ -22,7 +58,8 @@
 <tr>
 <td>Sample from any distribution with a known inverse CDF</td>
 <td>Inverse transform</td>
-<td><span class="tex">F^{-1}(U)</span> has distribution <span class="tex">F</span></td>
+<td><span class="tex" data-s="the inverse of F of U" data-y="F	the chance of being at or below x
+U	a random number between 0 and 1">F^{-1}(U)</span> has distribution <span class="tex" data-s="F" data-y="F	the chance of being at or below x">F</span></td>
 </tr>
 <tr>
 <td>Sample from a strange shape</td>
@@ -32,7 +69,8 @@
 <tr>
 <td>One pass over a stream</td>
 <td>Reservoir sampling</td>
-<td>Keep the new item with chance <span class="tex">k/i</span></td>
+<td>Keep the new item with chance <span class="tex" data-s="k divided by i" data-y="k	how many hit
+i	a draw number">k/i</span></td>
 </tr>
 <tr>
 <td>Shuffle</td>
@@ -97,11 +135,21 @@ disc: share within half the radius 0.248 (area says 0.25)
 exponential, rate 2: mean 0.499  P(X &gt; 1) 0.136 vs 0.135</code></pre>
 <h3>The proofs, in the words you would use</h3>
 <p><strong>rand7.</strong> The pair of calls has 25 equally likely outcomes. I keep 21, three for each target. <em>Given</em> that I keep one, each target has probability 3/21 = 1/7. The chance of keeping is 21/25, so I need 25/21 pairs on average, or 2.38 calls.</p>
-<p><strong>Reservoir sampling.</strong> Claim: after <span class="tex">i</span> items, each is in the reservoir with probability <span class="tex">k/i</span>. The new item enters with probability <span class="tex">k/i</span> by construction. An older item was there with probability <span class="tex">k/(i-1)</span>, and survives unless the new item enters <em>and</em> hits its slot, which has probability <span class="tex">\frac{k}{i}\cdot\frac1k = \frac1i</span>. So its probability is <span class="tex">\frac{k}{i-1}\cdot\frac{i-1}{i} = \frac{k}{i}</span>. The claim holds by induction.</p>
-<p><strong>Fisher-Yates.</strong> Position 1 gets any of <span class="tex">n</span> items equally, position 2 any of the remaining <span class="tex">n-1</span>, and so on: <span class="tex">n!</span> equally likely paths, one for each order. The common bug, swapping with <em>any</em> position rather than a later one, has <span class="tex">n^n</span> paths, which cannot divide evenly into <span class="tex">n!</span> orders for <span class="tex">n &gt; 2</span>. So it is biased.</p>
-<p><strong>The disc.</strong> Area grows with the square of the radius, so <span class="tex">P(R \le r) = r^2</span>, and the inverse is <span class="tex">\sqrt U</span>. Without the square root, points bunch at the centre.</p>
+<p><strong>Reservoir sampling.</strong> Claim: after <span class="tex" data-s="i" data-y="i	a draw number">i</span> items, each is in the reservoir with probability <span class="tex" data-s="k divided by i" data-y="k	how many hit
+i	a draw number">k/i</span>. The new item enters with probability <span class="tex" data-s="k divided by i" data-y="k	how many hit
+i	a draw number">k/i</span> by construction. An older item was there with probability <span class="tex" data-s="k divided by (i minus 1)" data-y="k	how many hit
+i	a draw number">k/(i-1)</span>, and survives unless the new item enters <em>and</em> hits its slot, which has probability <span class="tex" data-s="k over i times 1 over k equals 1 over i" data-y="k	how many hit
+i	a draw number">\frac{k}{i}\cdot\frac1k = \frac1i</span>. So its probability is <span class="tex" data-s="k divided by (i minus 1) times (i minus 1) divided by i equals k over i" data-y="k	how many hit
+i	a draw number">\frac{k}{i-1}\cdot\frac{i-1}{i} = \frac{k}{i}</span>. The claim holds by induction.</p>
+<p><strong>Fisher-Yates.</strong> Position 1 gets any of <span class="tex" data-s="n" data-y="n	number of random draws">n</span> items equally, position 2 any of the remaining <span class="tex" data-s="n minus 1" data-y="n	number of random draws">n-1</span>, and so on: <span class="tex" data-s="n factorial" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">n!</span> equally likely paths, one for each order. The common bug, swapping with <em>any</em> position rather than a later one, has <span class="tex" data-s="n to the power n" data-y="n	number of random draws">n^n</span> paths, which cannot divide evenly into <span class="tex" data-s="n factorial" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">n!</span> orders for <span class="tex" data-s="n is more than 2" data-y="n	number of random draws">n &gt; 2</span>. So it is biased.</p>
+<p><strong>The disc.</strong> Area grows with the square of the radius, so <span class="tex" data-s="(the probability of R is at most r) equals r squared" data-y="P	the probability of what is in the brackets
+R	a radius">P(R \le r) = r^2</span>, and the inverse is <span class="tex" data-s="the square root of U" data-y="U	a random number between 0 and 1">\sqrt U</span>. Without the square root, points bunch at the centre.</p>
 <h2>Monte Carlo: averages as answers</h2>
-<p>To estimate <span class="tex">E[g(X)]</span>, draw many <span class="tex">X</span> and average <span class="tex">g(X)</span>. The error is <span class="tex">\sigma/\sqrt n</span>, <em>whatever the number of dimensions</em>, which is why it beats grids for complicated problems. The weakness is that each extra digit costs 100 times more samples.</p>
+<p>To estimate <span class="tex" data-s="the average of g of X" data-y="E	the long-run average (expected value) of what is in the brackets
+g	the quantity we want to average
+X	a random quantity, before we know its value">E[g(X)]</span>, draw many <span class="tex" data-s="X" data-y="X	a random quantity, before we know its value">X</span> and average <span class="tex" data-s="g of X" data-y="g	the quantity we want to average
+X	a random quantity, before we know its value">g(X)</span>. The error is <span class="tex" data-s="sigma divided by the square root of n" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+n	number of random draws">\sigma/\sqrt n</span>, <em>whatever the number of dimensions</em>, which is why it beats grids for complicated problems. The weakness is that each extra digit costs 100 times more samples.</p>
 <pre data-lang="python" data-file="montecarlo.py"><code>import numpy as np
 from scipy import stats
 rng = np.random.default_rng(61); n = 100_000
@@ -131,8 +179,9 @@ antithetic pairs   1.71803   variance 0.00389
 control variate    1.71803   variance 0.00392
 truth              1.71828</code></pre>
 <ul>
-<li><strong>Importance sampling</strong> weights each draw by (true density / sampling density). It turned an event that plain sampling almost never sees into an accurate estimate. If the weights are very uneven, a few draws dominate, so check the effective sample size <span class="tex">(\sum w)^2/\sum w^2</span>.</li>
-<li><strong>Antithetic pairs</strong> use <span class="tex">U</span> and <span class="tex">1-U</span> together so their errors cancel. Each pair costs two evaluations, so halve the gain when you compare.</li>
+<li><strong>Importance sampling</strong> weights each draw by (true density / sampling density). It turned an event that plain sampling almost never sees into an accurate estimate. If the weights are very uneven, a few draws dominate, so check the effective sample size <span class="tex" data-s="(the sum of w) squared divided by the sum of w squared" data-y="\sum	add up all the terms that follow
+w	a weight">(\sum w)^2/\sum w^2</span>.</li>
+<li><strong>Antithetic pairs</strong> use <span class="tex" data-s="U" data-y="U	a random number between 0 and 1">U</span> and <span class="tex" data-s="1 minus U" data-y="U	a random number between 0 and 1">1-U</span> together so their errors cancel. Each pair costs two evaluations, so halve the gain when you compare.</li>
 <li><strong>Control variates</strong> subtract a related quantity whose mean you know. This is the same formula as <a href="#ab-advanced">CUPED</a>.</li>
 </ul>
 <h2>MCMC in fifteen lines</h2>
@@ -165,7 +214,10 @@ step 0.0005 mean 0.0499   95% 0.0243 to 0.1000   accepted  98%   lag-1 autocorre
 step 0.03   mean 0.0470   95% 0.0262 to 0.0734   accepted  42%   lag-1 autocorrelation 0.644
 step 1.0    mean 0.0472   95% 0.0274 to 0.0721   accepted   1%   lag-1 autocorrelation 0.983</code></pre>
 <p>Too small a step accepts nearly everything and hardly moves. Too large a step is rejected nearly always. The middle one explores well. Acceptance between roughly 20% and 50% is a common target for this simple version.</p>
-<p><strong>Why does it converge to the right distribution?</strong> The accept rule gives <strong>detailed balance</strong>: <span class="tex">p(x)P(x \to y) = p(y)P(y \to x)</span>, so the flow between any two points is equal and <span class="tex">p</span> is the stationary distribution. <strong>Gibbs sampling</strong> updates one variable at a time from its conditional distribution. <strong>Hamiltonian Monte Carlo</strong> uses gradients to take long, sensible steps, and is what Stan and PyMC run.</p>
+<p><strong>Why does it converge to the right distribution?</strong> The accept rule gives <strong>detailed balance</strong>: <span class="tex" data-s="p times (x) times the probability of x goes to y equals p times (y) times the probability of y goes to x" data-y="p	the true chance
+x	one draw
+P	the probability of what is in the brackets
+\to	gets closer and closer to">p(x)P(x \to y) = p(y)P(y \to x)</span>, so the flow between any two points is equal and <span class="tex" data-s="p" data-y="p	the true chance">p</span> is the stationary distribution. <strong>Gibbs sampling</strong> updates one variable at a time from its conditional distribution. <strong>Hamiltonian Monte Carlo</strong> uses gradients to take long, sensible steps, and is what Stan and PyMC run.</p>
 <div class="say"><h4>Say it in the interview: "how would you verify your analytical answer?"</h4>
 <p>"I'd simulate it. I write a function that plays the game once and returns 1 if the event happened, run it a million times, and compare the average with my formula. The standard error is at most 0.5 over root a million, or 0.05 points, so agreement to three decimals is convincing. If they disagree, I shrink the problem until I can list every outcome by hand and see which is wrong. It's usually my reading of the question."</p></div>
 <h2>Worked by hand</h2>
@@ -187,17 +239,19 @@ print("exact answer: 10/36 =", round(10 / 36, 4))</code></pre>
    10,000 games: 0.2719
 1,000,000 games: 0.2776
 exact answer: 10/36 = 0.2778</code></pre>
-<p>With few games the answer jumps around. The typical error is <span class="tex">\sqrt{p(1-p)/n}</span>: about 14 points with 10 games, and 0.04 points with a million.</p>
+<p>With few games the answer jumps around. The typical error is <span class="tex" data-s="the square root of (p times (1 minus p) divided by n)" data-y="p	the true chance
+n	number of random draws">\sqrt{p(1-p)/n}</span>: about 14 points with 10 games, and 0.04 points with a million.</p>
 <h3>Turn a uniform number into anything</h3>
 <p>Your computer gives uniform numbers between 0 and 1. You want weather: sunny 50%, cloudy 30%, rainy 20%.</p>
 <pre data-lang="text" data-file="Lay the probabilities side by side on a line from 0 to 1"><code>0 ------------ 0.5 -------- 0.8 ----- 1
      sunny         cloudy      rainy
 
 Draw 0.37 -&gt; sunny       Draw 0.62 -&gt; cloudy       Draw 0.91 -&gt; rainy</code></pre>
-<p>A wider stretch catches more numbers, exactly in proportion. The points 0.5, 0.8, 1 are the CDF, so you are reading the CDF backwards. That is the <strong>inverse transform</strong>. For an exponential wait with mean 10 minutes, the same idea gives <span class="tex">-10\ln(U)</span>: a draw of 0.5 becomes 6.9 minutes.</p>
+<p>A wider stretch catches more numbers, exactly in proportion. The points 0.5, 0.8, 1 are the CDF, so you are reading the CDF backwards. That is the <strong>inverse transform</strong>. For an exponential wait with mean 10 minutes, the same idea gives <span class="tex" data-s="minus 10 times the natural log of U" data-y="\ln	the natural log: which power of e gives this number?
+U	a random number between 0 and 1">-10\ln(U)</span>: a draw of 0.5 becomes 6.9 minutes.</p>
 <h3>Rejection sampling with a dartboard</h3>
 <p>You want random points in a circle, but can only throw at a square. Throw at the square, and ignore every dart that lands outside the circle. The darts that remain are spread evenly over the circle, because each spot in the square was equally likely.</p>
-<p>The circle covers <span class="tex">\pi/4 = 78.5\%</span> of the square, so you waste about one dart in five. In 10 dimensions, a ball fills only 0.25% of its box, and you would waste 399 of every 400. That is why other methods exist.</p>
+<p>The circle covers <span class="tex" data-s="pi divided by 4 equals 78.5%" data-y="\pi	3.14159..., or the target distribution">\pi/4 = 78.5\%</span> of the square, so you waste about one dart in five. In 10 dimensions, a ball fills only 0.25% of its box, and you would waste 399 of every 400. That is why other methods exist.</p>
 <h3>The first steps of a Metropolis walk</h3>
 <p>Target: value A should appear three times as often as value B.</p>
 <pre data-lang="text" data-file="Rule: propose the other value. Better? Always move. Worse? Move with probability 1/3."><code>Step 1   at B    propose A    better                      -&gt; move to A
@@ -217,10 +271,25 @@ P(Ravi kept)  = 1/2 x 2/3 = 1/3        he entered, then survived Meera
 P(Asha kept)  = 1/2 x 2/3 = 1/3        she survived both</code></pre>
 <h2>Going deeper</h2>
 <h3>Proving the inverse transform and accept-reject</h3>
-<p><strong>Inverse transform.</strong> <span class="tex">P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)</span>. That is the whole proof.</p>
-<p><strong>Accept-reject.</strong> To sample density <span class="tex">f</span> using draws from <span class="tex">g</span>, find <span class="tex">M</span> with <span class="tex">f(x) \le M g(x)</span> everywhere. Draw <span class="tex">x</span> from <span class="tex">g</span> and accept with probability <span class="tex">\frac{f(x)}{Mg(x)}</span>. The density of accepted values is proportional to <span class="tex">g(x)\cdot\frac{f(x)}{Mg(x)} \propto f(x)</span>. The acceptance rate is <span class="tex">1/M</span>. In many dimensions <span class="tex">M</span> grows exponentially, which is why we need MCMC.</p>
+<p><strong>Inverse transform.</strong> <span class="tex" data-s="(the probability of the inverse of F of U is at most x) equals (the probability of U is at most F of x) equals F of x" data-y="P	the probability of what is in the brackets
+F	the chance of being at or below x
+U	a random number between 0 and 1
+x	one draw">P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)</span>. That is the whole proof.</p>
+<p><strong>Accept-reject.</strong> To sample density <span class="tex" data-s="f" data-y="f	the target density">f</span> using draws from <span class="tex" data-s="g" data-y="g	the quantity we want to average">g</span>, find <span class="tex" data-s="M" data-y="M	a constant large enough to cover f">M</span> with <span class="tex" data-s="f of x is at most M times g of x" data-y="f	the target density
+x	one draw
+M	a constant large enough to cover f
+g	the quantity we want to average">f(x) \le M g(x)</span> everywhere. Draw <span class="tex" data-s="x" data-y="x	one draw">x</span> from <span class="tex" data-s="g" data-y="g	the quantity we want to average">g</span> and accept with probability <span class="tex" data-s="f of x divided by (M times g of x)" data-y="f	the target density
+x	one draw
+M	a constant large enough to cover f
+g	the quantity we want to average">\frac{f(x)}{Mg(x)}</span>. The density of accepted values is proportional to <span class="tex" data-s="g of x times f of x divided by (M times g of x) is proportional to f of x" data-y="g	the quantity we want to average
+x	one draw
+f	the target density
+M	a constant large enough to cover f
+\propto	is proportional to: equal after multiplying by a constant">g(x)\cdot\frac{f(x)}{Mg(x)} \propto f(x)</span>. The acceptance rate is <span class="tex" data-s="1 divided by M" data-y="M	a constant large enough to cover f">1/M</span>. In many dimensions <span class="tex" data-s="M" data-y="M	a constant large enough to cover f">M</span> grows exponentially, which is why we need MCMC.</p>
 <h3>The best importance sampling distribution</h3>
-<p>The variance is smallest when you sample in proportion to <span class="tex">|g(x)|\,p(x)</span>. You cannot normalise that, but it tells you the aim: put draws where value × probability is large. The danger is a proposal with <strong>lighter tails</strong> than the target. Then the weights are unbounded, the variance may be infinite, and the estimate looks stable until one draw ruins it.</p>
+<p>The variance is smallest when you sample in proportion to <span class="tex" data-s="the size of g of x times p times (x)" data-y="g	the quantity we want to average
+x	one draw
+p	the true chance">|g(x)|\,p(x)</span>. You cannot normalise that, but it tells you the aim: put draws where value × probability is large. The danger is a proposal with <strong>lighter tails</strong> than the target. Then the weights are unbounded, the variance may be infinite, and the estimate looks stable until one draw ruins it.</p>
 <pre data-lang="python" data-file="is_failure.py"><code>import numpy as np
 from scipy import stats
 rng = np.random.default_rng(137); n = 10_000
@@ -245,13 +314,16 @@ proposal t with 2 df, heavy    median estimate 2.99   middle 90%: 2.84 to 3.19  
 </thead>
 <tbody>
 <tr>
-<td><span class="tex">\hat R</span></td>
+<td><span class="tex" data-s="R hat" data-y="\hat R	a check that chains agree; should be near 1">\hat R</span></td>
 <td>Variance between chains with variance within them</td>
 <td>Below about 1.01</td>
 </tr>
 <tr>
 <td>Effective sample size</td>
-<td><span class="tex">N/(1 + 2\sum\rho_k)</span></td>
+<td><span class="tex" data-s="N divided by (1 plus 2 times the sum of rho sub k)" data-y="N	a number of draws
+\sum	add up all the terms that follow
+\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)
+k	how many hit">N/(1 + 2\sum\rho_k)</span></td>
 <td>400 or more for stable intervals</td>
 </tr>
 <tr>
@@ -269,20 +341,27 @@ proposal t with 2 df, heavy    median estimate 2.99   middle 90%: 2.84 to 3.19  
 <pre data-lang="text" data-file="Example: how many draws are 40,000 worth?"><code>Lag-1 autocorrelation 0.644, falling geometrically (as in the step 0.03 run above)
 ESS = N x (1 - r)/(1 + r) = 40,000 x 0.356/1.644 = 8,660
 For step 0.0005, with r = 0.9999:   40,000 x 0.0001/1.9999 = 2 independent draws</code></pre>
-<p><strong>A hierarchical model that will not mix</strong> often has a funnel: when the group-level spread is small, the group effects are squeezed together, and no single step size suits both regions. Write <span class="tex">\theta_j = \mu + \tau z_j</span> with <span class="tex">z_j \sim N(0,1)</span> (the non-centred form), and it usually disappears.</p>
+<p><strong>A hierarchical model that will not mix</strong> often has a funnel: when the group-level spread is small, the group effects are squeezed together, and no single step size suits both regions. Write <span class="tex" data-s="theta sub j equals mu plus tau times z sub j" data-y="\theta	the unknown number we want to learn (theta)
+\mu	the true average (say &quot;mew&quot;)
+z	a standard normal value">\theta_j = \mu + \tau z_j</span> with <span class="tex" data-s="z sub j follows a normal with mean 0 and variance 1" data-y="z	a standard normal value
+\sim	&quot;follows&quot;: has this distribution
+N	a number of draws">z_j \sim N(0,1)</span> (the non-centred form), and it usually disappears.</p>
 <h3>Detailed balance, checked on two states</h3>
 <pre data-lang="text" data-file="Example: target p(A) = 0.75, p(B) = 0.25, always propose the other state"><code>From B: ratio 0.75/0.25 = 3, always accept        P(B -&gt; A) = 1
 From A: ratio 0.25/0.75 = 1/3                     P(A -&gt; B) = 1/3
 Flow A to B:  0.75 x 1/3 = 0.25
 Flow B to A:  0.25 x 1   = 0.25        equal, so (0.75, 0.25) stays put</code></pre>
-<p>If proposals are not symmetric, multiply the ratio by <span class="tex">q(x \mid x')/q(x' \mid x)</span>. This is the <strong>Hastings</strong> correction. Forgetting it, for example when you propose on a log scale, silently gives the wrong distribution.</p>
+<p>If proposals are not symmetric, multiply the ratio by <span class="tex" data-s="(q of x given x prime) divided by q of x prime given x" data-y="q	the proposal: how we suggest the next point
+x	one draw
+\mid	&quot;given&quot;: only look at cases where the right side is true">q(x \mid x')/q(x' \mid x)</span>. This is the <strong>Hastings</strong> correction. Forgetting it, for example when you propose on a log scale, silently gives the wrong distribution.</p>
 <h3>Quasi-random points</h3>
-<p>Independent points clump and leave gaps. <strong>Sobol</strong> or <strong>Halton</strong> sequences spread evenly, and for smooth problems in moderate dimensions the error falls almost like <span class="tex">1/n</span> rather than <span class="tex">1/\sqrt n</span>. Scramble them and repeat a few times to get an error bar. The same idea makes quasi-random search better than a grid for tuning hyperparameters: every point tests a new value of every parameter.</p>
+<p>Independent points clump and leave gaps. <strong>Sobol</strong> or <strong>Halton</strong> sequences spread evenly, and for smooth problems in moderate dimensions the error falls almost like <span class="tex" data-s="1 divided by n" data-y="n	number of random draws">1/n</span> rather than <span class="tex" data-s="1 divided by the square root of n" data-y="n	number of random draws">1/\sqrt n</span>. Scramble them and repeat a few times to get an error bar. The same idea makes quasi-random search better than a grid for tuning hyperparameters: every point tests a new value of every parameter.</p>
 <h3>How many simulations are enough?</h3>
-<p>For a proportion near <span class="tex">p</span>, <span class="tex">SE = \sqrt{p(1-p)/n}</span>. To check that a test has a 5% false alarm rate, 1,000 simulations give ±1.4 points, too coarse to tell 5% from 6%. Use 10,000 for ±0.4. For a rare probability, plan by hits: 100 hits give about 20% relative precision at 95% confidence, and 10,000 hits give 2%.</p>
+<p>For a proportion near <span class="tex" data-s="p" data-y="p	the true chance">p</span>, <span class="tex" data-s="SE equals the square root of (p times (1 minus p) divided by n)" data-y="p	the true chance
+n	number of random draws">SE = \sqrt{p(1-p)/n}</span>. To check that a test has a 5% false alarm rate, 1,000 simulations give ±1.4 points, too coarse to tell 5% from 6%. Use 10,000 for ±0.4. For a rare probability, plan by hits: 100 hits give about 20% relative precision at 95% confidence, and 10,000 hits give 2%.</p>
 <h2>Traps</h2>
 <ul>
-<li><strong><code>rand() % n</code></strong> is biased unless the generator's range is a multiple of <span class="tex">n</span>.</li>
+<li><strong><code>rand() % n</code></strong> is biased unless the generator's range is a multiple of <span class="tex" data-s="n" data-y="n	number of random draws">n</span>.</li>
 <li><strong>Same seed in parallel workers</strong> gives identical "independent" samples. Spawn separate streams.</li>
 <li><strong>Reading MCMC draws as independent.</strong> Use the effective sample size.</li>
 <li><strong>Random numbers for security</strong> need a cryptographic generator, not a statistical one.</li>
@@ -290,21 +369,27 @@ Flow B to A:  0.25 x 1   = 0.25        equal, so (0.75, 0.25) stays put</code></
 <h2>Practice</h2>
 <details class="qa" data-topic="Simulation" data-level="1"><summary><span>Estimate pi with random numbers. How many points do you need for two correct decimals?</span></summary>
 <div>
-<p>Draw points in the unit square. The share inside the quarter circle estimates <span class="tex">\pi/4</span>. The standard error of <span class="tex">4\hat p</span> is <span class="tex">4\sqrt{0.785 \times 0.215/n} = 1.64/\sqrt n</span>. For an error below 0.005 with 95% confidence, <span class="tex">1.96 \times 1.64/\sqrt n &lt; 0.005</span>, so <span class="tex">n \approx 415{,}000</span>.</p></div></details>
-<details class="qa" data-topic="Simulation" data-level="2"><summary><span>You have a coin with <span class="tex">P(H) = 0.5</span>. Simulate an event with probability 1/3. And one with probability <span class="tex">1/\pi</span>?</span></summary>
+<p>Draw points in the unit square. The share inside the quarter circle estimates <span class="tex" data-s="pi divided by 4" data-y="\pi	3.14159..., or the target distribution">\pi/4</span>. The standard error of <span class="tex" data-s="4 times p hat" data-y="\hat p	the proportion we measured (p hat). A hat always means &quot;estimated from data&quot;">4\hat p</span> is <span class="tex" data-s="4 times the square root of (0.785 times 0.215 divided by n) equals 1.64 divided by the square root of n" data-y="n	number of random draws">4\sqrt{0.785 \times 0.215/n} = 1.64/\sqrt n</span>. For an error below 0.005 with 95% confidence, <span class="tex" data-s="1.96 times 1.64 divided by the square root of n is less than 0.005" data-y="n	number of random draws">1.96 \times 1.64/\sqrt n &lt; 0.005</span>, so <span class="tex" data-s="n is about 415,000" data-y="n	number of random draws">n \approx 415{,}000</span>.</p></div></details>
+<details class="qa" data-topic="Simulation" data-level="2"><summary><span>You have a coin with <span class="tex" data-s="the probability of H equals 0.5" data-y="P	the probability of what is in the brackets
+H	the function we average">P(H) = 0.5</span>. Simulate an event with probability 1/3. And one with probability <span class="tex" data-s="1 divided by pi" data-y="\pi	3.14159..., or the target distribution">1/\pi</span>?</span></summary>
 <div>
-<p>For 1/3: flip twice. HH counts as success, HT and TH as failure, and TT means retry. Given that you stop, success is 1/3. For any <span class="tex">p</span>, write <span class="tex">p</span> in binary and flip once per digit, comparing your random bits with those of <span class="tex">p</span>. At the first difference you know whether your number is below <span class="tex">p</span>. This takes 2 flips on average, whatever <span class="tex">p</span> is.</p></div></details>
+<p>For 1/3: flip twice. HH counts as success, HT and TH as failure, and TT means retry. Given that you stop, success is 1/3. For any <span class="tex" data-s="p" data-y="p	the true chance">p</span>, write <span class="tex" data-s="p" data-y="p	the true chance">p</span> in binary and flip once per digit, comparing your random bits with those of <span class="tex" data-s="p" data-y="p	the true chance">p</span>. At the first difference you know whether your number is below <span class="tex" data-s="p" data-y="p	the true chance">p</span>. This takes 2 flips on average, whatever <span class="tex" data-s="p" data-y="p	the true chance">p</span> is.</p></div></details>
 <details class="qa" data-topic="Simulation" data-level="2"><summary><span>How do you sample proportionally to weights in one pass over a stream?</span></summary>
 <div>
-<p>For each item draw <span class="tex">u</span> uniform and compute the key <span class="tex">u^{1/w}</span>. Keep the <span class="tex">k</span> largest keys in a heap (Efraimidis and Spirakis). For <span class="tex">k = 1</span> it is equivalent to keeping the item with the smallest exponential with rate <span class="tex">w</span>, and that minimum is item <span class="tex">i</span> with probability <span class="tex">w_i/\sum w</span>.</p></div></details>
+<p>For each item draw <span class="tex" data-s="u" data-y="u	one uniform draw">u</span> uniform and compute the key <span class="tex" data-s="u to the power (1 divided by w)" data-y="u	one uniform draw
+w	a weight">u^{1/w}</span>. Keep the <span class="tex" data-s="k" data-y="k	how many hit">k</span> largest keys in a heap (Efraimidis and Spirakis). For <span class="tex" data-s="k equals 1" data-y="k	how many hit">k = 1</span> it is equivalent to keeping the item with the smallest exponential with rate <span class="tex" data-s="w" data-y="w	a weight">w</span>, and that minimum is item <span class="tex" data-s="i" data-y="i	a draw number">i</span> with probability <span class="tex" data-s="w sub i divided by the sum of w" data-y="w	a weight
+i	a draw number
+\sum	add up all the terms that follow">w_i/\sum w</span>.</p></div></details>
 <details class="qa" data-topic="Simulation" data-level="3"><summary><span>What is the Gumbel-max trick and where is it used?</span></summary>
 <div>
-<p>Adding independent Gumbel noise, <span class="tex">-\ln(-\ln U)</span>, to each logit and taking the arg max samples exactly from the softmax distribution. It turns sampling into a maximisation, which is handy for sampling tokens in log space and for drawing <span class="tex">k</span> without replacement (take the top <span class="tex">k</span>). Replacing the arg max with a softmax gives a differentiable approximation, used to train models with discrete choices.</p></div></details>
+<p>Adding independent Gumbel noise, <span class="tex" data-s="minus the natural log of (minus the natural log of U)" data-y="\ln	the natural log: which power of e gives this number?
+U	a random number between 0 and 1">-\ln(-\ln U)</span>, to each logit and taking the arg max samples exactly from the softmax distribution. It turns sampling into a maximisation, which is handy for sampling tokens in log space and for drawing <span class="tex" data-s="k" data-y="k	how many hit">k</span> without replacement (take the top <span class="tex" data-s="k" data-y="k	how many hit">k</span>). Replacing the arg max with a softmax gives a differentiable approximation, used to train models with discrete choices.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>Rejection: conditional on keeping, everything is uniform.</li>
-<li>Reservoir sampling keeps item <span class="tex">i</span> with probability <span class="tex">k/i</span>. Know the induction.</li>
-<li>Monte Carlo error falls like <span class="tex">1/\sqrt n</span>. Use importance sampling for rare events.</li>
+<li>Reservoir sampling keeps item <span class="tex" data-s="i" data-y="i	a draw number">i</span> with probability <span class="tex" data-s="k divided by i" data-y="k	how many hit
+i	a draw number">k/i</span>. Know the induction.</li>
+<li>Monte Carlo error falls like <span class="tex" data-s="1 divided by the square root of n" data-y="n	number of random draws">1/\sqrt n</span>. Use importance sampling for rare events.</li>
 <li>MCMC needs only ratios of densities. Record repeats, and check mixing.</li>
 </ul></div>
 <h2>References</h2>

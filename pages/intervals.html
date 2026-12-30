@@ -2,6 +2,21 @@
 <div class="eb">Statistics · 3 of 11</div><h1>Confidence intervals and bootstrap</h1>
 <p class="lead">An estimate without a range is half an answer. This page covers what a confidence interval really claims, how to build one for means, proportions, differences and awkward metrics, and how the bootstrap gives you an interval when no formula exists.</p>
 <div class="meta"><span>2 runnable programs</span><span>1 simulator</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">n</span><span>sample size</span></li>
+<li><span class="tex">\hat p</span><span>the rate we measured (p hat)</span></li>
+<li><span class="tex">p</span><span>the true rate</span></li>
+<li><span class="tex">s</span><span>the standard deviation measured in our sample</span></li>
+<li><span class="tex">t</span><span>like z, but wider, for small samples</span></li>
+<li><span class="tex">q</span><span>a quantile</span></li>
+<li><span class="tex">z</span><span>how many standard errors to go each way; 1.96 for 95%</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">\hat\theta</span><span>our estimate of theta</span></li>
+<li><span class="tex">\lceil x\rceil</span><span>round up to a whole number</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">d</span><span>the average difference in pairs</span></li>
+<li><span class="tex">\theta</span><span>the unknown number we want to learn (theta)</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>"How would you explain a confidence interval to a business person?" has been reported as a Meta interview question<span class="cite" data-r="1"></span>. The formula is easy. Saying it correctly is not, and interviewers listen for one particular mistake.</p>
 <h2>What a 95% interval means</h2>
@@ -43,6 +58,9 @@
 <p>The last sentence turns statistics into a decision. That is what a business person needs.</p>
 <h2>The general recipe</h2>
 <div class="texd">\text{estimate} \pm \text{critical value} \times \text{standard error}</div>
+<div class="rd">
+<p><b>In words</b> Start at your estimate, then go the same distance left and right. The distance is how many standard errors you want.</p>
+<p><b>Example</b> Average 50, standard error 2: 50 ± 1.96 x 2, which is 46.1 to 53.9.</p></div>
 <table class="stack">
 <thead>
 <tr>
@@ -54,28 +72,36 @@
 <tbody>
 <tr>
 <td>Mean</td>
-<td><span class="tex">s/\sqrt n</span></td>
-<td><span class="tex">t_{n-1}</span>, or 1.96 for large <span class="tex">n</span></td>
+<td><span class="tex" data-s="s divided by the square root of n" data-y="s	the standard deviation measured in our sample
+n	sample size">s/\sqrt n</span></td>
+<td><span class="tex" data-s="t sub (n minus 1)" data-y="t	like z, but wider, for small samples
+n	sample size">t_{n-1}</span>, or 1.96 for large <span class="tex" data-s="n" data-y="n	sample size">n</span></td>
 </tr>
 <tr>
 <td>Proportion</td>
-<td><span class="tex">\sqrt{\hat p(1-\hat p)/n}</span></td>
+<td><span class="tex" data-s="the square root of (p hat times (1 minus p hat) divided by n)" data-y="\hat p	the rate we measured (p hat)
+n	sample size">\sqrt{\hat p(1-\hat p)/n}</span></td>
 <td>1.96, but see Wilson below</td>
 </tr>
 <tr>
 <td>Difference of means</td>
-<td><span class="tex">\sqrt{s_1^2/n_1 + s_2^2/n_2}</span></td>
-<td><span class="tex">t</span> or 1.96</td>
+<td><span class="tex" data-s="the square root of (s 1 squared divided by n 1 plus s 2 squared divided by n 2)" data-y="s	the standard deviation measured in our sample
+n	sample size">\sqrt{s_1^2/n_1 + s_2^2/n_2}</span></td>
+<td><span class="tex" data-s="t" data-y="t	like z, but wider, for small samples">t</span> or 1.96</td>
 </tr>
 <tr>
 <td>Difference of proportions</td>
-<td><span class="tex">\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1} + \frac{\hat p_2(1-\hat p_2)}{n_2}}</span></td>
+<td><span class="tex" data-s="the square root of ((p hat 1 times (1 minus p hat 1)) divided by n 1 plus (p hat 2 times (1 minus p hat 2)) divided by n 2)" data-y="\hat p	the rate we measured (p hat)
+n	sample size">\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1} + \frac{\hat p_2(1-\hat p_2)}{n_2}}</span></td>
 <td>1.96</td>
 </tr>
 <tr>
 <td>Paired difference</td>
-<td><span class="tex">s_d/\sqrt n</span>, using the per-pair differences</td>
-<td><span class="tex">t_{n-1}</span></td>
+<td><span class="tex" data-s="s sub d divided by the square root of n" data-y="s	the standard deviation measured in our sample
+d	the average difference in pairs
+n	sample size">s_d/\sqrt n</span>, using the per-pair differences</td>
+<td><span class="tex" data-s="t sub (n minus 1)" data-y="t	like z, but wider, for small samples
+n	sample size">t_{n-1}</span></td>
 </tr>
 </tbody>
 </table>
@@ -84,15 +110,15 @@ Standard error  = 8 / sqrt(16) = 2
 t with 15 degrees of freedom = 2.13
 Interval        = 32 ± 2.13 x 2 = 27.7 to 36.3 minutes
 With the normal 1.96 you would get 28.1 to 35.9: too narrow for such a small sample.</code></pre>
-<p><strong>Why t and not normal?</strong> We estimated <span class="tex">\sigma</span> by <span class="tex">s</span>, and that estimate is itself uncertain. The t-distribution's heavier tails pay for this. By 30 or more degrees of freedom the difference is small.</p>
+<p><strong>Why t and not normal?</strong> We estimated <span class="tex" data-s="sigma" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma</span> by <span class="tex" data-s="s" data-y="s	the standard deviation measured in our sample">s</span>, and that estimate is itself uncertain. The t-distribution's heavier tails pay for this. By 30 or more degrees of freedom the difference is small.</p>
 <h3>Quick mental versions</h3>
 <ul>
-<li>A proportion near 50% from <span class="tex">n</span> people has a margin of about <span class="tex">1/\sqrt n</span>: 1,000 people give about ±3 points.</li>
-<li><strong>Rule of three:</strong> if you saw 0 events in <span class="tex">n</span> trials, the 95% upper limit is about <span class="tex">3/n</span>. No failures in 300 runs still allows a 1% failure rate.</li>
+<li>A proportion near 50% from <span class="tex" data-s="n" data-y="n	sample size">n</span> people has a margin of about <span class="tex" data-s="1 divided by the square root of n" data-y="n	sample size">1/\sqrt n</span>: 1,000 people give about ±3 points.</li>
+<li><strong>Rule of three:</strong> if you saw 0 events in <span class="tex" data-s="n" data-y="n	sample size">n</span> trials, the 95% upper limit is about <span class="tex" data-s="3 divided by n" data-y="n	sample size">3/n</span>. No failures in 300 runs still allows a 1% failure rate.</li>
 <li>Halving the width needs four times the data.</li>
 </ul>
 <h2>Proportions: use Wilson near 0 or 1</h2>
-<p>The textbook formula, called Wald, breaks when counts are small. With 0 conversions out of 20 it gives "0% ± 0%", which claims certainty. The <strong>Wilson interval</strong> solves for all <span class="tex">p</span> values that a test would not reject. It never leaves 0 to 1 and behaves well at small counts.</p>
+<p>The textbook formula, called Wald, breaks when counts are small. With 0 conversions out of 20 it gives "0% ± 0%", which claims certainty. The <strong>Wilson interval</strong> solves for all <span class="tex" data-s="p" data-y="p	the true rate">p</span> values that a test would not reject. It never leaves 0 to 1 and behaves well at small counts.</p>
 <h2>When two intervals overlap</h2>
 <p>Overlapping intervals do <strong>not</strong> prove there is no difference. The right check is the interval for the <em>difference</em>.</p>
 <pre data-lang="text" data-file="Example: overlapping intervals, real difference"><code>A: 5.0% ± 0.30        4.70 to 5.30
@@ -152,7 +178,7 @@ revenue per session          33.8   95% interval   31.6 to   36.1</code></pre>
 <tr>
 <th>Interval</th>
 <th>Answers</th>
-<th>Width as <span class="tex">n</span> grows</th>
+<th>Width as <span class="tex" data-s="n" data-y="n	sample size">n</span> grows</th>
 </tr>
 </thead>
 <tbody>
@@ -164,7 +190,7 @@ revenue per session          33.8   95% interval   31.6 to   36.1</code></pre>
 <tr>
 <td>Prediction</td>
 <td>Where will <em>one new value</em> fall?</td>
-<td>shrinks to about <span class="tex">\pm 1.96\sigma</span> and stops</td>
+<td>shrinks to about <span class="tex" data-s="plus or minus 1.96 times sigma" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\pm 1.96\sigma</span> and stops</td>
 </tr>
 <tr>
 <td>Tolerance</td>
@@ -255,8 +281,18 @@ Interval         40 ± 19.6                        = 20 to 60 ms</code></pre>
 <h3>Every interval is a set of tests</h3>
 <p>A 95% interval is the set of values a 5% test would <em>not</em> reject. This <strong>duality</strong> explains three things: why "zero is outside the interval" equals "p &lt; 0.05", why Wilson (from the score test) beats Wald for proportions, and how to build an interval for anything you can test.</p>
 <h3>Deriving Wilson</h3>
-<p>Ask which <span class="tex">p</span> are within 1.96 standard errors of <span class="tex">\hat p</span>, using the standard error <strong>at <span class="tex">p</span></strong>: <span class="tex">(\hat p - p)^2 \le z^2\,p(1-p)/n</span>. This is a quadratic in <span class="tex">p</span>. Its two roots are the Wilson limits, and its centre is</p>
+<p>Ask which <span class="tex" data-s="p" data-y="p	the true rate">p</span> are within 1.96 standard errors of <span class="tex" data-s="p hat" data-y="\hat p	the rate we measured (p hat)">\hat p</span>, using the standard error <strong>at <span class="tex" data-s="p" data-y="p	the true rate">p</span></strong>: <span class="tex" data-s="(p hat minus p) squared is at most z squared times p times (1 minus p) divided by n" data-y="\hat p	the rate we measured (p hat)
+p	the true rate
+z	how many standard errors to go each way; 1.96 for 95%
+n	sample size">(\hat p - p)^2 \le z^2\,p(1-p)/n</span>. This is a quadratic in <span class="tex" data-s="p" data-y="p	the true rate">p</span>. Its two roots are the Wilson limits, and its centre is</p>
 <div class="texd">\frac{\hat p + z^2/2n}{1 + z^2/n}</div>
+<div class="rd">
+<p><b>In words</b> The centre of the Wilson interval. It pulls the measured rate a little towards 50%, and more so for small samples.</p>
+<ul>
+<li><span class="tex">\hat p</span> the rate we measured (p hat)</li>
+<li><span class="tex">z</span> how many standard errors to go each way; 1.96 for 95%</li>
+<li><span class="tex">n</span> sample size</li></ul>
+<p><b>Example</b> 0 successes in 10, z² = 3.84: (0 + 0.192) / 1.384 = 13.9%. The centre is not at zero.</p></div>
 <p>which is the rate you would get after adding about 2 successes and 2 failures. That is the <strong>plus-four rule</strong>: add two of each, then use the simple formula.</p>
 <h3>Bootstrap variants, and when each is right</h3>
 <table class="stack">
@@ -275,7 +311,7 @@ Interval         40 ± 19.6                        = 20 to 60 ms</code></pre>
 </tr>
 <tr>
 <td>Basic</td>
-<td><span class="tex">2\hat\theta</span> minus the percentiles</td>
+<td><span class="tex" data-s="2 times theta hat" data-y="\hat\theta	our estimate of theta">2\hat\theta</span> minus the percentiles</td>
 <td>Rarely the best choice</td>
 </tr>
 <tr>
@@ -285,7 +321,9 @@ Interval         40 ± 19.6                        = 20 to 60 ms</code></pre>
 </tr>
 <tr>
 <td>Bootstrap-t</td>
-<td>Resample <span class="tex">t = (\theta^*-\hat\theta)/SE^*</span></td>
+<td>Resample <span class="tex" data-s="t equals (theta star minus theta hat) divided by SE star" data-y="t	like z, but wider, for small samples
+\theta	the unknown number we want to learn (theta)
+\hat\theta	our estimate of theta">t = (\theta^*-\hat\theta)/SE^*</span></td>
 <td>Most accurate for means of skewed data</td>
 </tr>
 <tr>
@@ -323,8 +361,9 @@ bootstrap-t            covers the truth 93.5%  (want 95%)</code></pre>
 <ol class="walk">
 <li>Hold out a calibration set the model has not seen.</li>
 <li>Compute the absolute errors on it.</li>
-<li>Take their <span class="tex">\lceil 0.95(n+1)\rceil</span>-th smallest value, <span class="tex">q</span>.</li>
-<li>For a new case, report prediction <span class="tex">\pm q</span>.</li>
+<li>Take their <span class="tex" data-s="(0.95 times (n plus 1)) rounded up" data-y="\lceil x\rceil	round up to a whole number
+n	sample size">\lceil 0.95(n+1)\rceil</span>-th smallest value, <span class="tex" data-s="q" data-y="q	a quantile">q</span>.</li>
+<li>For a new case, report prediction <span class="tex" data-s="plus or minus q" data-y="q	a quantile">\pm q</span>.</li>
 </ol>
 <p>This contains the true value at least 95% of the time, for <em>any</em> model and <em>any</em> distribution, as long as new cases are exchangeable with the calibration set. It is an average guarantee: easy cases may be covered 99% and hard ones 80%, so scale the errors by a difficulty estimate to adapt. It fails under drift, when exchangeability breaks.</p>
 <h2>Traps</h2>
@@ -337,7 +376,7 @@ bootstrap-t            covers the truth 93.5%  (want 95%)</code></pre>
 <h2>Practice</h2>
 <details class="qa" data-topic="Intervals" data-level="1"><summary><span>A poll of 400 people shows 52% support. Can the candidate claim a lead?</span></summary>
 <div>
-<p>Margin: <span class="tex">1.96\sqrt{0.52 \times 0.48/400} = 4.9</span> points, so 47% to 57%. It includes 50%, so no. To make a 2-point lead clear you need a margin below 2 points: <span class="tex">n = 1.96^2 \times 0.25/0.02^2 \approx 2{,}400</span>.</p></div></details>
+<p>Margin: <span class="tex">1.96\sqrt{0.52 \times 0.48/400} = 4.9</span> points, so 47% to 57%. It includes 50%, so no. To make a 2-point lead clear you need a margin below 2 points: <span class="tex" data-s="n equals 1.96 squared times 0.25 divided by 0.02 squared is about 2,400" data-y="n	sample size">n = 1.96^2 \times 0.25/0.02^2 \approx 2{,}400</span>.</p></div></details>
 <details class="qa" data-topic="Intervals" data-level="1"><summary><span>You ran a new agent on 50 test cases with zero safety violations. What can you claim?</span></summary>
 <div>
 <p>By the rule of three, the 95% upper limit on the violation rate is about <span class="tex">3/50 = 6\%</span> (exactly <span class="tex">1 - 0.05^{1/50} = 5.8\%</span>). "No violations in 50 runs" is compatible with one in 17. To claim below 0.1% you need about 3,000 clean runs, drawn from realistic inputs.</p></div></details>
@@ -346,10 +385,10 @@ bootstrap-t            covers the truth 93.5%  (want 95%)</code></pre>
 <p>It is wider, by <span class="tex">2.576/1.96 = 1.31</span>. More confidence costs precision. A very confident interval may be too wide to act on. Choose the level from the cost of being wrong, and keep it fixed before seeing the data.</p></div></details>
 <details class="qa" data-topic="Intervals" data-level="2"><summary><span>How would you put an interval on the p99 latency?</span></summary>
 <div>
-<p>Bootstrap over independent units, or use order statistics: the number of values below the true p99 is binomial<span class="tex">(n, 0.99)</span>, so a pair of sorted observations brackets it. With <span class="tex">n = 10{,}000</span>, the count is <span class="tex">9900 \pm 1.96\sqrt{99} \approx 9900 \pm 19.5</span>, so the interval runs from about the 9,880th to the 9,920th sorted value. Requests from the same user or the same minute are correlated, so I would resample by block.</p></div></details>
+<p>Bootstrap over independent units, or use order statistics: the number of values below the true p99 is binomial<span class="tex" data-s="(n, 0.99)" data-y="n	sample size">(n, 0.99)</span>, so a pair of sorted observations brackets it. With <span class="tex" data-s="n equals 10,000" data-y="n	sample size">n = 10{,}000</span>, the count is <span class="tex">9900 \pm 1.96\sqrt{99} \approx 9900 \pm 19.5</span>, so the interval runs from about the 9,880th to the 9,920th sorted value. Requests from the same user or the same minute are correlated, so I would resample by block.</p></div></details>
 <details class="qa" data-topic="Intervals" data-level="3"><summary><span>Why is the chance that a repeat study's estimate falls inside your 95% interval only about 83%?</span></summary>
 <div>
-<p>Your interval is centred on your estimate, which is itself off by one standard error or so. The difference between two independent estimates has standard deviation <span class="tex">\sqrt2</span> times the standard error. So the chance is <span class="tex">P(|Z| &lt; 1.96/\sqrt2) = P(|Z| &lt; 1.386) = 83.4\%</span>.</p></div></details>
+<p>Your interval is centred on your estimate, which is itself off by one standard error or so. The difference between two independent estimates has standard deviation <span class="tex">\sqrt2</span> times the standard error. So the chance is <span class="tex" data-s="(the probability of the size of Z is less than 1.96 divided by the square root of 2) equals (the probability of the size of Z is less than 1.386) equals 83.4%" data-y="P	the probability of what is in the brackets">P(|Z| &lt; 1.96/\sqrt2) = P(|Z| &lt; 1.386) = 83.4\%</span>.</p></div></details>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>The confidence level describes the procedure over many repeats.</li>

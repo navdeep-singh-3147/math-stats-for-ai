@@ -2,6 +2,14 @@
 <div class="eb">Applied · 1 of 7</div><h1>A/B testing, end to end</h1>
 <p class="lead">The full life of an experiment, from a vague idea to a launch decision, in the order an interviewer will walk you through it. One worked case runs through the page.</p>
 <div class="meta"><span>2 runnable programs</span><span>2 simulators</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">p</span><span>the conversion rate, or a p-value</span></li>
+<li><span class="tex">\delta</span><span>the smallest change we want to detect</span></li>
+<li><span class="tex">z</span><span>the difference divided by its standard error</span></li>
+<li><span class="tex">\sigma</span><span>the true standard deviation (sigma); <span class="tex">\sigma^2</span> is the variance</span></li>
+<li><span class="tex">n</span><span>users in each group</span></li>
+<li><span class="tex">\propto</span><span>is proportional to: equal after multiplying by a constant</span></li></ul></details>
 <h2>The case we will use</h2>
 <p>A food delivery app wants to show the delivery fee on the restaurant list, where today it appears only at checkout. The product manager believes it builds trust. Finance fears fewer orders. You are asked to test it.</p>
 <figure class="ix flow">
@@ -61,7 +69,7 @@ Enrol for 7 days, then follow each user for 14: three weeks in total.</code></pr
 Chi-square = (800²/100,000) x 2 = 12.8,  p = 0.0003
 Yes. Stop reading the results and find the cause.
 With 1,008 and 992 the same percentages give chi-square = 0.13. Perfectly normal.</code></pre>
-<p>Use a strict threshold such as <span class="tex">p &lt; 0.001</span>, because you run this check on every test. Common causes: a redirect that loses some users, a crash in the new version, bot filters that affect one arm more, or users logged only after something the treatment slows down. If the lost users differ from the rest, every metric is biased.</p>
+<p>Use a strict threshold such as <span class="tex" data-s="p is less than 0.001" data-y="p	the conversion rate, or a p-value">p &lt; 0.001</span>, because you run this check on every test. Common causes: a redirect that loses some users, a crash in the new version, bot filters that affect one arm more, or users logged only after something the treatment slows down. If the lost users differ from the rest, every metric is biased.</p>
 <p>An <strong>A/A test</strong> gives both groups the same product. Its p-values should be spread evenly from 0 to 1, and significant in about 5% of runs.</p>
 <h2>6: do not peek</h2>
 <p>Each look at the data is another chance for noise to cross the line.</p>
@@ -191,11 +199,11 @@ carts per user (diag)      1.992 -&gt;   1.811   -9.12%  [-10.38%, -7.87%]   p &
 </table>
 <ol class="walk">
 <li><strong>One row per user?</strong> Count rows and distinct users. If a user appears twice, or in both groups, stop and fix it.</li>
-<li><strong>Count the groups.</strong> 50,120 and 49,880. Expected 50,000 each: chi-square = 0.58, <span class="tex">p = 0.45</span>. A healthy split.</li>
+<li><strong>Count the groups.</strong> 50,120 and 49,880. Expected 50,000 each: chi-square = 0.58, <span class="tex" data-s="p equals 0.45" data-y="p	the conversion rate, or a p-value">p = 0.45</span>. A healthy split.</li>
 <li><strong>Summarise each group.</strong> Buyers: 2,506 (5.00%) and 2,644 (5.30%).</li>
 <li><strong>Difference</strong>: 0.30 points, a relative lift of 6%.</li>
 <li><strong>Standard error</strong>: √(0.05 × 0.95/50,120 + 0.053 × 0.947/49,880) = 0.00140.</li>
-<li><strong>Interval</strong>: 0.30 ± 1.96 × 0.14 = 0.03 to 0.57 points. <strong>z</strong> = 2.15, <span class="tex">p = 0.03</span>.</li>
+<li><strong>Interval</strong>: 0.30 ± 1.96 × 0.14 = 0.03 to 0.57 points. <strong>z</strong> = 2.15, <span class="tex" data-s="p equals 0.03" data-y="p	the conversion rate, or a p-value">p = 0.03</span>.</li>
 <li><strong>Guardrails</strong>: refunds and load time unchanged.</li>
 <li><strong>Decide</strong>, and say it in words.</li>
 </ol>
@@ -311,9 +319,11 @@ Pocock                         5.0%     71%                           71%
 O'Brien-Fleming                5.0%     79%                           80%</code></pre>
 <p>O'Brien-Fleming keeps almost all the power of a fixed test and still finishes early on average when the effect is real.</p>
 <h3>Triggered analysis, with numbers</h3>
-<p>If only 10% of users reach the changed screen, the other 90% add noise and no signal. Analysing only the triggered users shrinks the sample 10-fold, but the effect among them is 10 times larger. Since required <span class="tex">n \propto 1/\delta^2</span>, you need 100 times fewer users in the analysis, or 10 times fewer enrolled. Two conditions: the trigger must be computed the same way in both arms, and the treatment must not affect whether people trigger. Check SRM <em>on the triggered users</em>.</p>
+<p>If only 10% of users reach the changed screen, the other 90% add noise and no signal. Analysing only the triggered users shrinks the sample 10-fold, but the effect among them is 10 times larger. Since required <span class="tex" data-s="n is proportional to 1 divided by delta squared" data-y="n	users in each group
+\propto	is proportional to: equal after multiplying by a constant
+\delta	the smallest change we want to detect">n \propto 1/\delta^2</span>, you need 100 times fewer users in the analysis, or 10 times fewer enrolled. Two conditions: the trigger must be computed the same way in both arms, and the treatment must not affect whether people trigger. Check SRM <em>on the triggered users</em>.</p>
 <h3>Metric sensitivity is measurable</h3>
-<p>Collect 50 or more past experiments with believable outcomes. For each candidate metric, record how often it moved in the known-good direction and how large its <span class="tex">z</span> was. Choose the metric with the highest average <span class="tex">z</span> that agrees with the long-term outcome. This turns "which metric should we use?" from an argument into an analysis.</p>
+<p>Collect 50 or more past experiments with believable outcomes. For each candidate metric, record how often it moved in the known-good direction and how large its <span class="tex" data-s="z" data-y="z	the difference divided by its standard error">z</span> was. Choose the metric with the highest average <span class="tex" data-s="z" data-y="z	the difference divided by its standard error">z</span> that agrees with the long-term outcome. This turns "which metric should we use?" from an argument into an analysis.</p>
 <h2>Traps</h2>
 <ul>
 <li><strong>Twyman's law</strong>: a figure that looks surprising is usually wrong. A 20% gain from a colour change is a logging bug until proven otherwise.</li>
@@ -341,7 +351,8 @@ O'Brien-Fleming                5.0%     79%                           80%</code>
 <div class="keys"><h4>Key takeaways</h4>
 <ul>
 <li>One primary metric per randomised user, and guardrails agreed in advance.</li>
-<li>Size from the smallest effect worth having: <span class="tex">16\sigma^2/\delta^2</span> per arm.</li>
+<li>Size from the smallest effect worth having: <span class="tex" data-s="16 times sigma squared divided by delta squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\delta	the smallest change we want to detect">16\sigma^2/\delta^2</span> per arm.</li>
 <li>Check SRM before reading anything.</li>
 <li>Fixed end date, or a method built for early looks.</li>
 <li>End with a decision and what would change it.</li>

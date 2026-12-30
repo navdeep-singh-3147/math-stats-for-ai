@@ -14,38 +14,59 @@
 <tbody>
 <tr>
 <td>Complement</td>
-<td><span class="tex">P(\text{at least one}) = 1 - P(\text{none})</span></td>
+<td><span class="tex" data-s="the probability of at least one equals 1 minus the probability of none" data-y="P	the probability of what is in the brackets">P(\text{at least one}) = 1 - P(\text{none})</span></td>
 <td>always</td>
 </tr>
 <tr>
 <td>Union</td>
-<td><span class="tex">P(A \cup B) = P(A) + P(B) - P(AB)</span></td>
+<td><span class="tex" data-s="the probability of A or B equals the probability of A plus the probability of B minus the probability of A and B" data-y="P	the probability of what is in the brackets
+A	an event
+\cup	or: at least one happens
+B	another event">P(A \cup B) = P(A) + P(B) - P(AB)</span></td>
 <td>always</td>
 </tr>
 <tr>
 <td>Product</td>
-<td><span class="tex">P(AB) = P(A)P(B \mid A)</span></td>
-<td>always; <span class="tex">P(A)P(B)</span> only if independent</td>
+<td><span class="tex" data-s="the probability of A and B equals the probability of A times the probability of B given A" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(AB) = P(A)P(B \mid A)</span></td>
+<td>always; <span class="tex" data-s="the probability of A times the probability of B" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event">P(A)P(B)</span> only if independent</td>
 </tr>
 <tr>
 <td>Total probability</td>
-<td><span class="tex">P(A) = \sum_i P(A \mid B_i)P(B_i)</span></td>
-<td>the <span class="tex">B_i</span> cover everything, without overlap</td>
+<td><span class="tex" data-s="the probability of A equals the sum over i of (the probability of A given B sub i) times the probability of B sub i" data-y="P	the probability of what is in the brackets
+A	an event
+\sum	add up all the terms that follow
+i	a position
+\mid	&quot;given&quot;: only look at cases where the right side is true
+B	another event">P(A) = \sum_i P(A \mid B_i)P(B_i)</span></td>
+<td>the <span class="tex" data-s="B sub i" data-y="B	another event
+i	a position">B_i</span> cover everything, without overlap</td>
 </tr>
 <tr>
 <td>Bayes</td>
-<td><span class="tex">P(H \mid E) = \frac{P(E \mid H)P(H)}{P(E)}</span></td>
-<td><span class="tex">P(E) &gt; 0</span></td>
+<td><span class="tex" data-s="the probability of H given E equals ((the probability of E given H) times the probability of H) divided by the probability of E" data-y="P	the probability of what is in the brackets
+H	the hypothesis
+\mid	&quot;given&quot;: only look at cases where the right side is true
+E	the long-run average (expected value) of what is in the brackets">P(H \mid E) = \frac{P(E \mid H)P(H)}{P(E)}</span></td>
+<td><span class="tex" data-s="the probability of E is more than 0" data-y="P	the probability of what is in the brackets
+E	the long-run average (expected value) of what is in the brackets">P(E) &gt; 0</span></td>
 </tr>
 <tr>
 <td>Bayes in odds</td>
 <td>new odds = old odds × likelihood ratio</td>
-<td>multiply several ratios only if independent given <span class="tex">H</span></td>
+<td>multiply several ratios only if independent given <span class="tex" data-s="H" data-y="H	the hypothesis">H</span></td>
 </tr>
 <tr>
 <td>Collisions</td>
-<td><span class="tex">P \approx 1 - e^{-k^2/2n}</span>, 50% at <span class="tex">1.18\sqrt n</span></td>
-<td><span class="tex">k</span> much smaller than <span class="tex">n</span></td>
+<td><span class="tex" data-s="P is about 1 minus e to the power (minus k squared divided by 2 times n)" data-y="P	the probability of what is in the brackets
+e	the fixed number 2.718...
+k	number of successes
+n	sample size or number of tries">P \approx 1 - e^{-k^2/2n}</span>, 50% at <span class="tex" data-s="1.18 times the square root of n" data-y="n	sample size or number of tries">1.18\sqrt n</span></td>
+<td><span class="tex" data-s="k" data-y="k	number of successes">k</span> much smaller than <span class="tex" data-s="n" data-y="n	sample size or number of tries">n</span></td>
 </tr>
 </tbody>
 </table>
@@ -60,35 +81,52 @@
 <tbody>
 <tr>
 <td>Linearity</td>
-<td><span class="tex">E[X+Y] = E[X] + E[Y]</span>, even if dependent</td>
+<td><span class="tex" data-s="the average of X plus Y equals the average of X plus the average of Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+Y	a second random quantity">E[X+Y] = E[X] + E[Y]</span>, even if dependent</td>
 </tr>
 <tr>
 <td>Variance</td>
-<td><span class="tex">E[X^2] - E[X]^2</span></td>
+<td><span class="tex" data-s="(the average of X squared) minus (the average of X) squared" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value">E[X^2] - E[X]^2</span></td>
 </tr>
 <tr>
 <td>Variance of a sum</td>
-<td><span class="tex">\mathrm{Var}(X) + \mathrm{Var}(Y) + 2\mathrm{Cov}(X,Y)</span></td>
+<td><span class="tex" data-s="the variance of X plus the variance of Y plus 2 times the covariance of X and Y" data-y="X	a random quantity, before we know its value
+Y	a second random quantity">\mathrm{Var}(X) + \mathrm{Var}(Y) + 2\mathrm{Cov}(X,Y)</span></td>
 </tr>
 <tr>
 <td>Correlated average</td>
-<td><span class="tex">\frac{\sigma^2}{n}(1 + (n-1)\rho)</span></td>
+<td><span class="tex" data-s="sigma squared over n times (1 plus (n minus 1) times rho)" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+n	sample size or number of tries
+\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\frac{\sigma^2}{n}(1 + (n-1)\rho)</span></td>
 </tr>
 <tr>
 <td>Tower rule</td>
-<td><span class="tex">E[X] = E[E[X \mid Y]]</span></td>
+<td><span class="tex" data-s="the average of X equals the average of the average of X given Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+\mid	&quot;given&quot;: only look at cases where the right side is true
+Y	a second random quantity">E[X] = E[E[X \mid Y]]</span></td>
 </tr>
 <tr>
 <td>Total variance</td>
-<td><span class="tex">E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])</span></td>
+<td><span class="tex" data-s="(the average of the variance of X given Y) plus the variance of the average of X given Y" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value
+\mid	&quot;given&quot;: only look at cases where the right side is true
+Y	a second random quantity">E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])</span></td>
 </tr>
 <tr>
 <td>Tail sum, for counts</td>
-<td><span class="tex">E[N] = \sum_{n \ge 0} P(N &gt; n)</span></td>
+<td><span class="tex" data-s="the average of N equals the sum over n is at least 0 of the probability of N is more than n" data-y="E	the long-run average (expected value) of what is in the brackets
+N	a random count or the normal distribution
+\sum	add up all the terms that follow
+n	sample size or number of tries
+P	the probability of what is in the brackets">E[N] = \sum_{n \ge 0} P(N &gt; n)</span></td>
 </tr>
 <tr>
 <td>Jensen</td>
-<td><span class="tex">E[g(X)] \ge g(E[X])</span> for <span class="tex">g</span> curving upward</td>
+<td><span class="tex" data-s="the average of g of X is at least g of the average of X" data-y="E	the long-run average (expected value) of what is in the brackets
+X	a random quantity, before we know its value">E[g(X)] \ge g(E[X])</span> for <span class="tex" data-s="g">g</span> curving upward</td>
 </tr>
 </tbody>
 </table>
@@ -104,57 +142,80 @@
 </thead>
 <tbody>
 <tr>
-<td>Bernoulli<span class="tex">(p)</span></td>
-<td><span class="tex">p</span></td>
-<td><span class="tex">p(1-p)</span></td>
+<td>Bernoulli<span class="tex" data-s="(p)" data-y="p	chance of success, or a rate">(p)</span></td>
+<td><span class="tex" data-s="p" data-y="p	chance of success, or a rate">p</span></td>
+<td><span class="tex" data-s="p times (1 minus p)" data-y="p	chance of success, or a rate">p(1-p)</span></td>
 <td>largest at ½</td>
 </tr>
 <tr>
-<td>Binomial<span class="tex">(n,p)</span></td>
-<td><span class="tex">np</span></td>
-<td><span class="tex">np(1-p)</span></td>
-<td>independent trials, same <span class="tex">p</span></td>
+<td>Binomial<span class="tex" data-s="(n, p)" data-y="n	sample size or number of tries
+p	chance of success, or a rate">(n,p)</span></td>
+<td><span class="tex" data-s="n times p" data-y="n	sample size or number of tries
+p	chance of success, or a rate">np</span></td>
+<td><span class="tex" data-s="n times p times (1 minus p)" data-y="n	sample size or number of tries
+p	chance of success, or a rate">np(1-p)</span></td>
+<td>independent trials, same <span class="tex" data-s="p" data-y="p	chance of success, or a rate">p</span></td>
 </tr>
 <tr>
-<td>Geometric<span class="tex">(p)</span></td>
-<td><span class="tex">1/p</span></td>
-<td><span class="tex">(1-p)/p^2</span></td>
+<td>Geometric<span class="tex" data-s="(p)" data-y="p	chance of success, or a rate">(p)</span></td>
+<td><span class="tex" data-s="1 divided by p" data-y="p	chance of success, or a rate">1/p</span></td>
+<td><span class="tex" data-s="(1 minus p) divided by p squared" data-y="p	chance of success, or a rate">(1-p)/p^2</span></td>
 <td>no memory</td>
 </tr>
 <tr>
-<td>Poisson<span class="tex">(\lambda)</span></td>
-<td><span class="tex">\lambda</span></td>
-<td><span class="tex">\lambda</span></td>
-<td><span class="tex">P(0) = e^{-\lambda}</span></td>
+<td>Poisson<span class="tex" data-s="(lambda)" data-y="\lambda	a rate (lambda), such as events per hour">(\lambda)</span></td>
+<td><span class="tex" data-s="lambda" data-y="\lambda	a rate (lambda), such as events per hour">\lambda</span></td>
+<td><span class="tex" data-s="lambda" data-y="\lambda	a rate (lambda), such as events per hour">\lambda</span></td>
+<td><span class="tex" data-s="the probability of 0 equals e to the power minus lambda" data-y="P	the probability of what is in the brackets
+e	the fixed number 2.718...
+\lambda	a rate (lambda), such as events per hour">P(0) = e^{-\lambda}</span></td>
 </tr>
 <tr>
-<td>Exponential<span class="tex">(\lambda)</span></td>
-<td><span class="tex">1/\lambda</span></td>
-<td><span class="tex">1/\lambda^2</span></td>
-<td><span class="tex">P(T &gt; t) = e^{-\lambda t}</span></td>
+<td>Exponential<span class="tex" data-s="(lambda)" data-y="\lambda	a rate (lambda), such as events per hour">(\lambda)</span></td>
+<td><span class="tex" data-s="1 divided by lambda" data-y="\lambda	a rate (lambda), such as events per hour">1/\lambda</span></td>
+<td><span class="tex" data-s="1 divided by lambda squared" data-y="\lambda	a rate (lambda), such as events per hour">1/\lambda^2</span></td>
+<td><span class="tex" data-s="(the probability of T is more than t) equals e to the power (minus lambda times t)" data-y="P	the probability of what is in the brackets
+T	a time or a treatment
+t	a time, or a test result
+e	the fixed number 2.718...
+\lambda	a rate (lambda), such as events per hour">P(T &gt; t) = e^{-\lambda t}</span></td>
 </tr>
 <tr>
-<td>Uniform<span class="tex">(a,b)</span></td>
-<td><span class="tex">\frac{a+b}{2}</span></td>
-<td><span class="tex">\frac{(b-a)^2}{12}</span></td>
-<td><span class="tex">k</span>-th of <span class="tex">n</span> on 0 to 1: <span class="tex">\frac{k}{n+1}</span></td>
+<td>Uniform<span class="tex" data-s="(a, b)" data-y="a	a fixed number
+b	a fixed number">(a,b)</span></td>
+<td><span class="tex" data-s="(a plus b) divided by 2" data-y="a	a fixed number
+b	a fixed number">\frac{a+b}{2}</span></td>
+<td><span class="tex" data-s="((b minus a) squared) divided by 12" data-y="b	a fixed number
+a	a fixed number">\frac{(b-a)^2}{12}</span></td>
+<td><span class="tex" data-s="k" data-y="k	number of successes">k</span>-th of <span class="tex" data-s="n" data-y="n	sample size or number of tries">n</span> on 0 to 1: <span class="tex" data-s="k divided by (n plus 1)" data-y="k	number of successes
+n	sample size or number of tries">\frac{k}{n+1}</span></td>
 </tr>
 <tr>
-<td>Normal<span class="tex">(\mu,\sigma^2)</span></td>
-<td><span class="tex">\mu</span></td>
-<td><span class="tex">\sigma^2</span></td>
+<td>Normal<span class="tex" data-s="(mu, sigma squared)" data-y="\mu	the true average (say &quot;mew&quot;)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">(\mu,\sigma^2)</span></td>
+<td><span class="tex" data-s="mu" data-y="\mu	the true average (say &quot;mew&quot;)">\mu</span></td>
+<td><span class="tex" data-s="sigma squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">\sigma^2</span></td>
 <td>68, 95, 99.7</td>
 </tr>
 <tr>
-<td>Lognormal<span class="tex">(\mu,\sigma^2)</span></td>
-<td><span class="tex">e^{\mu+\sigma^2/2}</span></td>
-<td><span class="tex">(e^{\sigma^2}-1)e^{2\mu+\sigma^2}</span></td>
-<td>median <span class="tex">e^\mu</span></td>
+<td>Lognormal<span class="tex" data-s="(mu, sigma squared)" data-y="\mu	the true average (say &quot;mew&quot;)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">(\mu,\sigma^2)</span></td>
+<td><span class="tex" data-s="e to the power (mu plus sigma squared divided by 2)" data-y="e	the fixed number 2.718...
+\mu	the true average (say &quot;mew&quot;)
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance">e^{\mu+\sigma^2/2}</span></td>
+<td><span class="tex" data-s="(e to the power sigma squared minus 1) times e to the power (2 times mu plus sigma squared)" data-y="e	the fixed number 2.718...
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\mu	the true average (say &quot;mew&quot;)">(e^{\sigma^2}-1)e^{2\mu+\sigma^2}</span></td>
+<td>median <span class="tex" data-s="e to the power mu" data-y="e	the fixed number 2.718...
+\mu	the true average (say &quot;mew&quot;)">e^\mu</span></td>
 </tr>
 <tr>
-<td>Beta<span class="tex">(a,b)</span></td>
-<td><span class="tex">\frac{a}{a+b}</span></td>
-<td><span class="tex">\frac{ab}{(a+b)^2(a+b+1)}</span></td>
+<td>Beta<span class="tex" data-s="(a, b)" data-y="a	a fixed number
+b	a fixed number">(a,b)</span></td>
+<td><span class="tex" data-s="a divided by (a plus b)" data-y="a	a fixed number
+b	a fixed number">\frac{a}{a+b}</span></td>
+<td><span class="tex" data-s="(a times b) divided by ((a plus b) squared times (a plus b plus 1))" data-y="a	a fixed number
+b	a fixed number">\frac{ab}{(a+b)^2(a+b+1)}</span></td>
 <td>update: add successes and failures</td>
 </tr>
 </tbody>
@@ -179,7 +240,7 @@
 </tr>
 <tr>
 <td>People who get their own hat back</td>
-<td>1 on average; none with chance <span class="tex">1/e</span></td>
+<td>1 on average; none with chance <span class="tex" data-s="1 divided by e" data-y="e	the fixed number 2.718...">1/e</span></td>
 </tr>
 <tr>
 <td>Highest of 3 dice</td>
@@ -187,23 +248,27 @@
 </tr>
 <tr>
 <td>Uniforms to exceed a sum of 1</td>
-<td><span class="tex">e</span></td>
+<td><span class="tex" data-s="e" data-y="e	the fixed number 2.718...">e</span></td>
 </tr>
 <tr>
 <td>Best-candidate problem</td>
 <td>skip 37%, succeed 37%</td>
 </tr>
 <tr>
-<td>Fair ruin from <span class="tex">i</span>, target <span class="tex">N</span></td>
-<td>reach with chance <span class="tex">i/N</span>, takes <span class="tex">i(N-i)</span> steps</td>
+<td>Fair ruin from <span class="tex" data-s="i" data-y="i	a position">i</span>, target <span class="tex" data-s="N" data-y="N	a random count or the normal distribution">N</span></td>
+<td>reach with chance <span class="tex" data-s="i divided by N" data-y="i	a position
+N	a random count or the normal distribution">i/N</span>, takes <span class="tex" data-s="i times (N minus i)" data-y="i	a position
+N	a random count or the normal distribution">i(N-i)</span> steps</td>
 </tr>
 <tr>
 <td>Drift toward ruin, never caught</td>
-<td><span class="tex">q/p</span> per step when <span class="tex">p &gt; q</span></td>
+<td><span class="tex" data-s="q divided by p" data-y="q	1 - p
+p	chance of success, or a rate">q/p</span> per step when <span class="tex" data-s="p is more than q" data-y="p	chance of success, or a rate
+q	1 - p">p &gt; q</span></td>
 </tr>
 <tr>
 <td>Fair odds of the maximum of two normals</td>
-<td>mean <span class="tex">1/\sqrt\pi = 0.56</span></td>
+<td>mean <span class="tex" data-s="1 divided by the square root of pi equals 0.56" data-y="\pi	the long-run shares, or 3.14159">1/\sqrt\pi = 0.56</span></td>
 </tr>
 </tbody>
 </table>
@@ -218,35 +283,46 @@
 <tbody>
 <tr>
 <td>Standard error</td>
-<td><span class="tex">s/\sqrt n</span>; proportion <span class="tex">\sqrt{p(1-p)/n}</span></td>
+<td><span class="tex" data-s="s divided by the square root of n" data-y="s	the sample standard deviation
+n	sample size or number of tries">s/\sqrt n</span>; proportion <span class="tex" data-s="the square root of (p times (1 minus p) divided by n)" data-y="p	chance of success, or a rate
+n	sample size or number of tries">\sqrt{p(1-p)/n}</span></td>
 </tr>
 <tr>
 <td>Difference</td>
-<td><span class="tex">\sqrt{SE_1^2 + SE_2^2}</span>, for independent groups</td>
+<td><span class="tex" data-s="the square root of (S times E 1 squared plus S times E 2 squared)">\sqrt{SE_1^2 + SE_2^2}</span>, for independent groups</td>
 </tr>
 <tr>
 <td>Sample size per arm</td>
-<td><span class="tex">16\sigma^2/\delta^2</span> (5% two-sided, 80% power)</td>
+<td><span class="tex" data-s="16 times sigma squared divided by delta squared" data-y="\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+\delta	the difference we care about (delta)">16\sigma^2/\delta^2</span> (5% two-sided, 80% power)</td>
 </tr>
 <tr>
 <td>Zero events seen</td>
-<td>95% upper limit <span class="tex">\approx 3/n</span></td>
+<td>95% upper limit <span class="tex" data-s="is about 3 divided by n" data-y="n	sample size or number of tries">\approx 3/n</span></td>
 </tr>
 <tr>
-<td>Any false alarm in <span class="tex">m</span> tests</td>
-<td><span class="tex">1 - (1-\alpha)^m</span>; Bonferroni <span class="tex">\alpha/m</span></td>
+<td>Any false alarm in <span class="tex" data-s="m" data-y="m	how many">m</span> tests</td>
+<td><span class="tex" data-s="1 minus (1 minus alpha) to the power m" data-y="\alpha	alpha, the false alarm rate we accept
+m	how many">1 - (1-\alpha)^m</span>; Bonferroni <span class="tex" data-s="alpha divided by m" data-y="\alpha	alpha, the false alarm rate we accept
+m	how many">\alpha/m</span></td>
 </tr>
 <tr>
 <td>BH</td>
-<td>largest <span class="tex">k</span> with <span class="tex">p_{(k)} \le kq/m</span></td>
+<td>largest <span class="tex" data-s="k" data-y="k	number of successes">k</span> with <span class="tex" data-s="p sub k is at most k times q divided by m" data-y="p	chance of success, or a rate
+k	number of successes
+q	1 - p
+m	how many">p_{(k)} \le kq/m</span></td>
 </tr>
 <tr>
 <td>Delta method</td>
-<td><span class="tex">SE(g(\bar X)) \approx \lvert g'(\mu)\rvert\,SE(\bar X)</span></td>
+<td><span class="tex" data-s="the standard error of g of X bar is about the size of (the slope of g of mu) times the standard error of X bar" data-y="\bar X	the sample average, before we have seen the data
+\lvert x\rvert	bars mean the size of a number, ignoring its sign
+\mu	the true average (say &quot;mew&quot;)">SE(g(\bar X)) \approx \lvert g'(\mu)\rvert\,SE(\bar X)</span></td>
 </tr>
 <tr>
 <td>Combining estimates</td>
-<td>weights <span class="tex">1/SE_i^2</span>; variance <span class="tex">1/\sum(1/SE_i^2)</span></td>
+<td>weights <span class="tex" data-s="1 divided by S times E sub i squared" data-y="i	a position">1/SE_i^2</span>; variance <span class="tex" data-s="1 divided by the sum of (1 divided by S times E sub i squared)" data-y="\sum	add up all the terms that follow
+i	a position">1/\sum(1/SE_i^2)</span></td>
 </tr>
 <tr>
 <td>MSE</td>
@@ -265,27 +341,32 @@
 <tbody>
 <tr>
 <td>Slope</td>
-<td><span class="tex">\mathrm{Cov}(x,y)/\mathrm{Var}(x) = r s_y/s_x</span></td>
+<td><span class="tex" data-s="(the covariance of x and y) divided by the variance of x equals r times s sub y divided by s sub x" data-y="x	one particular value
+s	the sample standard deviation">\mathrm{Cov}(x,y)/\mathrm{Var}(x) = r s_y/s_x</span></td>
 </tr>
 <tr>
 <td>Omitted variable bias</td>
-<td>effect of <span class="tex">z</span> on <span class="tex">y</span> × slope of <span class="tex">z</span> on <span class="tex">x</span></td>
+<td>effect of <span class="tex" data-s="z" data-y="z	how many standard errors">z</span> on <span class="tex" data-s="y">y</span> × slope of <span class="tex" data-s="z" data-y="z	how many standard errors">z</span> on <span class="tex" data-s="x" data-y="x	one particular value">x</span></td>
 </tr>
 <tr>
 <td>VIF</td>
-<td><span class="tex">1/(1-R_j^2)</span></td>
+<td><span class="tex" data-s="1 divided by (1 minus R sub j squared)">1/(1-R_j^2)</span></td>
 </tr>
 <tr>
 <td>Logistic</td>
-<td>odds multiply by <span class="tex">e^\beta</span> per unit</td>
+<td>odds multiply by <span class="tex" data-s="e to the power beta" data-y="e	the fixed number 2.718...
+\beta	beta, a coefficient">e^\beta</span> per unit</td>
 </tr>
 <tr>
 <td>CUPED</td>
-<td><span class="tex">Y - \theta(X - \bar X)</span>, variance × <span class="tex">(1-\rho^2)</span></td>
+<td><span class="tex" data-s="Y minus theta times (X minus X bar)" data-y="Y	a second random quantity
+\theta	the unknown number we want to learn (theta)
+X	a random quantity, before we know its value
+\bar X	the sample average, before we have seen the data">Y - \theta(X - \bar X)</span>, variance × <span class="tex" data-s="(1 minus rho squared)" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">(1-\rho^2)</span></td>
 </tr>
 <tr>
 <td>Design effect</td>
-<td><span class="tex">1 + (m-1)\,\mathrm{ICC}</span></td>
+<td><span class="tex" data-s="1 plus (m minus 1) ICC" data-y="m	how many">1 + (m-1)\,\mathrm{ICC}</span></td>
 </tr>
 <tr>
 <td>Effect on compliers</td>
@@ -301,11 +382,16 @@
 </tr>
 <tr>
 <td>Log-link effect</td>
-<td>average multiplies by <span class="tex">e^\beta</span> per unit</td>
+<td>average multiplies by <span class="tex" data-s="e to the power beta" data-y="e	the fixed number 2.718...
+\beta	beta, a coefficient">e^\beta</span> per unit</td>
 </tr>
 <tr>
 <td>UCB score</td>
-<td><span class="tex">\bar x_i + \sqrt{2\ln t/n_i}</span></td>
+<td><span class="tex" data-s="x bar sub i plus the square root of (2 times the natural log of t divided by n sub i)" data-y="\bar x	the sample average of our data (x bar)
+i	a position
+\ln	the natural log: which power of e gives this number?
+t	a time, or a test result
+n	sample size or number of tries">\bar x_i + \sqrt{2\ln t/n_i}</span></td>
 </tr>
 <tr>
 <td>Difference in differences</td>
@@ -324,38 +410,43 @@
 <tbody>
 <tr>
 <td>Precision from rates</td>
-<td><span class="tex">\frac{\pi\,TPR}{\pi\,TPR + (1-\pi)FPR}</span> with prevalence <span class="tex">\pi</span></td>
+<td><span class="tex" data-s="pi times TPR, divided by (pi times TPR plus (1 minus pi) times FPR)" data-y="\pi	the long-run shares, or 3.14159">\frac{\pi\,TPR}{\pi\,TPR + (1-\pi)FPR}</span> with prevalence <span class="tex" data-s="pi" data-y="\pi	the long-run shares, or 3.14159">\pi</span></td>
 </tr>
 <tr>
 <td>AUC</td>
-<td><span class="tex">P(\text{positive scores above negative})</span></td>
+<td><span class="tex" data-s="the probability of positive scores above negative" data-y="P	the probability of what is in the brackets">P(\text{positive scores above negative})</span></td>
 </tr>
 <tr>
 <td>Threshold by cost</td>
-<td><span class="tex">\frac{C_{FP}}{C_{FP}+C_{FN}}</span>, calibrated probabilities</td>
+<td><span class="tex" data-s="C FP divided by (C FP plus C FN)">\frac{C_{FP}}{C_{FP}+C_{FN}}</span>, calibrated probabilities</td>
 </tr>
 <tr>
 <td>Cross-entropy</td>
-<td><span class="tex">H(p) + KL(p\|q)</span></td>
+<td><span class="tex" data-s="the entropy of p plus the KL distance from p to q" data-y="H	the hypothesis
+p	chance of success, or a rate
+q	1 - p">H(p) + KL(p\|q)</span></td>
 </tr>
 <tr>
 <td>Kappa</td>
-<td><span class="tex">\frac{p_o - p_e}{1-p_e}</span></td>
+<td><span class="tex" data-s="(p sub o minus p sub e) divided by (1 minus p sub e)" data-y="p	chance of success, or a rate
+e	the fixed number 2.718...">\frac{p_o - p_e}{1-p_e}</span></td>
 </tr>
 <tr>
 <td>Chain of steps</td>
-<td><span class="tex">p^k</span></td>
+<td><span class="tex" data-s="p to the power k" data-y="p	chance of success, or a rate
+k	number of successes">p^k</span></td>
 </tr>
 <tr>
 <td>Kelly</td>
-<td><span class="tex">p - \frac{1-p}{b}</span></td>
+<td><span class="tex" data-s="p minus (1 minus p) divided by b" data-y="p	chance of success, or a rate
+b	a fixed number">p - \frac{1-p}{b}</span></td>
 </tr>
 </tbody>
 </table>
 <h2>Quick mental checks</h2>
 <ul>
-<li><span class="tex">1/\sqrt n</span> is the margin of a poll near 50%.</li>
-<li><span class="tex">(1 - 1/n)^n \approx 0.37</span>.</li>
+<li><span class="tex" data-s="1 divided by the square root of n" data-y="n	sample size or number of tries">1/\sqrt n</span> is the margin of a poll near 50%.</li>
+<li><span class="tex" data-s="(1 minus 1 divided by n) to the power n is about 0.37" data-y="n	sample size or number of tries">(1 - 1/n)^n \approx 0.37</span>.</li>
 <li><span class="tex">0.95^{10} \approx 0.60</span>, <span class="tex">0.99^{100} \approx 0.37</span>.</li>
 <li>Four times the data halves the error.</li>
 <li>Doubling time in periods: 72 divided by the percent growth.</li>

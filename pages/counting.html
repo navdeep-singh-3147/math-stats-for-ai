@@ -2,15 +2,43 @@
 <div class="eb">Probability · 1 of 8</div><h1>Counting and basic rules</h1>
 <p class="lead">Most interview probability questions reduce to three rules and four ways of counting. The skill is noticing which one applies, and what "or", "at least" and "without replacement" do to it.</p>
 <div class="meta"><span>2 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">n</span><span>how many things there are</span></li>
+<li><span class="tex">\tbinom{n}{k}</span><span>"choose": how many ways to pick the lower number from the upper one</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">k</span><span>how many we choose</span></li>
+<li><span class="tex">n!</span><span>factorial: 4! = 4 x 3 x 2 x 1 = 24</span></li>
+<li><span class="tex">A</span><span>an event</span></li>
+<li><span class="tex">B</span><span>another event</span></li>
+<li><span class="tex">p</span><span>the chance of one outcome</span></li>
+<li><span class="tex">i</span><span>a position: 1st, 2nd, 3rd ...</span></li>
+<li><span class="tex">e</span><span>the fixed number 2.718...</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">m</span><span>how many groups</span></li>
+<li><span class="tex">x</span><span>an unknown count</span></li>
+<li><span class="tex">\sum</span><span>add up all the terms that follow</span></li>
+<li><span class="tex">\prod</span><span>multiply all the terms that follow</span></li>
+<li><span class="tex">\cup</span><span>or: at least one happens</span></li>
+<li><span class="tex">C</span><span>a third event</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li></ul></details>
 <h2>The question behind this page</h2>
 <p>Your service assigns each upload a random ID with 32 bits, so there are about 4.3 billion possible IDs. A colleague says collisions are impossible at your scale of 100,000 uploads. Are they right?</p>
 <p>They are not. The chance of at least one collision is about 69%. By the end of this page you can work that out on a whiteboard in one minute.</p>
 <h2>Three rules that everything rests on</h2>
 <p>A <strong>sample space</strong> is the list of everything that could happen. An <strong>event</strong> is any subset of it. Probability assigns each event a number between 0 and 1, and obeys three rules.</p>
 <ol>
-<li><strong>Complement.</strong> <span class="tex">P(\text{not } A) = 1 - P(A)</span>. Use it whenever you see "at least one".</li>
-<li><strong>Addition.</strong> <span class="tex">P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)</span>. The subtraction removes outcomes you counted twice.</li>
-<li><strong>Multiplication.</strong> <span class="tex">P(A \text{ and } B) = P(A)\,P(B \mid A)</span>. If the events are independent, meaning that knowing one tells you nothing about the other, this becomes <span class="tex">P(A)\,P(B)</span>.</li>
+<li><strong>Complement.</strong> <span class="tex" data-s="the probability of not A equals 1 minus the probability of A" data-y="P	the probability of what is in the brackets
+A	an event">P(\text{not } A) = 1 - P(A)</span>. Use it whenever you see "at least one".</li>
+<li><strong>Addition.</strong> <span class="tex" data-s="the probability of A or B equals the probability of A plus the probability of B minus the probability of A and B" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event">P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)</span>. The subtraction removes outcomes you counted twice.</li>
+<li><strong>Multiplication.</strong> <span class="tex" data-s="the probability of A and B equals the probability of A times the probability of B given A" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(A \text{ and } B) = P(A)\,P(B \mid A)</span>. If the events are independent, meaning that knowing one tells you nothing about the other, this becomes <span class="tex" data-s="the probability of A times the probability of B" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event">P(A)\,P(B)</span>.</li>
 </ol>
 <pre data-lang="text" data-file="Example: the three rules on one server fleet"><code>Two independent servers. Each is down 2% of the time.
 
@@ -23,7 +51,11 @@ Now suppose they share a power supply, and P(B down | A down) = 0.5.
 Both down            0.02 x 0.5               = 0.01     25 times worse</code></pre>
 <p>The last line is the point interviewers look for. Multiplying probabilities is only allowed when events are independent, and in production they rarely are.</p>
 <h3>Mutually exclusive is not independent</h3>
-<p><strong>Mutually exclusive</strong> means the events cannot both happen: <span class="tex">P(A \text{ and } B) = 0</span>. <strong>Independent</strong> means <span class="tex">P(A \text{ and } B) = P(A)P(B)</span>. If both have positive probability they cannot be both: when <span class="tex">A</span> happens and rules out <span class="tex">B</span>, it has told you a great deal about <span class="tex">B</span>.</p>
+<p><strong>Mutually exclusive</strong> means the events cannot both happen: <span class="tex" data-s="the probability of A and B equals 0" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event">P(A \text{ and } B) = 0</span>. <strong>Independent</strong> means <span class="tex" data-s="the probability of A and B equals the probability of A times the probability of B" data-y="P	the probability of what is in the brackets
+A	an event
+B	another event">P(A \text{ and } B) = P(A)P(B)</span>. If both have positive probability they cannot be both: when <span class="tex" data-s="A" data-y="A	an event">A</span> happens and rules out <span class="tex" data-s="B" data-y="B	another event">B</span>, it has told you a great deal about <span class="tex" data-s="B" data-y="B	another event">B</span>.</p>
 <h2>Four ways of counting</h2>
 <p>When all outcomes are equally likely, probability is a ratio of counts: favourable outcomes over all outcomes. Two questions decide the formula. Does order matter? Can an item repeat?</p>
 <table class="stack">
@@ -37,13 +69,22 @@ Both down            0.02 x 0.5               = 0.01     25 times worse</code></
 <tbody>
 <tr>
 <td><strong>Repeats allowed</strong></td>
-<td><span class="tex">n^k</span>: PIN codes</td>
-<td><span class="tex">\binom{n+k-1}{k}</span>: scoops of ice cream</td>
+<td><span class="tex" data-s="n to the power k" data-y="n	how many things there are
+k	how many we choose">n^k</span>: PIN codes</td>
+<td><span class="tex" data-s="(n plus k minus 1 choose k)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+n	how many things there are
+k	how many we choose">\binom{n+k-1}{k}</span>: scoops of ice cream</td>
 </tr>
 <tr>
 <td><strong>No repeats</strong></td>
-<td><span class="tex">\frac{n!}{(n-k)!}</span>: podium places</td>
-<td><span class="tex">\binom{n}{k} = \frac{n!}{k!(n-k)!}</span>: committees</td>
+<td><span class="tex" data-s="n factorial divided by ((n minus k) factorial)" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n	how many things there are
+k	how many we choose">\frac{n!}{(n-k)!}</span>: podium places</td>
+<td><span class="tex" data-s="(n choose k) equals n factorial divided by (k factorial times (n minus k) factorial)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+n	how many things there are
+k	how many we choose
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">\binom{n}{k} = \frac{n!}{k!(n-k)!}</span>: committees</td>
 </tr>
 </tbody>
 </table>
@@ -55,18 +96,25 @@ Both down            0.02 x 0.5               = 0.01     25 times worse</code></
 Unordered   C(4,2) / C(52,2)               = 6 / 1326    = 1/221
 Wrong       C(4,2) / (52 x 51)             mixes the two and is off by a factor of 2</code></pre>
 <h3>Stars and bars</h3>
-<p>How many ways can 10 identical credits go to 4 users? Picture 10 stars in a row and 3 bars that cut them into 4 groups. There are 13 positions, and you choose 3 for the bars: <span class="tex">\binom{13}{3} = 286</span>. If every user must get at least one, give one to each first, then distribute the other 6: <span class="tex">\binom{9}{3} = 84</span>.</p>
+<p>How many ways can 10 identical credits go to 4 users? Picture 10 stars in a row and 3 bars that cut them into 4 groups. There are 13 positions, and you choose 3 for the bars: <span class="tex" data-s="(13 choose 3) equals 286" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{13}{3} = 286</span>. If every user must get at least one, give one to each first, then distribute the other 6: <span class="tex" data-s="(9 choose 3) equals 84" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{9}{3} = 84</span>.</p>
 <p>A warning: these 286 splits are <strong>not equally likely</strong> if credits are thrown at random. Counting them is fine, but dividing by 286 to get a probability is a classic error.</p>
 <h2>"At least one" and the birthday problem</h2>
 <p>The birthday problem asks how many people you need before two of them probably share a birthday. The direct count is horrible. The complement is easy.</p>
 <ol class="walk">
-<li><strong>Flip the question.</strong> <span class="tex">P(\text{some match}) = 1 - P(\text{all different})</span>.</li>
+<li><strong>Flip the question.</strong> <span class="tex" data-s="the probability of some match equals 1 minus the probability of all different" data-y="P	the probability of what is in the brackets">P(\text{some match}) = 1 - P(\text{all different})</span>.</li>
 <li><strong>Seat people one at a time.</strong> The second person avoids the first with probability 364/365, the third avoids both with 363/365, and so on.</li>
-<li><strong>Multiply.</strong> <span class="tex">P(\text{all different}) = \prod_{i=0}^{k-1}\left(1 - \frac{i}{365}\right)</span>.</li>
-<li><strong>Approximate.</strong> For small <span class="tex">x</span>, <span class="tex">1 - x \approx e^{-x}</span>, so the product is about <span class="tex">e^{-k(k-1)/2n}</span> for <span class="tex">n</span> days.</li>
-<li><strong>Invert.</strong> Setting this to 1/2 gives <span class="tex">k \approx 1.18\sqrt{n}</span>. For 365 days that is about 23.</li>
+<li><strong>Multiply.</strong> <span class="tex" data-s="the probability of all different equals the product, for i from 0 to k minus 1, of (1 minus i over 365)" data-y="P	the probability of what is in the brackets
+\prod	multiply all the terms that follow
+i	a position: 1st, 2nd, 3rd ...
+k	how many we choose">P(\text{all different}) = \prod_{i=0}^{k-1}\left(1 - \frac{i}{365}\right)</span>.</li>
+<li><strong>Approximate.</strong> For small <span class="tex" data-s="x" data-y="x	an unknown count">x</span>, <span class="tex" data-s="1 minus x is about e to the power minus x" data-y="x	an unknown count
+e	the fixed number 2.718...">1 - x \approx e^{-x}</span>, so the product is about <span class="tex" data-s="e to the power (minus k times (k minus 1) divided by 2 times n)" data-y="e	the fixed number 2.718...
+k	how many we choose
+n	how many things there are">e^{-k(k-1)/2n}</span> for <span class="tex" data-s="n" data-y="n	how many things there are">n</span> days.</li>
+<li><strong>Invert.</strong> Setting this to 1/2 gives <span class="tex" data-s="k is about 1.18 times the square root of n" data-y="k	how many we choose
+n	how many things there are">k \approx 1.18\sqrt{n}</span>. For 365 days that is about 23.</li>
 </ol>
-<p>The reason it feels wrong is that you think about matches with <em>yourself</em>. With 23 people there are <span class="tex">\binom{23}{2} = 253</span> pairs, and any of them can match.</p>
+<p>The reason it feels wrong is that you think about matches with <em>yourself</em>. With 23 people there are <span class="tex" data-s="(23 choose 2) equals 253" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{23}{2} = 253</span> pairs, and any of them can match.</p>
 <p>Now the upload IDs from the top of the page, computed exactly and with the approximation.</p>
 <pre data-lang="python" data-file="birthday.py"><code>import math
 
@@ -90,7 +138,17 @@ IDs for a 50% chance, 32 bits: 77162</code></pre>
 <h2>Inclusion and exclusion</h2>
 <p>For three events, add the singles, subtract the pairs, add back the triple:</p>
 <div class="texd">P(A \cup B \cup C) = P(A)+P(B)+P(C) - P(AB)-P(AC)-P(BC) + P(ABC)</div>
-<p>The famous use is the <strong>matching problem</strong>. <span class="tex">n</span> people drop their hats in a pile and each takes one at random. What is the chance that nobody gets their own? Inclusion-exclusion gives <span class="tex">1 - 1 + \frac{1}{2!} - \frac{1}{3!} + \dots</span>, which approaches <span class="tex">1/e \approx 0.368</span>. It is already 0.367 at <span class="tex">n = 5</span>, and it hardly depends on <span class="tex">n</span> after that.</p>
+<div class="rd">
+<p><b>In words</b> Add the three events. Pairs were counted twice, so subtract them. The middle was then removed completely, so add it back.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">A</span> an event</li>
+<li><span class="tex">\cup</span> or: at least one happens</li>
+<li><span class="tex">B</span> another event</li>
+<li><span class="tex">C</span> a third event</li></ul>
+<p><b>Example</b> 50 + 40 + 30 people, pairs 20, 15 and 10, all three 5: 120 - 45 + 5 = 80 people.</p></div>
+<p>The famous use is the <strong>matching problem</strong>. <span class="tex" data-s="n" data-y="n	how many things there are">n</span> people drop their hats in a pile and each takes one at random. What is the chance that nobody gets their own? Inclusion-exclusion gives <span class="tex" data-s="1 minus 1 plus 1 over 2 factorial minus 1 over 3 factorial plus …" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">1 - 1 + \frac{1}{2!} - \frac{1}{3!} + \dots</span>, which approaches <span class="tex" data-s="1 divided by e is about 0.368" data-y="e	the fixed number 2.718...">1/e \approx 0.368</span>. It is already 0.367 at <span class="tex" data-s="n equals 5" data-y="n	how many things there are">n = 5</span>, and it hardly depends on <span class="tex" data-s="n" data-y="n	how many things there are">n</span> after that.</p>
 <h2>Symmetry: the shortcut that saves minutes</h2>
 <p>If a problem treats positions alike, every position has the same probability.</p>
 <pre data-lang="text" data-file="Examples: answers with no calculation"><code>What is the chance the LAST card in a shuffled deck is an ace?
@@ -113,13 +171,17 @@ As teams:  {Asha, Ravi}            {Asha, Meera}             {Ravi, Meera}      
 
 Each team appears 2 times, once for each order of its 2 people.
 So teams = 6 / 2 = 3.   With groups of 3, each would appear 3 x 2 x 1 = 6 times, so divide by 6.</code></pre>
-<p>That is all <span class="tex">\binom nk</span> is: count with order, then divide by the number of ways to order one group.</p>
+<p>That is all <span class="tex" data-s="(n choose k)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+n	how many things there are
+k	how many we choose">\binom nk</span> is: count with order, then divide by the number of ways to order one group.</p>
 <h3>A longer question, one step at a time</h3>
 <p><strong>A team of 5 is chosen from 7 engineers and 6 analysts. What is the chance that it has exactly 3 engineers?</strong></p>
 <ol class="walk">
-<li><strong>Does order matter?</strong> No, a team is a group. Use <span class="tex">\binom nk</span>.</li>
-<li><strong>Count all teams.</strong> 13 people, choose 5: <span class="tex">\binom{13}{5} = 1287</span>.</li>
-<li><strong>Count the good teams in two independent choices.</strong> 3 engineers from 7: <span class="tex">\binom73 = 35</span>. Then 2 analysts from 6: <span class="tex">\binom62 = 15</span>.</li>
+<li><strong>Does order matter?</strong> No, a team is a group. Use <span class="tex" data-s="(n choose k)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+n	how many things there are
+k	how many we choose">\binom nk</span>.</li>
+<li><strong>Count all teams.</strong> 13 people, choose 5: <span class="tex" data-s="(13 choose 5) equals 1287" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{13}{5} = 1287</span>.</li>
+<li><strong>Count the good teams in two independent choices.</strong> 3 engineers from 7: <span class="tex" data-s="(7 choose 3) equals 35" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom73 = 35</span>. Then 2 analysts from 6: <span class="tex" data-s="(6 choose 2) equals 15" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom62 = 15</span>.</li>
 <li><strong>Multiply the choices.</strong> Every engineer trio can go with every analyst pair: <span class="tex">35 \times 15 = 525</span>.</li>
 <li><strong>Divide.</strong> <span class="tex">525/1287 = 40.8\%</span>.</li>
 <li><strong>Check.</strong> The parts must sum to all 5 people (3 + 2) and to all groups (7 + 6 = 13). They do.</li>
@@ -135,7 +197,8 @@ So teams = 6 / 2 = 3.   With groups of 3, each would appear 3 x 2 x 1 = 6 times,
 Either:     10,000 + 100,000        = 110,000       add, a password has one length only</code></pre>
 <h2>Going deeper</h2>
 <h3>Deriving inclusion-exclusion, and the exact matching answer</h3>
-<p>An outcome that lies in exactly <span class="tex">m</span> of the events is counted <span class="tex">\binom m1 - \binom m2 + \binom m3 - \dots</span> times by the formula. The binomial theorem says <span class="tex">(1-1)^m = 0</span>, so that alternating sum is exactly 1. Every outcome is counted once, which proves the formula for any number of events.</p>
+<p>An outcome that lies in exactly <span class="tex" data-s="m" data-y="m	how many groups">m</span> of the events is counted <span class="tex" data-s="(m choose 1) minus (m choose 2) plus (m choose 3) minus …" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+m	how many groups">\binom m1 - \binom m2 + \binom m3 - \dots</span> times by the formula. The binomial theorem says <span class="tex" data-s="(1 minus 1) to the power m equals 0" data-y="m	how many groups">(1-1)^m = 0</span>, so that alternating sum is exactly 1. Every outcome is counted once, which proves the formula for any number of events.</p>
 <pre data-lang="text" data-file="Example: chance that nobody gets their own hat, 4 people"><code>P(a given person matches)      = 1/4      there are C(4,1) = 4 of these    sum = 1
 P(two given people match)      = 1/12     C(4,2) = 6                       sum = 1/2
 P(three given people match)    = 1/24     C(4,3) = 4                       sum = 1/6
@@ -143,11 +206,25 @@ P(all four match)              = 1/24     1                                sum =
 P(at least one) = 1 - 1/2 + 1/6 - 1/24 = 15/24
 P(none) = 9/24 = 0.375        check: 9 of the 24 orders of 4 items move every item</code></pre>
 <h3>When outcomes are not equally likely: throwing versus splitting</h3>
-<p>Throw 2 distinguishable items at random into 2 boxes. The splits (2,0), (1,1), (0,2) have probabilities 1/4, 1/2, 1/4, not 1/3 each. In general, the chance of a particular split of <span class="tex">n</span> items over boxes with probabilities <span class="tex">p_i</span> is the <strong>multinomial</strong>:</p>
+<p>Throw 2 distinguishable items at random into 2 boxes. The splits (2,0), (1,1), (0,2) have probabilities 1/4, 1/2, 1/4, not 1/3 each. In general, the chance of a particular split of <span class="tex" data-s="n" data-y="n	how many things there are">n</span> items over boxes with probabilities <span class="tex" data-s="p sub i" data-y="p	the chance of one outcome
+i	a position: 1st, 2nd, 3rd ...">p_i</span> is the <strong>multinomial</strong>:</p>
 <div class="texd">P(n_1, \dots, n_k) = \frac{n!}{n_1! \cdots n_k!}\,p_1^{n_1}\cdots p_k^{n_k}</div>
+<div class="rd">
+<p><b>In words</b> The number of orders in which this result can happen, times the chance of any one of those orders.</p>
+<ul>
+<li><span class="tex">P</span> the probability of what is in the brackets</li>
+<li><span class="tex">n</span> how many things there are</li>
+<li><span class="tex">k</span> how many we choose</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li>
+<li><span class="tex">n!</span> factorial: 4! = 4 x 3 x 2 x 1 = 24</li>
+<li><span class="tex">p</span> the chance of one outcome</li></ul>
+<p><b>Example</b> Six rolls, each face exactly once: 720 orders x (1/6)⁶ = 1.5%.</p></div>
 <pre data-lang="text" data-file="Example: load balancing 6 requests over 3 servers at random"><code>Perfect balance (2,2,2):   6!/(2!2!2!) x (1/3)^6 = 90/729 = 12.3%
 So 88% of the time a random balancer is uneven, even for 6 requests.</code></pre>
-<p>This is why real load balancers do not choose purely at random. A small change, picking two servers at random and sending to the less busy one, cuts the worst overload dramatically. For <span class="tex">n</span> requests on <span class="tex">n</span> servers, the fullest server holds about <span class="tex">\ln n/\ln\ln n</span> with one random choice and only about <span class="tex">\ln\ln n/\ln 2</span> with two.</p>
+<p>This is why real load balancers do not choose purely at random. A small change, picking two servers at random and sending to the less busy one, cuts the worst overload dramatically. For <span class="tex" data-s="n" data-y="n	how many things there are">n</span> requests on <span class="tex" data-s="n" data-y="n	how many things there are">n</span> servers, the fullest server holds about <span class="tex" data-s="the natural log of n divided by the natural log of the natural log of n" data-y="\ln	the natural log: which power of e gives this number?
+n	how many things there are">\ln n/\ln\ln n</span> with one random choice and only about <span class="tex" data-s="the natural log of the natural log of n divided by the natural log of 2" data-y="\ln	the natural log: which power of e gives this number?
+n	how many things there are">\ln\ln n/\ln 2</span> with two.</p>
 <pre data-lang="python" data-file="two_choices.py"><code>import numpy as np
 rng = np.random.default_rng(71)
 n = 100_000
@@ -158,30 +235,43 @@ for a, b in rng.integers(0, n, (n, 2)):
 print("fullest of 100,000 servers:  one random choice", one, "  best of two", load.max())</code></pre>
 <pre data-lang="text" data-file="output"><code>fullest of 100,000 servers:  one random choice 8   best of two 3</code></pre>
 <h3>The birthday problem when days are not equal</h3>
-<p>Real birthdays cluster, and real hash keys are skewed. The expected number of matching pairs is <span class="tex">\binom k2 \sum p_i^2</span>, and <span class="tex">\sum p_i^2</span> is smallest when all <span class="tex">p_i</span> are equal. So <strong>any</strong> unevenness makes collisions more likely. The uniform calculation is the best case, never the worst.</p>
+<p>Real birthdays cluster, and real hash keys are skewed. The expected number of matching pairs is <span class="tex" data-s="(k choose 2) times the sum of p sub i squared" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one
+k	how many we choose
+\sum	add up all the terms that follow
+p	the chance of one outcome
+i	a position: 1st, 2nd, 3rd ...">\binom k2 \sum p_i^2</span>, and <span class="tex" data-s="the sum of p sub i squared" data-y="\sum	add up all the terms that follow
+p	the chance of one outcome
+i	a position: 1st, 2nd, 3rd ...">\sum p_i^2</span> is smallest when all <span class="tex" data-s="p sub i" data-y="p	the chance of one outcome
+i	a position: 1st, 2nd, 3rd ...">p_i</span> are equal. So <strong>any</strong> unevenness makes collisions more likely. The uniform calculation is the best case, never the worst.</p>
 <h2>Traps</h2>
 <ul>
 <li><strong>Counting unequal outcomes as equal.</strong> The sum of two dice has 11 possible values, but 7 is six times as likely as 2.</li>
 <li><strong>Assuming independence without saying so.</strong> State the assumption, then ask whether it holds.</li>
-<li><strong>Forgetting "at least" includes more than one.</strong> <span class="tex">P(\text{at least one})</span> is not <span class="tex">n \times p</span>. With 100 tries at 1%, <span class="tex">n p = 1</span> but the true chance is <span class="tex">1 - 0.99^{100} = 63\%</span>.</li>
+<li><strong>Forgetting "at least" includes more than one.</strong> <span class="tex" data-s="the probability of at least one" data-y="P	the probability of what is in the brackets">P(\text{at least one})</span> is not <span class="tex" data-s="n times p" data-y="n	how many things there are
+p	the chance of one outcome">n \times p</span>. With 100 tries at 1%, <span class="tex" data-s="n times p equals 1" data-y="n	how many things there are
+p	the chance of one outcome">n p = 1</span> but the true chance is <span class="tex">1 - 0.99^{100} = 63\%</span>.</li>
 <li><strong>Adding probabilities above 1.</strong> If your sum exceeds 1, the events overlap.</li>
 </ul>
 <h2>Practice</h2>
 <details class="qa" data-topic="Counting" data-level="1"><summary><span>You flip a fair coin 10 times. What is the probability of at least 2 heads?</span></summary>
 <div>
-<p>Use the complement: subtract 0 heads and exactly 1 head. <span class="tex">P = 1 - \frac{1}{1024} - \frac{10}{1024} = \frac{1013}{1024} \approx 0.989</span>.</p></div></details>
+<p>Use the complement: subtract 0 heads and exactly 1 head. <span class="tex" data-s="P equals 1 minus 1 over 1024 minus 10 over 1024 equals 1013 over 1024 is about 0.989" data-y="P	the probability of what is in the brackets">P = 1 - \frac{1}{1024} - \frac{10}{1024} = \frac{1013}{1024} \approx 0.989</span>.</p></div></details>
 <details class="qa" data-topic="Counting" data-level="1"><summary><span>A site has 5 independent features, each 99% reliable. What is the chance they all work? What if a page needs 100 of them?</span></summary>
 <div>
 <p><span class="tex">0.99^5 = 0.951</span>. For 100 features, <span class="tex">0.99^{100} = 0.366</span>. Reliability multiplies, so long chains of "pretty reliable" steps fail often. The same arithmetic explains why a 10-step agent whose steps succeed 95% of the time finishes only <span class="tex">0.95^{10} = 60\%</span> of its runs.</p></div></details>
 <details class="qa" data-topic="Counting" data-level="2"><summary><span>How many people must be in a room before there is a 50% chance that someone shares <em>your</em> birthday?</span></summary>
 <div>
-<p>This is a different question from the birthday problem. Each other person misses your birthday with probability 364/365. Solve <span class="tex">1 - (364/365)^k = 0.5</span>, giving <span class="tex">k = \ln 2 / -\ln(364/365) \approx 253</span>. You need 253 other people, compared with 23 for any pair.</p></div></details>
+<p>This is a different question from the birthday problem. Each other person misses your birthday with probability 364/365. Solve <span class="tex" data-s="1 minus (364 divided by 365) to the power k equals 0.5" data-y="k	how many we choose">1 - (364/365)^k = 0.5</span>, giving <span class="tex" data-s="k equals the natural log of 2 divided by minus the natural log of (364 divided by 365) is about 253" data-y="k	how many we choose
+\ln	the natural log: which power of e gives this number?">k = \ln 2 / -\ln(364/365) \approx 253</span>. You need 253 other people, compared with 23 for any pair.</p></div></details>
 <details class="qa" data-topic="Counting" data-level="2"><summary><span>In a random arrangement of the letters of BANANA, what is the chance that all three As are together?</span></summary>
 <div>
-<p>Distinct arrangements: <span class="tex">\frac{6!}{3!\,2!} = 60</span> (three As, two Ns). Glue the As into one block: arrange AAA, B, N, N in <span class="tex">\frac{4!}{2!} = 12</span> ways. <span class="tex">P = 12/60 = 1/5</span>. Check: choosing which 3 of the 6 positions hold As gives <span class="tex">\binom63 = 20</span> equally likely sets, and 4 of them are consecutive, so <span class="tex">4/20 = 1/5</span>.</p></div></details>
+<p>Distinct arrangements: <span class="tex" data-s="6 factorial divided by (3 factorial times 2 factorial) equals 60" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">\frac{6!}{3!\,2!} = 60</span> (three As, two Ns). Glue the As into one block: arrange AAA, B, N, N in <span class="tex" data-s="4 factorial over 2 factorial equals 12" data-y="n!	factorial: 4! = 4 x 3 x 2 x 1 = 24
+n!	factorial: 4! = 4 x 3 x 2 x 1 = 24">\frac{4!}{2!} = 12</span> ways. <span class="tex" data-s="P equals 12 divided by 60 equals 1 divided by 5" data-y="P	the probability of what is in the brackets">P = 12/60 = 1/5</span>. Check: choosing which 3 of the 6 positions hold As gives <span class="tex" data-s="(6 choose 3) equals 20" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom63 = 20</span> equally likely sets, and 4 of them are consecutive, so <span class="tex">4/20 = 1/5</span>.</p></div></details>
 <details class="qa" data-topic="Counting" data-level="2"><summary><span>You draw 5 cards. What is the probability of a full house (three of one rank, two of another)?</span></summary>
 <div>
-<p>Pick the rank of the triple (13), its suits <span class="tex">\binom43 = 4</span>, the rank of the pair (12), its suits <span class="tex">\binom42 = 6</span>. That is <span class="tex">13 \cdot 4 \cdot 12 \cdot 6 = 3744</span> hands out of <span class="tex">\binom{52}{5} = 2{,}598{,}960</span>, or 0.144%. The ranks use <span class="tex">13 \times 12</span>, not <span class="tex">\binom{13}{2}</span>, because the triple and the pair play different roles.</p></div></details>
+<p>Pick the rank of the triple (13), its suits <span class="tex" data-s="(4 choose 3) equals 4" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom43 = 4</span>, the rank of the pair (12), its suits <span class="tex" data-s="(4 choose 2) equals 6" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom42 = 6</span>. That is <span class="tex">13 \cdot 4 \cdot 12 \cdot 6 = 3744</span> hands out of <span class="tex" data-s="(52 choose 5) equals 2,598,960" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{52}{5} = 2{,}598{,}960</span>, or 0.144%. The ranks use <span class="tex">13 \times 12</span>, not <span class="tex" data-s="(13 choose 2)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{13}{2}</span>, because the triple and the pair play different roles.</p></div></details>
 <details class="qa" data-topic="Counting" data-level="3"><summary><span>100 people board a plane with 100 seats. The first lost their boarding pass and sits at random. Everyone after takes their own seat, or a random free one if it is taken. What is the chance the last person gets their own seat?</span></summary>
 <div>
 <p>1/2. Follow what happens to seat 1 (the first person's) and seat 100. Whenever a displaced passenger chooses at random, seats 1 and 100 are both still free until one of them is chosen. The chain ends when seat 1 is taken (everyone later is fine) or seat 100 is taken (the last person is displaced). By symmetry these are equally likely at every random choice. No middle seat can be left for the last person, because its owner would have taken it.</p></div></details>
@@ -189,7 +279,7 @@ print("fullest of 100,000 servers:  one random choice", one, "  best of two", lo
 <ul>
 <li>"At least one" means use the complement.</li>
 <li>Order and repetition pick the counting formula. Be consistent between numerator and denominator.</li>
-<li>Collisions appear at about <span class="tex">\sqrt{n}</span> items, because pairs grow as the square.</li>
+<li>Collisions appear at about <span class="tex" data-s="the square root of n" data-y="n	how many things there are">\sqrt{n}</span> items, because pairs grow as the square.</li>
 <li>Look for symmetry before you calculate.</li>
 <li>Independence is an assumption. Say it out loud.</li>
 </ul></div>
