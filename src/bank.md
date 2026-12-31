@@ -1,4 +1,4 @@
-eb: Interviews · 4 of 5
+eb: Interviews · 3 of 4
 title: Question bank
 lead: Every practice question on this site in one place, plus more that appear only here. Filter by topic and level, answer aloud, then open the answer. Level 1 is a phone screen, level 2 an onsite, level 3 a senior or quant round.
 meta: Filter by topic, level or words

@@ -12,7 +12,8 @@ Probability and statistics from first principles to senior interview level, with
 | Probability | Counting, Bayes, expectation, distributions, limit theorems, random processes, puzzles |
 | Statistics | Sampling, estimation, intervals, testing, ANOVA, Bayesian inference, several variables at once, regression, count models, time series |
 | Applied | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation |
-| Interviews | Scenarios, mock interviews, betting games, a 226-question bank, a timed drill |
+| Trading firms | Mental maths trainer, betting and market-making games, game theory, options, linear algebra, stochastic calculus, signals and backtests, coding, 40 hard problems, mocks |
+| Interviews | Scenarios, mock interviews, a 322-question bank, a timed drill |
 | Practice | Study plans, formula sheet, glossary |
 
 ## Where to start

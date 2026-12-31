@@ -101,6 +101,22 @@ meta: One page
 | Chain of steps | $p^k$ |
 | Kelly | $p - \frac{1-p}{b}$ |
 
+## Trading
+
+| Quantity | Formula |
+|---|---|
+| Put-call parity | $C - P = S - Ke^{-rT}$ |
+| Call at the money, no interest | $0.4\,S\,\sigma\sqrt T$ |
+| One-day volatility | yearly ÷ 16 |
+| Sharpe from daily returns | $16 \times \frac{\text{mean}}{\text{sd}}$ |
+| Error of a Sharpe ratio | $1/\sqrt{\text{years}}$ |
+| Quality of many bets | $IC \times \sqrt{\text{independent bets}}$ |
+| Best weights | $w \propto \Sigma^{-1}\mu$ |
+| Fair walk, $+a$ before $-b$ | chance $\frac{b}{a+b}$, average time $ab$ |
+| Highest point of a path | $P(\max \ge a) = 2P(W_t \ge a)$ |
+| First-price auction | bid $\frac{n-1}{n}$ of your value |
+| Bluffs, as a share of bets | $\frac{B}{P + 2B}$ |
+
 ## Quick mental checks
 
 - $1/\sqrt n$ is the margin of a poll near 50%.

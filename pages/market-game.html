@@ -1,0 +1,212 @@
+<header class="ph">
+<div class="eb">Trading firms · 4 of 12</div><h1>Playing the market-making game</h1>
+<p class="lead">The best-known round at trading firms: you quote prices on something hidden, and an experienced trader attacks them. Learn a routine for each turn, see full games written out, and then play against a computer.</p>
+<div class="meta"><span>1 runnable program</span><span>Playable game</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">q</span><span>the chance that a trader knows something</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li></ul></details>
+<h2>The question behind this page</h2>
+<p>You know that a market is a bid and an ask, from <a href="#quant-games">Betting games</a>. Now the game lasts fifteen minutes. Cards are turned over, you already own four contracts, and the trader has just bought from you for the third time. What do you say in the next five seconds?</p>
+<p>You need a routine, because there is no time to invent one.</p>
+<h2>The routine for every turn</h2>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 685 55" style="width:685px" role="img" aria-label="Say each step aloud. The trader scores your reasoning as well as your prices. Click a box."><defs><marker id="mkmarketgame1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M129.8 27.5H148.8" marker-end="url(#mkmarketgame1)"/><path class="ed" d="M266.8 27.5H285.8" marker-end="url(#mkmarketgame1)"/><path class="ed" d="M410.9 27.5H429.9" marker-end="url(#mkmarketgame1)"/><path class="ed" d="M546.7 27.5H565.7" marker-end="url(#mkmarketgame1)"/><g class="nd n-b" data-t="1. Fair value" data-d="Add what is visible to the average of what is hidden."><rect x="2.0" y="2.0" width="125.8" height="51.0" rx="9"/><text class="nt" x="64.9" y="24.0" text-anchor="middle">1. Fair value</text><text class="ns" x="64.9" y="39.0" text-anchor="middle">known + average</text></g><g class="nd n-b" data-t="2. Adjust" data-d="If they bought, raise it. If they sold, lower it. More if they seem to know something."><rect x="151.8" y="2.0" width="113.0" height="51.0" rx="9"/><text class="nt" x="208.3" y="24.0" text-anchor="middle">2. Adjust</text><text class="ns" x="208.3" y="39.0" text-anchor="middle">for their trades</text></g><g class="nd n-a" data-t="3. Lean" data-d="If you own too much, lower both prices a little, so that people buy from you."><rect x="288.8" y="2.0" width="120.1" height="51.0" rx="9"/><text class="nt" x="348.8" y="24.0" text-anchor="middle">3. Lean</text><text class="ns" x="348.8" y="39.0" text-anchor="middle">for your position</text></g><g class="nd n-a" data-t="4. Width" data-d="Wide when a lot is hidden. Narrow when almost everything is known."><rect x="432.9" y="2.0" width="111.8" height="51.0" rx="9"/><text class="nt" x="488.8" y="24.0" text-anchor="middle">4. Width</text><text class="ns" x="488.8" y="39.0" text-anchor="middle">for uncertainty</text></g><g class="nd n-t" data-t="5. Say it" data-d="&quot;16 at 18, two up.&quot; Then your position: &quot;I&#x27;m long one.&quot;"><rect x="568.7" y="2.0" width="114.8" height="51.0" rx="9"/><text class="nt" x="626.1" y="24.0" text-anchor="middle">5. Say it</text><text class="ns" x="626.1" y="39.0" text-anchor="middle">bid at ask, size</text></g></svg></div><figcaption>Say each step aloud. The trader scores your reasoning as well as your prices. Click a box.</figcaption></figure>
+<pre data-lang="text" data-file="One turn, spoken"><code>"Three dice are still hidden, so 10.5, plus the 9 showing: fair is 19.5.
+ You bought last time, so I'll call it 19.8.
+ I'm short one, so I'd rather buy: move up a little more, 20.
+ Three dice have a spread of about 3, so I'll be two wide.
+ 19 at 21, one up. I'm short one at 18.5."</code></pre>
+<h2>Play it</h2>
+<p>Five dice are hidden. The contract pays their sum. Every two rounds, one die is turned over. In each round you quote a bid and an ask, and a computer trader decides. Some traders have secretly seen two of the dice. Others are guessing.</p>
+<div class="w"><header>Game · Make a market on five dice<small>eight rounds</small></header>
+<div class="wb" id="mmSim"></div></div>
+<p><strong>What to try.</strong> First, quote the same prices whatever happens, and see how the informed traders empty your pocket. Then move by about 0.5 after each trade. Then compare very wide with very narrow quotes. Play at least ten games before you judge a style, because luck is large in a single game.</p>
+<p>A program played thousands of these games with fixed rules. Use its results as your target:</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Style</th>
+<th>Average result</th>
+<th>Typical swing</th>
+<th>Games won</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follows the dice, but ignores trades and position. 3 wide</td>
+<td>about 0</td>
+<td>7.8</td>
+<td>57%</td>
+</tr>
+<tr>
+<td>Moves 0.5 after each trade, leans 0.25 for each contract. 3 wide</td>
+<td>+1.9</td>
+<td>4.4</td>
+<td>68%</td>
+</tr>
+<tr>
+<td>Moves 1 after each trade, leans 0.25. 4 wide</td>
+<td>+2.2</td>
+<td>3.3</td>
+<td>64%</td>
+</tr>
+</tbody>
+</table>
+<p>Reacting to trades makes the difference between nothing and a steady profit, and it cuts the swings by about half.</p>
+<h2>How wide?</h2>
+<p>Too narrow, and informed traders take your money. Too wide, and nobody trades. Between them is a best width.</p>
+<pre data-lang="python" data-file="spread.py"><code>import numpy as np
+rng = np.random.default_rng(191); n = 400_000
+dice = rng.integers(1, 7, (n, 5)); true = dice.sum(1)
+for share in (0.2, 0.6):
+    informed = rng.random(n) &lt; share
+    # an informed trader has seen two dice; the others have a noisy opinion around the fair value
+    view = np.where(informed, dice[:, :2].sum(1) + 10.5, 17.5 + rng.normal(0, 2.0, n))
+    print(f"\n{share:.0%} of traders are informed")
+    print("half-width   trades   profit per trade   profit per 100 visitors")
+    for h in (0.5, 1, 1.5, 2, 3, 4):
+        buy, sell = view &gt; 17.5 + h, view &lt; 17.5 - h
+        pnl = np.where(buy, 17.5 + h - true, 0) + np.where(sell, true - (17.5 - h), 0)
+        print(f"{h:7.1f} {np.mean(buy | sell):11.0%} {pnl.sum() / (buy | sell).sum():14.2f} {100 * pnl.mean():20.0f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>
+20% of traders are informed
+half-width   trades   profit per trade   profit per 100 visitors
+    0.5         81%           0.01                    1
+    1.0         61%           0.44                   27
+    1.5         47%           0.78                   37
+    2.0         32%           1.22                   39
+    3.0         14%           1.98                   28
+    4.0          5%           2.82                   14
+
+60% of traders are informed
+half-width   trades   profit per trade   profit per 100 visitors
+    0.5         82%          -0.93                  -76
+    1.0         58%          -0.73                  -42
+    1.5         51%          -0.45                  -23
+    2.0         33%          -0.24                   -8
+    3.0         15%           0.19                    3
+    4.0          5%           0.73                    4</code></pre>
+<p>Two lessons. With few informed traders there is a best width, about 2, and it is neither the narrowest nor the widest. With many informed traders, almost every width loses money: only a very wide quote earns a little, and then hardly anyone trades. That is why real spreads jump before news.</p>
+<div class="note"><h4>In the interview you may be told how wide to be</h4>
+<p>"Make it one wide." Then the only thing left is where to put the middle. Lean harder: move after every trade, and use your position.</p></div>
+<h2>How far should you move after a trade?</h2>
+<p>Think of two people who might have traded. One guesses. One knows something. Mix the two.</p>
+<pre data-lang="text" data-file="Two dice. You quote 6.5 at 7.5, and they buy."><code>If they were guessing        a purchase says nothing                   fair stays      7.0
+If they saw one die          they bought because 3.5 + die &gt; 7.5,
+                             so the die is 5 or 6: 3.5 + 5.5           fair is         9.0
+You think 30% are informed. The informed buy 1/3 of the time, the guessers 1/2.
+Chance that this buyer was informed = 0.3 x 1/3 / (0.3 x 1/3 + 0.7 x 1/2) = 0.10/0.45 = 22%
+New fair value = 0.78 x 7.0 + 0.22 x 9.0                                               7.4</code></pre>
+<p><strong>A rule for the table:</strong> move by about half of your half-width after one trade. Move by a full half-width after a second trade on the same side. After a third, assume that they know, and ask yourself what they could have seen.</p>
+<h2>Leaning with your position</h2>
+<p>You are long three contracts. If the hidden value turns out low, you lose three times. So make it more attractive to buy from you than to sell to you.</p>
+<pre data-lang="text" data-file="Fair value 18, usual quote 17 at 19"><code>Position       Lean                         Quote
+flat           none                         17 at 19
+long 3         -0.25 for each contract      16.25 at 18.25
+short 2        +0.25 for each contract      17.5 at 19.5</code></pre>
+<p>You give up a little average profit to carry less risk. How much depends on how much you can afford to lose. In a game with 100 chips, be careful when one bad result could cost 20.</p>
+<h2>A full game, written out</h2>
+<p>The contract pays the sum of three cards, each worth 1 to 13. The average is <span class="tex">3 \times 7 = 21</span>.</p>
+<div class="dlg">
+<p><strong>Trader:</strong> Make me a market, four wide.</p>
+<p><strong>You:</strong> Each card averages 7, so fair is 21. I'll say 19 at 23, one up.</p>
+<p><strong>Trader:</strong> I buy at 23.</p>
+<p><strong>You:</strong> I'm short one at 23. You may have seen a high card, so I'll raise my fair value to 22. And I'm short, so I'd like to buy: 20.5 at 24.5.</p>
+<p><strong>Trader:</strong> I buy again.</p>
+<p><strong>You:</strong> Two buys. Now I think you've seen something. If one card were a king, fair would be 13 + 14 = 27. I'll go halfway, to 24.5, and lean up: 23 at 27. I'm short two, at an average of 23.75.</p>
+<p><strong>Trader:</strong> The first card is a 5.</p>
+<p><strong>You:</strong> That lowers it. The other two average 14, so 19 from what I can see. But you bought twice at 23 and above, so you've probably seen a high card among the other two. If one is around 11: 5 + 11 + 7 = 23. I'll say 21 at 25.</p>
+<p><strong>Trader:</strong> I sell at 21.</p>
+<p><strong>You:</strong> Interesting. You bought at 24.5 and sold at 21, so you've locked in a loss of 3.5 on that pair. Perhaps the 5 changed your mind too, which would mean that you had not seen it. I'm now short one. My average sale is 23.75, and I bought one back at 21.</p>
+<p><strong>Trader:</strong> The second card is a 9.</p>
+<p><strong>You:</strong> 14 showing, and one card averaging 7, so 21. Only one card is hidden, with a spread of about 4. I'll stay at 19 at 23.</p></div>
+<p><strong>What was scored?</strong> Prices moved after every event. The position was said aloud. The candidate asked <em>why</em> the trader acted. And the last quote went back to the arithmetic when the facts became clear.</p>
+<h2>When they set a trap</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Trap</th>
+<th>What it looks like</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Free money</strong></td>
+<td>They offer to sell at 20, and your fair value is 21</td>
+<td>Buy, and then ask why they offered. Update</td>
+</tr>
+<tr>
+<td><strong>Your prices cross theirs</strong></td>
+<td>You bid 22, and someone else offers 21</td>
+<td>Buy their 21 first. Never quote through a better price</td>
+</tr>
+<tr>
+<td><strong>Correlated contracts</strong></td>
+<td>Markets on the sum of two dice, and on the first die</td>
+<td>Keep them consistent: the sum is the first die plus 3.5</td>
+</tr>
+<tr>
+<td><strong>Pressure</strong></td>
+<td>"Are you sure? Everybody else said 25."</td>
+<td>"What do they know that I don't? If nothing, I stay at 21."</td>
+</tr>
+<tr>
+<td><strong>Too tight</strong></td>
+<td>"Make it 0.2 wide on the population of Peru."</td>
+<td>Say that it is uncomfortable, quote, and move fast after a trade</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Free money across two markets"><code>Market A:  sum of two dice           7.6 at 8.0
+Market B:  sum of the SAME two dice  6.9 at 7.4
+Buy in B at 7.4, sell in A at 7.6:   +0.2, whatever the dice show</code></pre>
+<p>Recent online tests include a section where you scan order books for exactly this<span class="cite" data-r="1"></span>. Look for one bid that is higher than another ask.</p>
+<div class="say"><h4>Say it in the interview: when you are losing</h4>
+<p>"I'm down six. I sold three times below what you were willing to pay, so I moved too slowly. My fair value is now 24, and I'm short three. I'd pay a little over fair to buy one back, because another high card would hurt me. 24 at 26." That is worth more than a lucky profit. It shows that you can lose and still think.</p></div>
+<h2>Traps</h2>
+<ul>
+<li><strong>Silence.</strong> The game is scored on reasoning. Speak while you calculate.</li>
+<li><strong>Moving the wrong way.</strong> They <em>buy</em>, so you go <em>up</em>. Practise until it is a reflex.</li>
+<li><strong>Forgetting the visible cards.</strong> Recompute from the start each time something is shown.</li>
+<li><strong>Defending an old price.</strong> The last trade is history. Only the next one matters.</li>
+<li><strong>Playing to get even.</strong> After a loss, use the same sizes and the same routine.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Market making" data-level="1"><summary><span>You quote 10 at 12 and get hit on both sides: one person buys and another sells. What happened?</span></summary>
+<div>
+<p>You sold at 12 and bought at 10, so you made 2 and have no position. That is the business: earn the spread, carry little risk.</p></div></details>
+<details class="qa" data-topic="Market making" data-level="1"><summary><span>Make a market on the number of heads in 10 coin flips. Then I tell you that the first 4 were all heads.</span></summary>
+<div>
+<p>Before: fair is 5, with a spread of 1.6, so perhaps 4.5 at 5.5. After: 4 plus half of 6 is 7. The remaining spread is <span class="tex">\sqrt{6}/2 = 1.2</span>, so 6.6 at 7.4 is reasonable.</p></div></details>
+<details class="qa" data-topic="Market making" data-level="2"><summary><span>You think fair is 50. I offer to buy or sell at 52, my choice of side for you: you may trade once. What do you do, and how much?</span></summary>
+<div>
+<p>Sell at 52: 2 of edge. How much depends on your uncertainty. If your value has a spread of 2, that is a strong bet. If it is a wild guess with a spread of 20, a small one. Then think about why I am at 52. If I probably know more than you, the edge may be an illusion.</p></div></details>
+<details class="qa" data-topic="Market making" data-level="2"><summary><span>I roll a die and look at it. You must quote a two-wide market, and I trade with you once if I like. Which middle is best for you?</span></summary>
+<div>
+<p>I buy if the die is above your ask, and sell if it is below your bid. Take 2.5 at 4.5. I buy on 5 and 6 (you lose 0.5 and 1.5) and sell on 1 and 2 (you lose 1.5 and 0.5). The average loss is <span class="tex">4/6 = 0.67</span>. By symmetry the middle of 3.5 is the best choice, and you still lose: the other side knows everything. Say so. "I would want to be five wide, or not to play."</p></div></details>
+<details class="qa" data-topic="Market making" data-level="3"><summary><span>Traders are informed with chance <span class="tex" data-s="q" data-y="q	the chance that a trader knows something">q</span>. The value is 0 or 100, equally likely. The informed know which. The others buy or sell at random. What bid and ask give zero average profit?</span></summary>
+<div>
+<p>The ask is the average value given that someone buys. <span class="tex" data-s="the probability of buy given 100 equals q plus (1 minus q) divided by 2 equals (1 plus q) divided by 2" data-y="P	the probability of what is in the brackets
+\mid	&quot;given&quot;: only look at cases where the right side is true
+q	the chance that a trader knows something">P(\text{buy}\mid 100) = q + \frac{1-q}{2} = \frac{1+q}{2}</span>, and <span class="tex" data-s="the probability of buy given 0 equals (1 minus q) divided by 2" data-y="P	the probability of what is in the brackets
+\mid	&quot;given&quot;: only look at cases where the right side is true
+q	the chance that a trader knows something">P(\text{buy}\mid 0) = \frac{1-q}{2}</span>. So the ask is <span class="tex" data-s="100 times (1 plus q) divided by 2 equals 50 times (1 plus q)" data-y="q	the chance that a trader knows something">100 \times \frac{1+q}{2} = 50(1+q)</span>, and by symmetry the bid is <span class="tex" data-s="50 times (1 minus q)" data-y="q	the chance that a trader knows something">50(1-q)</span>. The spread is <span class="tex" data-s="100 times q" data-y="q	the chance that a trader knows something">100q</span>: it exists only because of informed traders. This is the Glosten-Milgrom model.</p></div></details>
+<details class="qa" data-topic="Market making" data-level="3"><summary><span>You may quote as wide as you like, but your rival quotes too, and people trade at the best price. What changes?</span></summary>
+<div>
+<p>Competition pushes the spread down to the level where the average profit is zero, which is the cost of trading with informed people plus your costs. If you quote wider, you get no trades. If you quote tighter, you get all the informed ones too. So a new market maker who suddenly trades a lot should ask what is wrong with the price.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Five steps each turn: fair, adjust, lean, width, say it.</li>
+<li>A trade is information. Same side twice: move more.</li>
+<li>Lean against your position. Say your position aloud.</li>
+<li>There is a best width, and it grows with the share of informed traders.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>QuantVault. <a href="https://quantvault.org/optiver-online-assessment.html">Optiver online assessment</a>. Mentions a 2026 module where candidates look for arbitrage across 20 order books in 8 minutes.</li>
+<li>techinterview.org. <a href="https://www.techinterview.org/post/3233476019/optiver-trading-game-rounds/">Optiver trading game rounds</a>. Says that interviewers judge three things: a middle that you can defend, a width that fits your uncertainty, and the right reaction when somebody trades.</li>
+<li>Jane Street. <a href="https://www.janestreet.com/probability-markets/">Probability and markets</a>. The firm's guide to probability, expected value and making markets.</li>
+</ol>

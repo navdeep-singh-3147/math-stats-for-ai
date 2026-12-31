@@ -1,0 +1,237 @@
+<header class="ph">
+<div class="eb">Trading firms · 11 of 12</div><h1>Forty hard problems, solved</h1>
+<p class="lead">Problems in the style of trading interviews, grouped by the idea that opens them. Try each for five minutes with a rough answer first. Every numerical answer here was checked by a program.</p>
+<div class="meta"><span>40 problems</span><span>1 runnable program</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">n</span><span>a number of steps, people or flips</span></li>
+<li><span class="tex">X</span><span>a random value</span></li>
+<li><span class="tex">Y</span><span>another random value</span></li>
+<li><span class="tex">Z</span><span>a third random value</span></li>
+<li><span class="tex">P</span><span>the probability of what is in the brackets</span></li>
+<li><span class="tex">p</span><span>a chance</span></li>
+<li><span class="tex">\ell</span><span>length of the longer piece</span></li>
+<li><span class="tex">\tbinom{n}{k}</span><span>"choose": how many ways to pick the lower number from the upper one</span></li>
+<li><span class="tex">E</span><span>the long-run average (expected value) of what is in the brackets</span></li>
+<li><span class="tex">S</span><span>the money collected so far</span></li>
+<li><span class="tex">z</span><span>one value of Z</span></li>
+<li><span class="tex">d</span><span>the chance of dying out</span></li>
+<li><span class="tex">t</span><span>a distance</span></li>
+<li><span class="tex">r</span><span>number of red cards, or a chance we solve for</span></li>
+<li><span class="tex">R</span><span>number of red balls</span></li>
+<li><span class="tex">\textstyle\int</span><span>the area under the curve; a sum of very thin slices</span></li>
+<li><span class="tex">\mid</span><span>"given": only look at cases where the right side is true</span></li>
+<li><span class="tex">\sigma</span><span>standard deviation</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li>
+<li><span class="tex">\pi</span><span>3.14159..., the circle number</span></li>
+<li><span class="tex">b</span><span>number of black cards</span></li>
+<li><span class="tex">N</span><span>how many dice are thrown</span></li>
+<li><span class="tex">\mu</span><span>average of one die</span></li></ul></details>
+<h2>How to use this page</h2>
+<p>Do five a day, aloud, with a clock. Before you calculate, say a rough answer. After you open the solution, write one line: <em>what should have told me to use this idea?</em> That line is what you keep.</p>
+<p>If you want easier ones first, do <a href="#puzzles">Classic puzzles</a>.</p>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 655 55" style="width:655px" role="img" aria-label="What to try, when you do not know where to start. Click a box."><defs><marker id="mkquanthard1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M123.9 27.5H142.9" marker-end="url(#mkquanthard1)"/><path class="ed" d="M264.4 27.5H283.4" marker-end="url(#mkquanthard1)"/><path class="ed" d="M387.8 27.5H406.8" marker-end="url(#mkquanthard1)"/><path class="ed" d="M529.5 27.5H548.5" marker-end="url(#mkquanthard1)"/><g class="nd n-b" data-t="Count things" data-d="Indicators: ask for the chance of each small thing, and add."><rect x="2.0" y="2.0" width="119.9" height="51.0" rx="9"/><text class="nt" x="61.9" y="24.0" text-anchor="middle">Count things</text><text class="ns" x="61.9" y="39.0" text-anchor="middle">an average?</text></g><g class="nd n-b" data-t="Symmetry" data-d="If nobody is special, the chances are equal."><rect x="145.9" y="2.0" width="116.6" height="51.0" rx="9"/><text class="nt" x="204.1" y="24.0" text-anchor="middle">Symmetry</text><text class="ns" x="204.1" y="39.0" text-anchor="middle">who is special?</text></g><g class="nd n-a" data-t="First step" data-d="Write the value now in terms of the value after one step."><rect x="286.4" y="2.0" width="99.4" height="51.0" rx="9"/><text class="nt" x="336.1" y="24.0" text-anchor="middle">First step</text><text class="ns" x="336.1" y="39.0" text-anchor="middle">a process?</text></g><g class="nd n-a" data-t="Fair game" data-d="Find something whose average does not change."><rect x="409.8" y="2.0" width="117.8" height="51.0" rx="9"/><text class="nt" x="468.7" y="24.0" text-anchor="middle">Fair game</text><text class="ns" x="468.7" y="39.0" text-anchor="middle">walk, stopping?</text></g><g class="nd n-t" data-t="Draw it" data-d="Turn the question into an area."><rect x="551.5" y="2.0" width="101.7" height="51.0" rx="9"/><text class="nt" x="602.4" y="24.0" text-anchor="middle">Draw it</text><text class="ns" x="602.4" y="39.0" text-anchor="middle">continuous?</text></g></svg></div><figcaption>What to try, when you do not know where to start. Click a box.</figcaption></figure>
+<h2>Group 1: indicators and symmetry</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>1. A deck is shuffled. How many pairs of neighbouring cards are both red, on average?</span></summary>
+<div>
+<p>There are 51 neighbouring pairs. Each is red-red with chance <span class="tex">\frac{26}{52} \times \frac{25}{51}</span>. So <span class="tex">51 \times \frac12 \times \frac{25}{51} = 12.5</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>2. How many runs of one colour are there in a shuffled deck, on average? (RRBBBR has 3 runs.)</span></summary>
+<div>
+<p>One for the first card, plus one each time the colour changes. A change happens with chance <span class="tex">26/51</span> at each of 51 places: <span class="tex">1 + 26 = 27</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>3. You turn over cards until you have seen all four aces. How many cards, on average?</span></summary>
+<div>
+<p>The four aces cut the other 48 cards into 5 groups of equal average size, <span class="tex">48/5 = 9.6</span>. The last ace comes after four groups and four aces: <span class="tex">4 \times 9.6 + 4 = 42.4</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>4. A bag has 3 red and 2 blue balls. You draw until only one colour is left. How many balls are left, on average? What colour are they, most likely?</span></summary>
+<div>
+<p>A red ball is left at the end if it comes after both blue ones: chance <span class="tex">1/3</span> for each, so 1 red on average. A blue one must come after all three red: <span class="tex">1/4</span> each, so 0.5. In total 1.5. The last ball of the full order is red with chance <span class="tex">3/5</span>, so the rest are red with chance 60%.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>5. I roll three dice one after another. What is the chance that each is larger than the one before?</span></summary>
+<div>
+<p>Choose 3 different faces: <span class="tex" data-s="(6 choose 3) equals 20" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom63 = 20</span> ways, and only one order works. <span class="tex">20/216 = 5/54 = 9.3\%</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>6. Six letters are put into six envelopes at random. What is the chance that exactly one is right?</span></summary>
+<div>
+<p>Choose the right one (6 ways), and the other five must all be wrong (44 ways): <span class="tex">264/720 = 36.7\%</span>. It is almost the same as the chance of none right, 36.8%.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>7. You keep rolling a die and adding up. How many rolls until the total is divisible by 6, on average?</span></summary>
+<div>
+<ol start="6">
+<li>Whatever the total is now, exactly one of the six faces makes it divisible. So each roll succeeds with chance <span class="tex">1/6</span>, independent of the past.</li>
+</ol></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>8. Eight people sit at a round table. What is the chance that two particular people are not neighbours?</span></summary>
+<div>
+<p>Fix the first. The second has 7 free seats, of which 2 are next to the first. <span class="tex">5/7</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>9. Three independent standard normals <span class="tex" data-s="X, Y, Z" data-y="X	a random value
+Y	another random value
+Z	a third random value">X, Y, Z</span>. Given that <span class="tex" data-s="X" data-y="X	a random value">X</span> is positive, what is the chance that it is the largest?</span></summary>
+<div>
+<p><span class="tex" data-s="the probability of X largest equals 1 divided by 3" data-y="P	the probability of what is in the brackets
+X	a random value">P(X \text{ largest}) = 1/3</span>. <span class="tex" data-s="X" data-y="X	a random value">X</span> is largest and negative only if all three are negative and <span class="tex" data-s="X" data-y="X	a random value">X</span> is the largest of them: <span class="tex">\frac18 \times \frac13 = \frac1{24}</span>. So <span class="tex">\frac{1/3 - 1/24}{1/2} = \frac{7}{12}</span>.</p></div></details>
+<h2>Group 2: Bayes</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>10. One of 1,000 coins has two heads. You pick one at random and flip 10 heads in a row. What is the chance that the next flip is heads?</span></summary>
+<div>
+<p>Odds for the special coin: <span class="tex">1 \times 1024</span> to <span class="tex">999</span>, so 50.6%. Next heads: <span class="tex">0.506 + 0.494 \times 0.5 = 75.3\%</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>11. An urn has 100 balls. The number of red ones is equally likely to be 0, 1, ..., 100. You draw a red ball and keep it. What is the chance that the next is red?</span></summary>
+<div>
+<p><span class="tex">2/3</span>. If the share <span class="tex" data-s="p" data-y="p	a chance">p</span> of red balls were any number from 0 to 1, equally likely, then <span class="tex" data-s="the probability of red equals the average of p equals one half" data-y="P	the probability of what is in the brackets
+E	the long-run average (expected value) of what is in the brackets
+p	a chance">P(\text{red}) = E[p] = \frac12</span> and <span class="tex" data-s="the probability of both red equals the average of p squared equals one third" data-y="P	the probability of what is in the brackets
+E	the long-run average (expected value) of what is in the brackets
+p	a chance">P(\text{both red}) = E[p^2] = \frac13</span>, so the answer would be <span class="tex">\frac13 \div \frac12 = \frac23</span>. With 100 balls it is exactly the same: <span class="tex" data-s="the average of R equals 50" data-y="E	the long-run average (expected value) of what is in the brackets
+R	number of red balls">E[R] = 50</span> gives <span class="tex" data-s="the probability of red equals one half" data-y="P	the probability of what is in the brackets">P(\text{red}) = \frac12</span>, and <span class="tex" data-s="(the average of R times (R minus 1)) divided by (100 times 99) equals one third" data-y="E	the long-run average (expected value) of what is in the brackets
+R	number of red balls">E[R(R-1)]/(100 \times 99) = \frac13</span>. The first red ball has raised your estimate from one half to two thirds.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>12. A coin has an unknown bias, uniform from 0 to 1. You see 3 heads in 4 flips. Fair price of a ₹1 bet on heads?</span></summary>
+<div>
+<p>Beta(4, 2), with average <span class="tex">4/6</span>: ₹0.67. The rule is (heads + 1) / (flips + 2).</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>13. I roll two dice and tell you truthfully: "at least one is a six". What is the chance that the sum is 10 or more?</span></summary>
+<div>
+<p>11 outcomes have a six. With a six and the other 4, 5 or 6: (6,4), (4,6), (6,5), (5,6), (6,6) make 5. So <span class="tex">5/11</span>. If I had looked only at the first die and said "it is a six", the answer would be <span class="tex">3/6</span>. How I learned it matters.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>14. A test finds a bug with chance 1/2, if there is one. Before testing, you think there is a bug with chance 80%. How many clean tests until you are 95% sure that there is none?</span></summary>
+<div>
+<p>Odds of a bug are 4 to 1. Each clean test halves them. You need odds below 1 to 19: <span class="tex" data-s="4 times 2 to the power minus n is at most 1 over 19" data-y="n	a number of steps, people or flips">4 \times 2^{-n} \le \frac1{19}</span>, so <span class="tex" data-s="2 to the power n is at least 76" data-y="n	a number of steps, people or flips">2^n \ge 76</span> and <span class="tex" data-s="n equals 7" data-y="n	a number of steps, people or flips">n = 7</span>.</p></div></details>
+<h2>Group 3: areas</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>15. Two people come to a café at random times between 12 and 1, and each waits 15 minutes. What is the chance that they meet?</span></summary>
+<div>
+<p>Draw a square with their arrival times. They miss each other in two corner triangles with side <span class="tex">3/4</span>: together <span class="tex">9/16</span>. They meet with chance <span class="tex">7/16 = 44\%</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>16. <span class="tex" data-s="X, Y, Z" data-y="X	a random value
+Y	another random value
+Z	a third random value">X, Y, Z</span> are uniform from 0 to 1. What is the chance that <span class="tex" data-s="X plus Y is less than Z" data-y="X	a random value
+Y	another random value
+Z	a third random value">X + Y &lt; Z</span>?</span></summary>
+<div>
+<p>For a fixed <span class="tex" data-s="Z equals z" data-y="Z	a third random value
+z	one value of Z">Z = z</span>, the region <span class="tex" data-s="x plus y is less than z" data-y="z	one value of Z">x + y &lt; z</span> is a triangle with area <span class="tex" data-s="z squared divided by 2" data-y="z	one value of Z">z^2/2</span>. Average: <span class="tex" data-s="the area from 0 to 1 of z squared over 2 equals 1 over 6" data-y="\textstyle\int	the area under the curve; a sum of very thin slices
+z	one value of Z
+d	the chance of dying out">\int_0^1 \frac{z^2}{2}dz = \frac16</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>17. A point is chosen at random in a square with side 1. How far is it from the nearest side, on average?</span></summary>
+<div>
+<p>It is further than <span class="tex" data-s="t" data-y="t	a distance">t</span> from every side with chance <span class="tex" data-s="(1 minus 2 times t) squared" data-y="t	a distance">(1 - 2t)^2</span>. Add this up from 0 to <span class="tex">1/2</span>: <span class="tex" data-s="the area from 0 to 1 divided by 2 of (1 minus 2 times t) squared equals 1 over 6" data-y="\textstyle\int	the area under the curve; a sum of very thin slices
+t	a distance
+d	the chance of dying out">\int_0^{1/2}(1-2t)^2dt = \frac16</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>18. Two uniform numbers from 0 to 1. What is the average of the smaller divided by the larger?</span></summary>
+<div>
+<p><span class="tex">1/2</span>. Given the larger one, the smaller is uniform between 0 and it. So the ratio is uniform from 0 to 1.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>19. <span class="tex" data-s="X" data-y="X	a random value">X</span> and <span class="tex" data-s="Y" data-y="Y	another random value">Y</span> are independent standard normals. What is <span class="tex" data-s="the probability of X is more than 2 times Y given Y is more than 0" data-y="P	the probability of what is in the brackets
+X	a random value
+Y	another random value
+\mid	&quot;given&quot;: only look at cases where the right side is true">P(X &gt; 2Y \mid Y &gt; 0)</span>?</span></summary>
+<div>
+<p>The pair points in a uniformly random direction. <span class="tex" data-s="Y is more than 0" data-y="Y	another random value">Y &gt; 0</span> is half of the circle. <span class="tex" data-s="X is more than 2 times Y" data-y="X	a random value
+Y	another random value">X &gt; 2Y</span> with <span class="tex" data-s="Y is more than 0" data-y="Y	another random value">Y &gt; 0</span> is the angle between the <span class="tex" data-s="x">x</span>-axis and the line <span class="tex" data-s="y equals x divided by 2">y = x/2</span>: <span class="tex">\arctan(1/2) = 26.6°</span>. So <span class="tex">26.6/180 = 14.8\%</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>20. You cut a stick at a random point, and then cut the longer piece at a random point. What is the chance that the three pieces make a triangle?</span></summary>
+<div>
+<p>Let the longer piece be <span class="tex" data-s="the log-likelihood" data-y="\ell	length of the longer piece">\ell</span>, uniform from <span class="tex">1/2</span> to 1. The second cut must leave no piece longer than <span class="tex">1/2</span>, so it must lie between <span class="tex" data-s="the log-likelihood minus one half" data-y="\ell	length of the longer piece">\ell - \frac12</span> and <span class="tex">\frac12</span>: length <span class="tex" data-s="1 minus the log-likelihood" data-y="\ell	length of the longer piece">1 - \ell</span>, out of <span class="tex" data-s="the log-likelihood" data-y="\ell	length of the longer piece">\ell</span>. Average of <span class="tex" data-s="(1 minus the log-likelihood) divided by the log-likelihood" data-y="\ell	length of the longer piece">\frac{1-\ell}{\ell}</span> for <span class="tex" data-s="the log-likelihood" data-y="\ell	length of the longer piece">\ell</span> uniform on <span class="tex">[\frac12, 1]</span>: <span class="tex" data-s="2 times the natural log of 2 minus 1 equals 38.6%" data-y="\ln	the natural log: which power of e gives this number?">2\ln 2 - 1 = 38.6\%</span>.</p></div></details>
+<h2>Group 4: walks and fair games</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>21. A fair walk starts at 0. What is the chance of reaching +3 before −7, and how many steps does it take on average?</span></summary>
+<div>
+<p><span class="tex">7/10</span>, and <span class="tex">3 \times 7 = 21</span> steps.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>22. A frog sits on a corner of a triangle and jumps to one of the other two at random. What is the chance that it is back at the start after 4 jumps?</span></summary>
+<div>
+<p><span class="tex" data-s="p sub (n plus 1) equals (1 minus p sub n) divided by 2" data-y="p	a chance
+n	a number of steps, people or flips">p_{n+1} = \frac{1 - p_n}{2}</span>, with <span class="tex" data-s="p 0 equals 1" data-y="p	a chance">p_0 = 1</span>: 0, 1/2, 1/4, 3/8. So <span class="tex">3/8</span>. In general <span class="tex" data-s="one third plus 2 over 3 times (minus one half) to the power n" data-y="n	a number of steps, people or flips">\frac13 + \frac23\left(-\frac12\right)^n</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>23. In an election, A gets 60 votes and B gets 40. They are counted in random order. What is the chance that A leads all the way through?</span></summary>
+<div>
+<p><span class="tex">\frac{60 - 40}{100} = 20\%</span>. This is the ballot theorem, and it follows from the mirror trick. Check a small case: 2 against 1 gives <span class="tex">1/3</span>: only AAB works, out of 3 orders.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>24. A walk goes up with chance 0.4 and down with 0.6. What is the chance that it is ever at +1?</span></summary>
+<div>
+<p>Let it be <span class="tex" data-s="r" data-y="r	number of red cards, or a chance we solve for">r</span>. <span class="tex" data-s="r equals 0.4 plus 0.6 times r squared" data-y="r	number of red cards, or a chance we solve for">r = 0.4 + 0.6r^2</span>, because after a step down it must climb twice. The solutions are 1 and <span class="tex">2/3</span>, and the smaller one is right: <span class="tex" data-s="2 divided by 3 equals p divided by q" data-y="p	a chance">2/3 = p/q</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>25. You flip a fair coin until heads and tails are equally often. Will it happen? How long does it take?</span></summary>
+<div>
+<p>It happens with certainty, but the average waiting time is infinite. The chance that it takes more than <span class="tex" data-s="2 times n" data-y="n	a number of steps, people or flips">2n</span> flips falls only like <span class="tex" data-s="1 divided by the square root of (pi times n)" data-y="\pi	3.14159..., the circle number
+n	a number of steps, people or flips">1/\sqrt{\pi n}</span>: still 5.6% after 200 flips. A bet that "always comes back" can cost you everything before it does.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>26. Every bacterium splits into two with chance 0.6 and dies with chance 0.4 each hour. You start with one. What is the chance that the colony never dies out? With three?</span></summary>
+<div>
+<p>Dying out: <span class="tex" data-s="d equals 0.4 plus 0.6 times d squared" data-y="d	the chance of dying out">d = 0.4 + 0.6d^2</span>, so <span class="tex" data-s="d equals 2 divided by 3" data-y="d	the chance of dying out">d = 2/3</span>. One survives with <span class="tex">1/3</span>. All three families must die out: <span class="tex">(2/3)^3 = 8/27</span>, so three survive with <span class="tex">19/27 = 70\%</span>.</p></div></details>
+<h2>Group 5: when to stop</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>27. You see up to three uniform numbers from 0 to 1, one at a time. You keep one, and cannot go back. What is the best plan?</span></summary>
+<div>
+<p>Work backwards. With one left: 0.5. With two left: accept if it is above 0.5, worth <span class="tex">\frac{1 + 0.5^2}{2} = 0.625</span>. With three left: accept if above 0.625, worth <span class="tex">\frac{1 + 0.625^2}{2} = 0.695</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>28. You roll a die again and again and collect the total in rupees. If a 1 appears, you lose everything. When do you stop?</span></summary>
+<div>
+<p>With <span class="tex" data-s="S" data-y="S	the money collected so far">S</span> collected, one more roll adds <span class="tex">\frac{2+3+4+5+6}{6} = \frac{20}{6}</span> on average and loses <span class="tex" data-s="S over 6" data-y="S	the money collected so far">\frac S6</span>. So continue while <span class="tex" data-s="S is less than 20" data-y="S	the money collected so far">S &lt; 20</span>, and stop at 20.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>29. I flip until the first head. If it takes <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span> flips you get ₹<span class="tex" data-s="2 to the power n" data-y="n	a number of steps, people or flips">2^n</span>, but I own only ₹1,024. What is a fair price?</span></summary>
+<div>
+<p>For <span class="tex" data-s="n equals 1" data-y="n	a number of steps, people or flips">n = 1</span> to 10, each adds <span class="tex" data-s="2 to the power minus n times 2 to the power n equals 1" data-y="n	a number of steps, people or flips">2^{-n} \times 2^n = 1</span>: ₹10. After that you get 1,024 with chance <span class="tex">1/1024</span>: ₹1. In total ₹11. Without the limit the average is infinite, and it all comes from money that nobody has.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>30. 26 red and 26 black cards are turned over one by one. Before each, you may bet any part of your money at even odds on its colour. You start with ₹1. How much can you be sure to have at the end?</span></summary>
+<div>
+<p>₹9.08, for certain. Bet the share <span class="tex" data-s="(the size of (r minus b)) divided by (r plus b)" data-y="r	number of red cards, or a chance we solve for
+b	number of black cards">\frac{|r - b|}{r + b}</span> on the colour with more cards left. To see why, split your rupee equally over all <span class="tex" data-s="(52 choose 26)" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom{52}{26}</span> possible orders, and let each part bet everything on its own order. Exactly one part wins every time, and grows to <span class="tex" data-s="2 to the power 52 divided by (52 choose 26) equals 9.08" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">2^{52}/\binom{52}{26} = 9.08</span>. The random order changes nothing.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>31. You roll two dice as often as you like and add up all totals, but a total of 7 loses everything. When do you stop?</span></summary>
+<div>
+<p>A roll that is not 7 adds <span class="tex">7 - 7 \times \frac16 = \frac{35}{6}</span> on average, and a 7 costs <span class="tex" data-s="S over 6" data-y="S	the money collected so far">\frac S6</span>. Continue while <span class="tex" data-s="S is less than 35" data-y="S	the money collected so far">S &lt; 35</span>.</p></div></details>
+<h2>Group 6: statistics in one line</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>32. Two unbiased measurements of the same quantity have variances 1 and 4. What is the best way to combine them?</span></summary>
+<div>
+<p>Weight by one over the variance: 0.8 and 0.2. The variance is <span class="tex">\frac{1}{1 + 1/4} = 0.8</span>, better than either one.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>33. <span class="tex" data-s="X" data-y="X	a random value">X</span> and <span class="tex" data-s="Y" data-y="Y	another random value">Y</span> are independent with equal variance. What is the correlation of <span class="tex" data-s="X" data-y="X	a random value">X</span> and <span class="tex" data-s="X plus Y" data-y="X	a random value
+Y	another random value">X + Y</span>?</span></summary>
+<div>
+<p><span class="tex" data-s="sigma squared divided by (sigma times sigma times the square root of 2) equals 0.707" data-y="\sigma	standard deviation">\frac{\sigma^2}{\sigma \cdot \sigma\sqrt2} = 0.707</span>.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>34. Two signals each have a correlation of 0.10 with the return, and 0.5 with each other. What is the best combined correlation?</span></summary>
+<div>
+<p>Average them: <span class="tex">\frac{0.10 + 0.10}{\sqrt{2 + 2 \times 0.5}} = \frac{0.2}{1.732} = 0.115</span>. If they were unrelated, it would be 0.141.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>35. You roll a die, and then roll that many dice. What are the mean and the variance of the total of the second throw?</span></summary>
+<div>
+<p>Mean: <span class="tex">3.5 \times 3.5 = 12.25</span>. Variance: <span class="tex" data-s="the average of N times sigma squared plus the variance of N times mu squared equals 3.5 times 35 over 12 plus 35 over 12 times 12.25 equals 45.9" data-y="E	the long-run average (expected value) of what is in the brackets
+N	how many dice are thrown
+\sigma	standard deviation
+\mu	average of one die">E[N]\sigma^2 + \mathrm{Var}(N)\mu^2 = 3.5 \times \frac{35}{12} + \frac{35}{12} \times 12.25 = 45.9</span>. Most of it comes from how many dice you throw.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>36. <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span> people each pick a uniform number from 0 to 1. You know the highest was 0.9. Best estimate of <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span>?</span></summary>
+<div>
+<p>Likelihood: <span class="tex" data-s="n times 0.9 to the power (n minus 1)" data-y="n	a number of steps, people or flips">n \times 0.9^{n-1}</span>. The ratio of <span class="tex" data-s="n plus 1" data-y="n	a number of steps, people or flips">n + 1</span> to <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span> is <span class="tex" data-s="(n plus 1) divided by n times 0.9" data-y="n	a number of steps, people or flips">\frac{n+1}{n} \times 0.9</span>, which is above 1 while <span class="tex" data-s="n is less than 9" data-y="n	a number of steps, people or flips">n &lt; 9</span>. So it is highest at <span class="tex" data-s="n equals 9" data-y="n	a number of steps, people or flips">n = 9</span> and <span class="tex" data-s="n equals 10" data-y="n	a number of steps, people or flips">n = 10</span>, which are equally good. A check: the highest of <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span> averages <span class="tex" data-s="n divided by (n plus 1)" data-y="n	a number of steps, people or flips">\frac{n}{n+1}</span>, which is 0.9 for <span class="tex" data-s="n equals 9" data-y="n	a number of steps, people or flips">n = 9</span>.</p></div></details>
+<h2>Group 7: logic and counting</h2>
+<details class="qa" data-topic="Hard problems" data-level="1"><summary><span>37. There are 25 horses and a track for 5. No clock. How many races do you need to find the fastest three?</span></summary>
+<div>
+<ol start="7">
+<li>Five races of five. Race the five winners. The overall winner is first. Only five others can still be second or third: the second and third from the winner's group, the second-placed winner and the second from that group, and the third-placed winner. Race those.</li>
+</ol></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>38. You have 100 floors and two identical eggs. What is the smallest number of drops that always finds the highest safe floor?</span></summary>
+<div>
+<ol start="14">
+<li>If the first egg breaks at your first try from floor <span class="tex" data-s="n" data-y="n	a number of steps, people or flips">n</span>, you need up to <span class="tex" data-s="n minus 1" data-y="n	a number of steps, people or flips">n - 1</span> more drops. To keep the total the same, go up one floor less each time: <span class="tex" data-s="n plus (n minus 1) plus … plus 1 is at least 100" data-y="n	a number of steps, people or flips">n + (n-1) + \dots + 1 \ge 100</span>, so <span class="tex" data-s="n equals 14" data-y="n	a number of steps, people or flips">n = 14</span>. Start at 14, then 27, 39, and so on.</li>
+</ol></div></details>
+<details class="qa" data-topic="Hard problems" data-level="2"><summary><span>39. How many paths go from the bottom left to the top right of a 4 by 4 grid, moving only right or up, without crossing the diagonal?</span></summary>
+<div>
+<p>All paths: <span class="tex" data-s="(8 choose 4) equals 70" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom84 = 70</span>. Those that cross are mirrored into paths that end one step off: <span class="tex" data-s="(8 choose 3) equals 56" data-y="\tbinom{n}{k}	&quot;choose&quot;: how many ways to pick the lower number from the upper one">\binom83 = 56</span>. The rest: 14. These are the Catalan numbers: 1, 2, 5, 14, 42.</p></div></details>
+<details class="qa" data-topic="Hard problems" data-level="3"><summary><span>40. 100 people wear hats, each red or blue, at random. They stand in a line, and each sees only the hats in front. From the back, each says one colour. How many can be saved for sure?</span></summary>
+<div>
+<ol start="99">
+<li>The person at the back says "red" if they see an odd number of red hats. Everyone else then knows whether the number was odd, hears all the answers behind, and sees all the hats in front, so they can work out their own. The first person is right half of the time.</li>
+</ol></div></details>
+<h2>Checking them by program</h2>
+<p>A sample of the simulations that were used to check this page.</p>
+<pre data-lang="python" data-file="check.py"><code>import numpy as np
+from math import comb, log
+rng = np.random.default_rng(251); n = 400_000
+deck = np.argsort(rng.random((60_000, 52)), 1) &lt; 26
+print("1. red neighbours      ", (deck[:, 1:] &amp; deck[:, :-1]).sum(1).mean().round(2), " answer 12.5")
+aces = np.argsort(rng.random((60_000, 52)), 1) &lt; 4
+print("3. cards until 4 aces  ", (52 - aces[:, ::-1].argmax(1)).mean().round(2), " answer 42.4")
+z = rng.normal(size=(n, 3)); pos = z[:, 0] &gt; 0
+print("9. largest if positive ", (z.argmax(1) == 0)[pos].mean().round(3), " answer", round(7 / 12, 3))
+red = rng.integers(0, 101, n); a = rng.random(n) &lt; red / 100; b = rng.random(n) &lt; (red - 1) / 99
+print("11. second red         ", b[a].mean().round(3), " answer 0.667")
+print("19. angle              ", (z[:, 0] &gt; 2 * z[:, 1])[z[:, 1] &gt; 0].mean().round(3), " answer 0.148")
+c = rng.random(n); long = np.maximum(c, 1 - c); d = rng.random(n) * long
+print("20. triangle           ", (np.maximum(d, long - d) &lt; 0.5).mean().round(3), " answer", round(2 * log(2) - 1, 3))
+money = np.ones(5)
+for i, g in enumerate(rng.random((5, 52)).argsort(1) &lt; 26):
+    r = b_ = 26
+    for x in g:
+        bet = (r - b_) / (r + b_); money[i] *= 1 + bet if x else 1 - bet; r, b_ = r - x, b_ - (not x)
+print("30. final money        ", money.round(3), " answer", round(2**52 / comb(52, 26), 3))
+N = rng.integers(1, 7, n); tot = (rng.integers(1, 7, (n, 6)) * (np.arange(6) &lt; N[:, None])).sum(1)
+print("35. mean and variance  ", tot.mean().round(2), tot.var().round(1), " answer 12.25 and 45.9")</code></pre>
+<pre data-lang="text" data-file="output"><code>1. red neighbours       12.5  answer 12.5
+3. cards until 4 aces   42.37  answer 42.4
+9. largest if positive  0.583  answer 0.583
+11. second red          0.667  answer 0.667
+19. angle               0.148  answer 0.148
+20. triangle            0.388  answer 0.386
+30. final money         [9.081 9.081 9.081 9.081 9.081]  answer 9.081
+35. mean and variance   12.25 45.8  answer 12.25 and 45.9</code></pre>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Rough answer first. It catches most mistakes.</li>
+<li>For averages: indicators. For chances with no special person: symmetry.</li>
+<li>For processes: one step, or something whose average never changes.</li>
+<li>Afterwards, write down which hint should have told you.</li>
+</ul></div>

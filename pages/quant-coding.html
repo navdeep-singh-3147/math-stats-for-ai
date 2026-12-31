@@ -1,0 +1,207 @@
+<header class="ph">
+<div class="eb">Trading firms · 10 of 12</div><h1>Coding rounds at trading firms</h1>
+<p class="lead">Ordinary algorithm questions, plus a kind you rarely see elsewhere: simulate a game, find its value exactly, update a statistic one number at a time, and handle an order book. Eight problems, solved and run.</p>
+<div class="meta"><span>8 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">n</span><span>the size of the input</span></li>
+<li><span class="tex">x</span><span>a position</span></li>
+<li><span class="tex">F</span><span>a Fibonacci number</span></li>
+<li><span class="tex">j</span><span>another currency</span></li>
+<li><span class="tex">i</span><span>a currency</span></li>
+<li><span class="tex">k</span><span>length of the window, or number of trades</span></li>
+<li><span class="tex">\log</span><span>the log: which power gives this number?</span></li>
+<li><span class="tex">\ln</span><span>the natural log: which power of e gives this number?</span></li></ul></details>
+<h2>The question behind this page</h2>
+<p>"Write a program that finds the value of this dice game. Now make it exact. Now make it fast." The three steps test different things: can you turn words into code, do you know dynamic programming, and do you know what is slow?</p>
+<p>Coding appears from the first test at HRT<span class="cite" data-r="1"></span>, and candidates report a medium to hard problem at Citadel<span class="cite" data-r="2"></span>. Developers usually need C++. For traders and researchers, Python with NumPy is normally accepted. Ask.</p>
+<h2>How to work through a problem</h2>
+<ol class="walk">
+<li><strong>Repeat the problem</strong> with a tiny example, and write down the expected result.</li>
+<li><strong>Ask about the limits.</strong> How large? Can values repeat? Negative? Is the order book sorted?</li>
+<li><strong>Say the simple solution</strong> and its cost. "Try all pairs, <span class="tex" data-s="n squared" data-y="n	the size of the input">n^2</span>."</li>
+<li><strong>Improve it.</strong> What is calculated again and again? Store it.</li>
+<li><strong>Write it, and run your tiny example by hand</strong> before they ask.</li>
+<li><strong>Say what could break:</strong> empty input, one element, rounding.</li>
+</ol>
+<h2>1. Simulate first</h2>
+<p>A simulation is a fast check for any probability answer. In NumPy, avoid Python loops over trials.</p>
+<pre data-lang="python" data-file="game_sim.py"><code>import numpy as np
+# Roll until the total is at least 20. What is the average final total?
+rng = np.random.default_rng(233); n = 400_000
+rolls = rng.integers(1, 7, (n, 20)).cumsum(1)               # 20 rolls are always enough
+first = (rolls &gt;= 20).argmax(1); final = rolls[np.arange(n), first]
+print(f"simulated {final.mean():.3f} +/- {1.96 * final.std() / n**.5:.3f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>simulated 21.667 +/- 0.005</code></pre>
+<p>Always report the error with it. It shows that you know what a simulation is.</p>
+<h2>2. Then exactly: dynamic programming</h2>
+<p>Define the state, and write its value in terms of the next states.</p>
+<pre data-lang="python" data-file="game_dp.py"><code>from functools import lru_cache
+from fractions import Fraction as F
+
+@lru_cache(None)
+def final_total(s):                    # average final total, if the total is s now
+    return F(s) if s &gt;= 20 else sum(final_total(s + k) for k in range(1, 7)) / 6
+print("exact average final total:", round(float(final_total(0)), 4))
+
+@lru_cache(None)
+def cards(r, b):                       # r red (+1) and b black (-1) are left. Stop at any time. Best average gain from here
+    if r == 0: return F(0)
+    if b == 0: return F(r)
+    return max(F(0), F(r, r + b) * (1 + cards(r - 1, b)) + F(b, r + b) * (-1 + cards(r, b - 1)))
+print("red and black card game, 26 of each:", round(float(cards(26, 26)), 4))
+
+@lru_cache(None)
+def pig(s):                            # each roll adds to s, but a 1 loses everything. Stop at any time
+    return F(s) if s &gt;= 40 else max(F(s), sum(pig(s + k) for k in range(2, 7)) / 6)
+print("press-your-luck die: stop at", min(s for s in range(40) if pig(s) == s and s &gt; 0), " value", round(float(pig(0)), 3))</code></pre>
+<pre data-lang="text" data-file="output"><code>exact average final total: 21.6657
+red and black card game, 26 of each: 2.6245
+press-your-luck die: stop at 20  value 8.142</code></pre>
+<p>The pattern is always the same: a function of the state, a stopping case, and "the better of stop and go on". The number of states decides the speed: 27 × 27 for the cards.</p>
+<h2>3. One number at a time</h2>
+<p>Prices arrive as a stream, and you cannot store them all. Update the mean and the variance with each new value (<strong>Welford's method</strong>).</p>
+<pre data-lang="python" data-file="running.py"><code>import numpy as np
+class Running:
+    def __init__(s): s.n = 0; s.mean = 0.0; s.m2 = 0.0
+    def add(s, x):
+        s.n += 1; d = x - s.mean; s.mean += d / s.n; s.m2 += d * (x - s.mean)
+    def var(s): return s.m2 / (s.n - 1)
+x = 1e9 + np.random.default_rng(239).normal(0, 1, 100_000)       # large values with a small spread
+r = Running()
+for v in x: r.add(v)
+naive = (np.sum(x * x) - np.sum(x)**2 / len(x)) / (len(x) - 1)
+print(f"true {x.var(ddof=1):.4f}   running {r.var():.4f}   from sums of squares {naive:.4f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>true 0.9989   running 0.9989   from sums of squares 0.0000</code></pre>
+<p>The formula "average of squares minus square of the average" fails here: it subtracts two huge, almost equal numbers. That remark alone earns points.</p>
+<h2>4. The largest value in a moving window</h2>
+<p>Highest price of the last <span class="tex" data-s="k" data-y="k	length of the window, or number of trades">k</span> minutes, for each minute. The simple way costs <span class="tex" data-s="n times k" data-y="n	the size of the input
+k	length of the window, or number of trades">n \times k</span>. A queue that keeps only values that can still matter costs <span class="tex" data-s="n" data-y="n	the size of the input">n</span>.</p>
+<pre data-lang="python" data-file="window_max.py"><code>from collections import deque
+def window_max(a, k):
+    q, out = deque(), []                         # positions, with values from high to low
+    for i, x in enumerate(a):
+        while q and a[q[-1]] &lt;= x: q.pop()       # a smaller, older value can never win again
+        q.append(i)
+        if q[0] &lt;= i - k: q.popleft()            # too old
+        if i &gt;= k - 1: out.append(a[q[0]])
+    return out
+print(window_max([5, 3, 4, 8, 1, 2, 7, 6], 3))</code></pre>
+<pre data-lang="text" data-file="output"><code>[5, 8, 8, 8, 7, 7]</code></pre>
+<h2>5. Best trade with one buy and one sell</h2>
+<pre data-lang="python" data-file="best_trade.py"><code>def best_one(p):                                 # keep the lowest price so far
+    low, best = p[0], 0
+    for x in p: low = min(low, x); best = max(best, x - low)
+    return best
+def best_k(p, k, fee=0):                         # at most k trades, with a fee for each
+    cash, hold = [0] * (k + 1), [float("-inf")] * (k + 1)
+    for x in p:
+        for j in range(1, k + 1):
+            hold[j] = max(hold[j], cash[j - 1] - x)
+            cash[j] = max(cash[j], hold[j] + x - fee)
+    return cash[k]
+p = [7, 1, 5, 3, 6, 4, 9, 2, 8]
+print("one trade:", best_one(p), "  two trades:", best_k(p, 2), "  many trades with a fee of 2:", best_k(p, 5, 2))</code></pre>
+<pre data-lang="text" data-file="output"><code>one trade: 8   two trades: 14   many trades with a fee of 2: 10</code></pre>
+<h2>6. An order book</h2>
+<p>Two heaps: the highest bid and the lowest ask on top. Orders at the same price are filled in order of arrival.</p>
+<pre data-lang="python" data-file="order_book.py"><code>import heapq
+class Book:
+    def __init__(s): s.bids, s.asks, s.t = [], [], 0
+    def order(s, side, price, size):
+        mine, other, sign = (s.bids, s.asks, 1) if side == "buy" else (s.asks, s.bids, -1); fills = []; s.t += 1
+        while size and other and sign * price &gt;= sign * abs(other[0][0]):       # prices cross: trade
+            p, t, q = other[0]; n = min(q, size); fills.append((abs(p), n)); size -= n
+            if n == q: heapq.heappop(other)
+            else: other[0] = (p, t, q - n)                                       # same place in the queue
+        if size: heapq.heappush(mine, (-price if side == "buy" else price, s.t, size))
+        return fills
+b = Book()
+for o in [("sell", 101, 5), ("sell", 100, 3), ("sell", 100, 4), ("buy", 98, 6)]: b.order(*o)
+print("buy 9 at up to 101 -&gt;", b.order("buy", 101, 9))
+print("sell 8 at 97 or more -&gt;", b.order("sell", 97, 8))
+print("best bid", b.bids[0] if b.bids else None, "  best ask", b.asks[0])</code></pre>
+<pre data-lang="text" data-file="output"><code>buy 9 at up to 101 -&gt; [(100, 3), (100, 4), (101, 2)]
+sell 8 at 97 or more -&gt; [(98, 6)]
+best bid None   best ask (97, 6, 2)</code></pre>
+<p>Follow-ups: how do you cancel an order quickly (a dictionary from the order number, and mark it as dead), and what if prices have few steps (an array with one queue for each price is faster than a heap)?</p>
+<h2>7. Regression without storing the data</h2>
+<p>Regression needs only sums. So it can run over billions of rows, or on a moving window.</p>
+<pre data-lang="python" data-file="stream_ols.py"><code>import numpy as np
+rng = np.random.default_rng(241); n = 200_000
+X = np.c_[np.ones(n), rng.normal(size=(n, 3))]; y = X @ [1, 2, 0, -1] + rng.normal(size=n)
+A, b = np.zeros((4, 4)), np.zeros(4)
+for i in range(0, n, 10_000):                                    # one block at a time
+    x, t = X[i:i + 10_000], y[i:i + 10_000]; A += x.T @ x; b += x.T @ t
+print("in blocks", np.linalg.solve(A, b).round(3), "  all at once", np.linalg.lstsq(X, y, rcond=None)[0].round(3))</code></pre>
+<pre data-lang="text" data-file="output"><code>in blocks [ 1.001e+00  2.001e+00  2.000e-03 -1.003e+00]   all at once [ 1.001e+00  2.001e+00  2.000e-03 -1.003e+00]</code></pre>
+<p>To move the window, subtract the block that leaves. Candidates report a question about an efficient linear regression in Two Sigma's online test<span class="cite" data-r="2"></span>.</p>
+<h2>8. Fair randomness</h2>
+<pre data-lang="python" data-file="fair.py"><code>import random
+from collections import Counter
+random.seed(5)
+def shuffle(a):                                  # Fisher-Yates: every order is equally likely
+    for i in range(len(a) - 1, 0, -1):
+        j = random.randint(0, i); a[i], a[j] = a[j], a[i]
+    return a
+def bad(a):                                      # swaps with ANY position: looks fine, but is not
+    for i in range(len(a)):
+        j = random.randint(0, len(a) - 1); a[i], a[j] = a[j], a[i]
+    return a
+for f in (shuffle, bad):
+    c = Counter("".join(f(list("abc"))) for _ in range(60_000)); print(f.__name__.ljust(8), dict(sorted(c.items())))
+def die7():                                      # a fair 1 to 7 from a fair 1 to 5
+    while True:
+        x = 5 * (random.randint(1, 5) - 1) + random.randint(1, 5)
+        if x &lt;= 21: return (x - 1) % 7 + 1
+c = Counter(die7() for _ in range(70_000)); print("die7    ", [c[k] for k in range(1, 8)])</code></pre>
+<pre data-lang="text" data-file="output"><code>shuffle  {'abc': 10120, 'acb': 9971, 'bac': 9829, 'bca': 9947, 'cab': 10050, 'cba': 10083}
+bad      {'abc': 8828, 'acb': 11040, 'bac': 11231, 'bca': 11066, 'cab': 8963, 'cba': 8872}
+die7     [10021, 10085, 10063, 9890, 9926, 10025, 9990]</code></pre>
+<p>Why is the second shuffle wrong? It has <span class="tex">3^3 = 27</span> equally likely paths for 6 orders, and 27 cannot be divided by 6.</p>
+<h2>NumPy habits that interviewers notice</h2>
+<pre data-lang="text" data-file="Slow                                        Better"><code>for each day: loop over all stocks          (weights * returns).sum(1)
+np.append in a loop                         create the full array first
+apply(lambda row: ...) in pandas            work on whole columns
+inv(A) @ b                                  solve(A, b)
+x == 0.1 for decimals                       abs(x - 0.1) &lt; 1e-9
+signal * returns on the same row            signal.shift(1) * returns</code></pre>
+<p>The last line is not about speed. It is the look-ahead mistake from <a href="#alpha-research">Signals</a>, and interviewers plant it on purpose.</p>
+<h2>What else to practise</h2>
+<p>These come up as in any software interview: hash maps, two pointers, binary search, sorting with intervals, graphs, and dynamic programming on strings and grids. Two problems a day with a 30-minute clock for three weeks is a reasonable dose. For developer roles, add C++ (memory, references, <code>std::vector</code> from scratch), threads and networks.</p>
+<h2>Traps</h2>
+<ul>
+<li><strong>Starting to type at once.</strong> Two minutes of questions save ten.</li>
+<li><strong>Handing over a simulation as the final answer</strong> when an exact one is easy.</li>
+<li><strong>Forgetting that dividing whole numbers and decimals differ.</strong> <code>Fraction</code> is slow but exact, and good for checking.</li>
+<li><strong>Silence while you debug.</strong> Say what you expected and what you see.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Quant coding" data-level="1"><summary><span>How would you check, in five lines, the claim that two random points on a stick form a triangle with chance 1/4?</span></summary>
+<div>
+<p>Draw two uniform arrays, sort each pair, compute the three lengths, and take the average of "largest is below one half". With a million draws the error is about <span class="tex">\sqrt{0.19/10^6} = 0.0004</span>.</p></div></details>
+<details class="qa" data-topic="Quant coding" data-level="2"><summary><span>What is the median of a stream, updated after each number?</span></summary>
+<div>
+<p>Two heaps: the lower half in a max-heap and the upper half in a min-heap, kept at equal size or with one more in the lower half. Each update costs <span class="tex" data-s="the log of n" data-y="\log	the log: which power gives this number?
+n	the size of the input">\log n</span>. The median is at the top. For a moving window use a sorted list, or accept an approximation.</p></div></details>
+<details class="qa" data-topic="Quant coding" data-level="2"><summary><span>You must count the paths of a 100-step random walk that stay above −5 and end at +10. How?</span></summary>
+<div>
+<p>Dynamic programming on (step, position): the number of ways to be at <span class="tex" data-s="x" data-y="x	a position">x</span> is the sum of the ways at <span class="tex" data-s="x minus 1" data-y="x	a position">x - 1</span> and <span class="tex" data-s="x plus 1" data-y="x	a position">x + 1</span> one step earlier, with zero at −5 and below. That is <span class="tex">100 \times 200</span> additions. There is also a formula from the mirror trick: all paths minus the mirrored ones that touch −5.</p></div></details>
+<details class="qa" data-topic="Quant coding" data-level="2"><summary><span>Compute <span class="tex" data-s="F sub 10 to the power 18" data-y="F	a Fibonacci number">F_{10^{18}}</span>, a Fibonacci number, modulo <span class="tex">10^9 + 7</span>.</span></summary>
+<div>
+<p>Write one step as a 2 by 2 matrix, and raise it to the power by repeated squaring: about 60 squarings. The same idea gives the state of a Markov chain after a huge number of steps.</p></div></details>
+<details class="qa" data-topic="Quant coding" data-level="3"><summary><span>An array of currency exchange rates: <code>rate[i][j]</code> is how much of <span class="tex" data-s="j" data-y="j	another currency">j</span> you get for one unit of <span class="tex" data-s="i" data-y="i	a currency">i</span>. Is there a free profit?</span></summary>
+<div>
+<p>You want a cycle whose product is above 1. Take <span class="tex" data-s="minus the natural log of rate" data-y="\ln	the natural log: which power of e gives this number?">-\ln(\text{rate})</span> as the length of each edge. The product is above 1 exactly when the total length is negative. So look for a negative cycle with Bellman-Ford, in <span class="tex" data-s="n cubed" data-y="n	the size of the input">n^3</span> steps.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Simulate, then solve exactly, then make it fast.</li>
+<li>Dynamic programming: state, stopping case, better of stop and go on.</li>
+<li>Update statistics one value at a time, and avoid subtracting huge numbers.</li>
+<li>Shift the signal before you multiply it with returns.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Glassdoor. <a href="https://www.glassdoor.com/Interview/Hudson-River-Trading-Interview-E470937-RVW99471833.htm">HRT quant researcher review</a>. One candidate reports a coding test, two rounds of coding with statistics and probability, and a mixed final round.</li>
+<li>Aced. <a href="https://www.aced.io/blog/quant-researcher-interview-guide">Quant researcher interview guide</a>. Coding questions reported for Citadel and Two Sigma.</li>
+</ol>

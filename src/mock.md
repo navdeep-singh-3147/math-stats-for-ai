@@ -1,4 +1,4 @@
-eb: Interviews · 2 of 5
+eb: Interviews · 2 of 4
 title: Mock interviews
 lead: Four complete interviews with the follow-ups that raise the level. Cover the candidate's lines and answer first. The notes after each explain what the interviewer was scoring.
 meta: 4 interviews

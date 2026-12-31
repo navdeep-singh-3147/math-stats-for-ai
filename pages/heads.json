@@ -43,6 +43,20 @@
 "Traps",
 "Practice"
 ],
+"alpha-research": [
+"The question behind this page",
+"Words you need",
+"Why a tiny edge can be enough",
+"Eight ways a backtest lies",
+"How sure is a Sharpe ratio?",
+"Cross-validation for time series",
+"From a prediction to a position",
+"Costs decide which signals live",
+"The order book in five minutes",
+"A research case, answered",
+"Traps",
+"Practice"
+],
 "anova": [
 "The question behind this page",
 "The idea: compare two kinds of variation",
@@ -112,7 +126,16 @@
 "LLM statistics",
 "Simulation",
 "Cases",
-"Betting games"
+"Betting games",
+"Mental maths",
+"Market making",
+"Game theory",
+"Options",
+"Linear algebra",
+"Stochastic calculus",
+"Alpha research",
+"Quant coding",
+"Hard problems"
 ],
 "bayesian": [
 "The question behind this page",
@@ -268,7 +291,26 @@
 "Inference",
 "Regression and experiments",
 "Machine learning",
+"Trading",
 "Quick mental checks"
+],
+"game-theory": [
+"The question behind this page",
+"Two ideas that solve most games",
+"1. Remove bad choices",
+"2. Equilibrium: nobody wants to change",
+"Mixed strategies: when you must be unpredictable",
+"Bluffing, in one small poker game",
+"Auctions",
+"Second price: bid the truth",
+"First price: shade your bid",
+"Common value: the winner's curse",
+"Games in turns: start from the end",
+"Pirates",
+"Take-away games",
+"When the other person is not perfect",
+"Traps",
+"Practice"
 ],
 "glm": [
 "The question behind this page",
@@ -358,6 +400,18 @@
 "Traps",
 "Practice"
 ],
+"linear-algebra": [
+"The question behind this page",
+"A matrix is an action",
+"Projection: regression as a shadow",
+"Eigenvalues: the directions that only stretch",
+"Which matrices can be a covariance?",
+"Too many columns, too little data",
+"Computing it properly",
+"Slopes of matrix expressions",
+"Traps",
+"Practice"
+],
 "llm-stats": [
 "The question behind this page",
 "Sampling a token is sampling from a distribution",
@@ -380,6 +434,18 @@
 "Traps",
 "Practice"
 ],
+"market-game": [
+"The question behind this page",
+"The routine for every turn",
+"Play it",
+"How wide?",
+"How far should you move after a trade?",
+"Leaning with your position",
+"A full game, written out",
+"When they set a trap",
+"Traps",
+"Practice"
+],
 "math-basics": [
 "Why this page exists",
 "Percentages, points and ratios",
@@ -390,6 +456,27 @@
 "Slopes: the derivative",
 "Areas: the integral",
 "Vectors and matrices",
+"Practice"
+],
+"mental-math": [
+"The question behind this page",
+"Ten shortcuts that cover most sums",
+"1. Split one number",
+"2. Difference of squares",
+"3. Squares",
+"4. Multiply by 11, 9, 5",
+"5. Two numbers just below 100",
+"6. Dividing: turn it into multiplying",
+"7. Percentages can be swapped",
+"8. Know these fractions",
+"9. Comparing fractions",
+"10. Remove wrong options",
+"Number sequences",
+"Estimating things you do not know",
+"Ranges: the commonest mistake is too narrow",
+"Quick probability, without paper",
+"A practice routine that works",
+"Traps",
 "Practice"
 ],
 "ml-stats": [
@@ -478,6 +565,20 @@
 "The likelihood",
 "Practise in both directions"
 ],
+"options": [
+"The question behind this page",
+"What an option is",
+"No free money",
+"Put-call parity",
+"Limits you should be able to explain",
+"Pricing with one step",
+"Black-Scholes, in words",
+"The Greeks: what can hurt you",
+"Delta hedging, with a story",
+"What the formula gets wrong",
+"Traps",
+"Practice"
+],
 "processes": [
 "The question behind this page",
 "Markov chains: only the present matters",
@@ -512,6 +613,22 @@
 "Five questions to ask when you are stuck",
 "Checking answers with code"
 ],
+"quant-coding": [
+"The question behind this page",
+"How to work through a problem",
+"1. Simulate first",
+"2. Then exactly: dynamic programming",
+"3. One number at a time",
+"4. The largest value in a moving window",
+"5. Best trade with one buy and one sell",
+"6. An order book",
+"7. Regression without storing the data",
+"8. Fair randomness",
+"NumPy habits that interviewers notice",
+"What else to practise",
+"Traps",
+"Practice"
+],
 "quant-games": [
 "The question behind this page",
 "Skill 1: expected value, fast",
@@ -523,6 +640,25 @@
 "Mental arithmetic that comes up",
 "Traps",
 "Practice"
+],
+"quant-hard": [
+"How to use this page",
+"Group 1: indicators and symmetry",
+"Group 2: Bayes",
+"Group 3: areas",
+"Group 4: walks and fair games",
+"Group 5: when to stop",
+"Group 6: statistics in one line",
+"Group 7: logic and counting",
+"Checking them by program"
+],
+"quant-mock": [
+"How to use these",
+"Interview 1: trader, 30 minutes",
+"Interview 2: researcher, 45 minutes",
+"Interview 3: fit, 20 minutes",
+"Score yourself",
+"Practising with another person"
 ],
 "random-variables": [
 "The question behind this page",
@@ -614,6 +750,19 @@
 "Case 12: \"You have one week to say whether a new drug-dosing alert works in our hospitals.\"",
 "Practice"
 ],
+"stochastic": [
+"The question behind this page",
+"Brownian motion: four facts",
+"The covariance trick",
+"Martingales: do not calculate, compare",
+"The mirror: highest point of a path",
+"Itô's lemma: the one new rule",
+"Using it",
+"Mean reversion",
+"Integrals you should recognise",
+"Traps",
+"Practice"
+],
 "study-plan": [
 "Find your starting point",
 "Six-week track",
@@ -665,6 +814,16 @@
 "Backtest overfitting, with a number",
 "Traps",
 "Practice"
+],
+"trading-guide": [
+"The question behind this page",
+"Three jobs, three interviews",
+"The usual path",
+"What is known about each firm",
+"What they score, besides the answer",
+"Are you ready? A ten-question check",
+"Eight weeks, about 90 minutes a day",
+"What reading cannot give you"
 ],
 "which-test": [
 "The question behind this page",

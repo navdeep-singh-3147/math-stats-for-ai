@@ -1,0 +1,304 @@
+<header class="ph">
+<div class="eb">Trading firms · 7 of 12</div><h1>Linear algebra for quant interviews</h1>
+<p class="lead">Researcher interviews return to the same few ideas: projection, rank, eigenvalues, and which matrices can be a covariance. Each one here is tied to regression or a portfolio, so that you can explain it and not only state it.</p>
+<div class="meta"><span>1 runnable program</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">x</span><span>a vector, or an input</span></li>
+<li><span class="tex">A^\top</span><span>transpose: turn rows into columns</span></li>
+<li><span class="tex">A</span><span>a matrix</span></li>
+<li><span class="tex">\lambda</span><span>an eigenvalue: how much a direction is stretched</span></li>
+<li><span class="tex">H</span><span>the matrix that makes the shadow (hat matrix)</span></li>
+<li><span class="tex">y</span><span>the outcomes, as one long arrow</span></li>
+<li><span class="tex">n</span><span>number of rows, or of assets</span></li>
+<li><span class="tex">\rho</span><span>the correlation, from -1 to 1 (rho, say "row")</span></li>
+<li><span class="tex">X</span><span>the data table: one row per case</span></li>
+<li><span class="tex">a</span><span>a vector, or a correlation</span></li>
+<li><span class="tex">v</span><span>a vector (a list of numbers)</span></li>
+<li><span class="tex">\Sigma</span><span>the covariance matrix</span></li>
+<li><span class="tex">b</span><span>a vector, or a correlation</span></li>
+<li><span class="tex">z</span><span>independent normal values</span></li>
+<li><span class="tex">B</span><span>a matrix</span></li>
+<li><span class="tex">R</span><span><span class="tex">R^2</span> is the share of variation explained</span></li>
+<li><span class="tex">L</span><span>a triangular matrix with <span class="tex">LL^\top = \Sigma</span></span></li>
+<li><span class="tex">\to</span><span>gets closer and closer to</span></li>
+<li><span class="tex">d</span><span>an eigenvalue of the data table</span></li>
+<li><span class="tex">N</span><span>number of columns (stocks)</span></li>
+<li><span class="tex">T</span><span>number of rows (days)</span></li>
+<li><span class="tex">k</span><span>number of columns</span></li>
+<li><span class="tex">w</span><span>portfolio weights</span></li>
+<li><span class="tex">c</span><span>a correlation</span></li>
+<li><span class="tex">I</span><span>the identity matrix: changes nothing</span></li>
+<li><span class="tex">F</span><span>the test that all coefficients are zero</span></li>
+<li><span class="tex">\hat\beta</span><span>the estimated coefficients</span></li>
+<li><span class="tex">\Rightarrow</span><span>therefore</span></li>
+<li><span class="tex">Q</span><span>the matrix of eigenvectors: a rotation</span></li>
+<li><span class="tex">\Lambda</span><span>the eigenvalues on a diagonal</span></li></ul></details>
+<h2>The question behind this page</h2>
+<p>"You have 500 stocks and 250 days of returns. You estimate the covariance matrix and look for the safest portfolio. What goes wrong?" You need rank to see that the matrix cannot be inverted, and eigenvalues to see why the computer finds a portfolio with no risk at all. It has fooled itself.</p>
+<p>If vectors and matrices are new to you, read <a href="#math-basics">The maths you need first</a>. For PCA itself, see <a href="#multivariate">Several variables</a>.</p>
+<h2>A matrix is an action</h2>
+<p>Multiplying by a matrix moves vectors: it stretches, turns or flattens them. Most facts become obvious if you ask what the action does.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Term</th>
+<th>What it asks</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rank</strong></td>
+<td>How many independent directions are left after the action?</td>
+<td>A table with one duplicated column loses one</td>
+</tr>
+<tr>
+<td><strong>Null space</strong></td>
+<td>Which inputs are sent to zero?</td>
+<td>A portfolio whose return is always zero</td>
+</tr>
+<tr>
+<td><strong>Determinant</strong></td>
+<td>By how much does volume change?</td>
+<td>0 means flattened: it cannot be undone</td>
+</tr>
+<tr>
+<td><strong>Trace</strong></td>
+<td>The sum of the diagonal</td>
+<td>Equals the sum of the eigenvalues</td>
+</tr>
+<tr>
+<td><strong>Inverse</strong></td>
+<td>The action that undoes it</td>
+<td>Exists only if nothing was flattened</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Rank by looking"><code>[1 2]      the second row is 2 x the first           rank 1, determinant 1x4 - 2x2 = 0, no inverse
+[2 4]
+Null space: (2, -1), because 1x2 + 2x(-1) = 0</code></pre>
+<h2>Projection: regression as a shadow</h2>
+<p>Your outcome <span class="tex" data-s="y" data-y="y	the outcomes, as one long arrow">y</span> is one arrow in a space with as many dimensions as you have rows. The predictions you can make with the columns of <span class="tex" data-s="X" data-y="X	the data table: one row per case">X</span> form a flat surface in that space. Least squares picks the point on the surface closest to <span class="tex" data-s="y" data-y="y	the outcomes, as one long arrow">y</span>: its <strong>shadow</strong>.</p>
+<p>The shortest line from <span class="tex" data-s="y" data-y="y	the outcomes, as one long arrow">y</span> to the surface meets it at a right angle. So the residual is at right angles to every column of <span class="tex" data-s="X" data-y="X	the data table: one row per case">X</span>:</p>
+<div class="texd">X^\top(y - X\hat\beta) = 0 \quad\Rightarrow\quad \hat\beta = (X^\top X)^{-1}X^\top y</div>
+<div class="rd">
+<p><b>In words</b> The leftover is at right angles to every column. Solve that for the coefficients, and you have least squares.</p>
+<ul>
+<li><span class="tex">X</span> the data table: one row per case</li>
+<li><span class="tex">A^\top</span> transpose: turn rows into columns</li>
+<li><span class="tex">y</span> the outcomes, as one long arrow</li>
+<li><span class="tex">\hat\beta</span> the estimated coefficients</li>
+<li><span class="tex">\Rightarrow</span> therefore</li></ul>
+<p><b>Example</b> x = (1, 2), y = (3, 4): 11 / 5 = 2.2.</p></div>
+<p>That is the whole derivation of least squares, without calculus.</p>
+<pre data-lang="text" data-file="With two rows and one column, by hand"><code>x = (1, 2),   y = (3, 4)
+slope        = (1x3 + 2x4) / (1² + 2²) = 11/5 = 2.2
+prediction   = (2.2, 4.4)          residual = (0.8, -0.4)
+right angle? = 1 x 0.8 + 2 x (-0.4) = 0      yes</code></pre>
+<p>The matrix <span class="tex" data-s="H equals X times (X transposed times X) inverse times X transposed" data-y="H	the matrix that makes the shadow (hat matrix)
+X	the data table: one row per case
+A^\top	transpose: turn rows into columns">H = X(X^\top X)^{-1}X^\top</span> makes the shadow, and is called the <strong>hat matrix</strong>. Projecting twice changes nothing: <span class="tex" data-s="H squared equals H" data-y="H	the matrix that makes the shadow (hat matrix)">H^2 = H</span>. Its eigenvalues are only 0 and 1, and its trace is the number of columns. So the residuals have <span class="tex" data-s="n minus k" data-y="n	number of rows, or of assets
+k	number of columns">n - k</span> free directions left, which is where the <span class="tex" data-s="n minus k" data-y="n	number of rows, or of assets
+k	number of columns">n - k</span> in the variance estimate comes from.</p>
+<div class="note"><h4>Three ways to derive least squares</h4>
+<p><strong>Calculus:</strong> set the slope of the squared error to zero. <strong>Geometry:</strong> the residual is at right angles to the columns. <strong>Statistics:</strong> maximum likelihood with normal errors. Interviewers like to hear "and here is another way to see it".</p></div>
+<h2>Eigenvalues: the directions that only stretch</h2>
+<p>For most vectors, a matrix changes the direction. For a few, it only stretches: <span class="tex" data-s="A times v equals lambda times v" data-y="A	a matrix
+v	a vector (a list of numbers)
+\lambda	an eigenvalue: how much a direction is stretched">Av = \lambda v</span>. Those are the <strong>eigenvectors</strong>, and the stretch <span class="tex" data-s="lambda" data-y="\lambda	an eigenvalue: how much a direction is stretched">\lambda</span> is the <strong>eigenvalue</strong>.</p>
+<pre data-lang="text" data-file="By hand, for a 2 x 2 matrix"><code>A = [4 1]     trace       = 4 + 5         = 9      the SUM of the eigenvalues
+    [2 5]     determinant = 4x5 - 1x2     = 18     their PRODUCT
+Two numbers with sum 9 and product 18:   3 and 6
+Check 6:  A(1, 2) = (4 + 2, 2 + 10) = (6, 12) = 6 x (1, 2)       yes</code></pre>
+<p><strong>Symmetric matrices</strong>, such as every covariance matrix, are especially tidy. All eigenvalues are real, and the eigenvectors are at right angles. So any such matrix is "turn, stretch, turn back": <span class="tex" data-s="A equals Q times Lambda times Q transposed" data-y="A	a matrix
+Q	the matrix of eigenvectors: a rotation
+\Lambda	the eigenvalues on a diagonal
+A^\top	transpose: turn rows into columns">A = Q\Lambda Q^\top</span>.</p>
+<p><strong>What are they for?</strong></p>
+<ul>
+<li><strong>Powers.</strong> <span class="tex" data-s="A to the power 100" data-y="A	a matrix">A^{100}</span> uses <span class="tex" data-s="lambda to the power 100" data-y="\lambda	an eigenvalue: how much a direction is stretched">\lambda^{100}</span>. The largest one wins. That is why a Markov chain settles.</li>
+<li><strong>Risk.</strong> For a covariance matrix, each eigenvalue is the variance of one independent source of risk.</li>
+<li><strong>Speed.</strong> Gradient descent is slow if the largest eigenvalue is much larger than the smallest. Their ratio is the <strong>condition number</strong>.</li>
+</ul>
+<h2>Which matrices can be a covariance?</h2>
+<p>A covariance matrix must give every portfolio a variance of zero or more: <span class="tex" data-s="w transposed times Sigma times w is at least 0" data-y="w	portfolio weights
+A^\top	transpose: turn rows into columns
+\Sigma	the covariance matrix">w^\top\Sigma w \ge 0</span> for all <span class="tex" data-s="w" data-y="w	portfolio weights">w</span>. Such a matrix is <strong>positive semi-definite</strong>, and it is the same as saying that no eigenvalue is negative.</p>
+<pre data-lang="text" data-file="Three assets, every pair with correlation -0.6. Possible?"><code>Hold one of each:   variance = 3 x 1 + 6 x (-0.6) = -0.6       negative: impossible
+General rule for n assets with equal correlation:
+eigenvalues         1 + (n-1)rho   once,   and   1 - rho   (n-1) times
+so                  rho &gt;= -1/(n-1)      for n = 3:  -0.5
+In words: three people cannot all strongly disagree with each other.</code></pre>
+<p><strong>How to check a 3 by 3 matrix quickly:</strong> the determinant <span class="tex" data-s="1 plus 2 times a times b times c minus a squared minus b squared minus c squared" data-y="a	a vector, or a correlation
+b	a vector, or a correlation
+c	a correlation">1 + 2abc - a^2 - b^2 - c^2</span> must not be negative, for correlations <span class="tex" data-s="a, b, c" data-y="a	a vector, or a correlation
+b	a vector, or a correlation
+c	a correlation">a, b, c</span>.</p>
+<h2>Too many columns, too little data</h2>
+<p>Back to the 500 stocks and 250 days. The estimated covariance matrix has rank at most 249. So at least 251 independent portfolios had <em>exactly</em> zero variance in your data. An optimiser finds them, and reports a portfolio without risk. Next month it has plenty.</p>
+<p>Even with enough data, noise spreads the eigenvalues. For pure noise with <span class="tex" data-s="N" data-y="N	number of columns (stocks)">N</span> columns and <span class="tex" data-s="T" data-y="T	number of rows (days)">T</span> rows, they fall between two known limits:</p>
+<div class="texd">\lambda_\pm = \left(1 \pm \sqrt{N/T}\right)^2</div>
+<div class="rd">
+<p><b>In words</b> For pure noise, the eigenvalues lie between these two limits. More columns for each row means a wider range.</p>
+<ul>
+<li><span class="tex">\lambda</span> an eigenvalue: how much a direction is stretched</li>
+<li><span class="tex">N</span> number of columns (stocks)</li>
+<li><span class="tex">T</span> number of rows (days)</li></ul>
+<p><b>Example</b> 100 stocks, 400 days: the root is 0.5, so from 0.25 to 2.25. Every true value is 1.</p></div>
+<pre data-lang="python" data-file="noise_eigs.py"><code>import numpy as np
+rng = np.random.default_rng(199); N = 100
+print("Independent stocks: every true eigenvalue is exactly 1")
+print("days   smallest   largest   limits from the formula")
+for T in (150, 500, 5000):
+    e = np.linalg.eigvalsh(np.corrcoef(rng.normal(size=(T, N)).T)); q = np.sqrt(N / T)
+    print(f"{T:5} {e[0]:9.2f} {e[-1]:9.2f}      {(1 - q)**2:.2f} to {(1 + q)**2:.2f}")
+
+# minimum-risk portfolios: what the data promises, and what you get on new days
+print("\ndays   promised risk   real risk   real risk after shrinking   (equal weights 0.100)")
+for T in (150, 500, 5000):
+    out = []
+    for _ in range(40):
+        S = np.cov(rng.normal(size=(T, N)).T)
+        f = lambda M: (w := np.linalg.solve(M, np.ones(N))) / w.sum()
+        w, v = f(S), f(0.5 * S + 0.5 * np.eye(N) * np.trace(S) / N)
+        out.append([np.sqrt(w @ S @ w), np.sqrt(w @ w), np.sqrt(v @ v)])      # the true covariance is the identity
+    a = np.mean(out, 0); print(f"{T:5} {a[0]:12.3f} {a[1]:12.3f} {a[2]:18.3f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>Independent stocks: every true eigenvalue is exactly 1
+days   smallest   largest   limits from the formula
+  150      0.03      3.23      0.03 to 3.30
+  500      0.32      2.04      0.31 to 2.09
+ 5000      0.76      1.27      0.74 to 1.30
+
+days   promised risk   real risk   real risk after shrinking   (equal weights 0.100)
+  150        0.058        0.172              0.106
+  500        0.089        0.112              0.102
+ 5000        0.099        0.101              0.100</code></pre>
+<p>With 150 days, the data shows some portfolios that look almost free of risk. They are noise. The "best" portfolio promises a third of the risk that it really has, and it does worse than simply holding equal amounts. <strong>Shrinking</strong> the matrix towards a simple one repairs most of the damage.</p>
+<h2>Computing it properly</h2>
+<ul>
+<li><strong>Never invert to solve.</strong> Use <code>solve(A, b)</code>. It is faster and more accurate.</li>
+<li><strong>For regression, use QR or SVD.</strong> Building <span class="tex" data-s="X transposed times X" data-y="X	the data table: one row per case
+A^\top	transpose: turn rows into columns">X^\top X</span> squares the condition number, so you lose twice as many digits.</li>
+<li><strong>Order matters.</strong> For <span class="tex" data-s="A" data-y="A	a matrix">A</span> of size 1000×2, <span class="tex" data-s="B" data-y="B	a matrix">B</span> of 2×1000 and a vector <span class="tex" data-s="v" data-y="v	a vector (a list of numbers)">v</span>, <span class="tex" data-s="(A times B) times v" data-y="A	a matrix
+B	a matrix
+v	a vector (a list of numbers)">(AB)v</span> takes about 3 million multiplications, and <span class="tex" data-s="A times (B times v)" data-y="A	a matrix
+B	a matrix
+v	a vector (a list of numbers)">A(Bv)</span> only 4,000.</li>
+<li><strong>Adding one row does not need a new fit.</strong> The Sherman-Morrison formula updates the inverse directly. It is what makes online regression fast.</li>
+</ul>
+<pre data-lang="text" data-file="Structure saves work: multiply by (D + u uᵀ), with D diagonal, for a vector v of size n"><code>Naive:       build an n x n matrix              n² steps
+Structured:  D v  +  u (uᵀ v)                   about 3n steps
+For n = 10,000: 100 million steps against 30,000</code></pre>
+<p>Citadel candidates report a question about multiplying very large matrices by using their structure<span class="cite" data-r="1"></span>.</p>
+<h2>Slopes of matrix expressions</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Expression</th>
+<th>Its slope with respect to <span class="tex" data-s="x" data-y="x	a vector, or an input">x</span></th>
+<th>Like, for numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tex" data-s="a transposed times x" data-y="a	a vector, or a correlation
+A^\top	transpose: turn rows into columns
+x	a vector, or an input">a^\top x</span></td>
+<td><span class="tex" data-s="a" data-y="a	a vector, or a correlation">a</span></td>
+<td><span class="tex" data-s="a times x goes to a" data-y="a	a vector, or a correlation
+x	a vector, or an input
+\to	gets closer and closer to">ax \to a</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="x transposed times A times x" data-y="x	a vector, or an input
+A^\top	transpose: turn rows into columns
+A	a matrix">x^\top A x</span> (symmetric <span class="tex" data-s="A" data-y="A	a matrix">A</span>)</td>
+<td><span class="tex" data-s="2 times A times x" data-y="A	a matrix
+x	a vector, or an input">2Ax</span></td>
+<td><span class="tex" data-s="a times x squared goes to 2 times a times x" data-y="a	a vector, or a correlation
+x	a vector, or an input
+\to	gets closer and closer to">ax^2 \to 2ax</span></td>
+</tr>
+<tr>
+<td><span class="tex" data-s="lVert times A times x minus b times rVert ^ 2" data-y="A	a matrix
+x	a vector, or an input
+b	a vector, or a correlation">\lVert Ax - b\rVert^2</span></td>
+<td><span class="tex" data-s="2 times A transposed times (A times x minus b)" data-y="A	a matrix
+A^\top	transpose: turn rows into columns
+x	a vector, or an input
+b	a vector, or a correlation">2A^\top(Ax - b)</span></td>
+<td><span class="tex" data-s="(a times x minus b) squared goes to 2 times a times (a times x minus b)" data-y="a	a vector, or a correlation
+x	a vector, or an input
+b	a vector, or a correlation
+\to	gets closer and closer to">(ax-b)^2 \to 2a(ax-b)</span></td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="The safest portfolio, by calculus"><code>Make wᵀ S w small, with weights that add to 1.   (S is the covariance matrix)
+Slope of  wᵀ S w - c(sum of w - 1)  is  2 S w - c·1 = 0
+so  w is proportional to  S⁻¹ 1
+Two independent assets with variances 1 and 4:   weights proportional to 1 and 1/4,  so 80% and 20%</code></pre>
+<div class="say"><h4>Say it in the interview: "explain linear regression to me, geometrically"</h4>
+<p>"My data gives me a vector y with one entry per row. All the predictions I could make are combinations of the columns of X, which is a flat subspace. Least squares takes the closest point in that subspace, so it projects y onto it. The residual is then perpendicular to every column, which gives the normal equations directly. It also explains a lot of behaviour: adding a column can only make the subspace bigger, so R-squared never falls. If two columns are nearly parallel, the projection is still fine, but its coordinates are unstable. That is multicollinearity: good predictions, bad coefficients."</p></div>
+<h2>Traps</h2>
+<ul>
+<li><strong>"Zero determinant means small numbers."</strong> It means flattened. A matrix with tiny entries can be perfectly fine, so look at the condition number.</li>
+<li><strong>Forgetting that <span class="tex" data-s="A times B is not B times A" data-y="A	a matrix
+B	a matrix">AB \ne BA</span>.</strong> Turning and then stretching is different from stretching and then turning.</li>
+<li><strong>Treating the sample covariance as the truth</strong> in an optimiser.</li>
+<li><strong>Mixing up eigenvalues and singular values.</strong> They agree for positive semi-definite matrices, and not in general.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Linear algebra" data-level="1"><summary><span>The matrix is <span class="tex">2 \times 2</span> with trace 5 and determinant 6. What are the eigenvalues? And of its inverse?</span></summary>
+<div>
+<p>2 and 3, from sum 5 and product 6. The inverse has <span class="tex">1/2</span> and <span class="tex">1/3</span>.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="1"><summary><span><span class="tex" data-s="H" data-y="H	the matrix that makes the shadow (hat matrix)">H</span> is a projection matrix, so <span class="tex" data-s="H squared equals H" data-y="H	the matrix that makes the shadow (hat matrix)">H^2 = H</span>. What can its eigenvalues be?</span></summary>
+<div>
+<p>If <span class="tex" data-s="H times v equals lambda times v" data-y="H	the matrix that makes the shadow (hat matrix)
+v	a vector (a list of numbers)
+\lambda	an eigenvalue: how much a direction is stretched">Hv = \lambda v</span>, then <span class="tex" data-s="H squared times v equals lambda squared times v equals lambda times v" data-y="H	the matrix that makes the shadow (hat matrix)
+v	a vector (a list of numbers)
+\lambda	an eigenvalue: how much a direction is stretched">H^2v = \lambda^2v = \lambda v</span>. So <span class="tex" data-s="lambda squared equals lambda" data-y="\lambda	an eigenvalue: how much a direction is stretched">\lambda^2 = \lambda</span>, which gives 0 or 1.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="2"><summary><span>You add a column of pure noise to a regression. What happens to <span class="tex" data-s="R squared" data-y="R	$R^2$ is the share of variation explained">R^2</span>, to the other coefficients, and to predictions on new data?</span></summary>
+<div>
+<p><span class="tex" data-s="R squared" data-y="R	$R^2$ is the share of variation explained">R^2</span> rises a little or stays the same, because the subspace got bigger. The other coefficients move slightly, since the noise is not exactly at right angles to the other columns in your sample. Predictions on new data get slightly worse.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="2"><summary><span>The correlation of A and B is 0.9, and of B and C is 0.5. What range is possible for A and C?</span></summary>
+<div>
+<p><span class="tex">0.9 \times 0.5 \pm \sqrt{(1 - 0.81)(1 - 0.25)} = 0.45 \pm 0.377</span>. So from 0.07 to 0.83. Outside it, the determinant would be negative.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="2"><summary><span>All <span class="tex" data-s="n" data-y="n	number of rows, or of assets">n</span> stocks have variance 1 and pairwise correlation <span class="tex" data-s="rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho</span>. What are the eigenvalues, and what does the largest one mean?</span></summary>
+<div>
+<p><span class="tex" data-s="1 plus (n minus 1) times rho" data-y="n	number of rows, or of assets
+\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">1 + (n-1)\rho</span> once, for the direction in which all stocks move together, and <span class="tex" data-s="1 minus rho" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">1 - \rho</span> for the other <span class="tex" data-s="n minus 1" data-y="n	number of rows, or of assets">n - 1</span>. The large one is the market. With 100 stocks and <span class="tex" data-s="rho equals 0.3" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)">\rho = 0.3</span> it is 30.7, so 31% of all variance lies in one direction.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="2"><summary><span>If <span class="tex" data-s="Sigma" data-y="\Sigma	the covariance matrix">\Sigma</span> is a covariance matrix, how do you generate correlated normal values from independent ones?</span></summary>
+<div>
+<p>Find <span class="tex" data-s="L" data-y="L	a triangular matrix with $LL^\top = \Sigma$">L</span> with <span class="tex" data-s="L times L transposed equals Sigma" data-y="A^\top	transpose: turn rows into columns
+\Sigma	the covariance matrix">LL^\top = \Sigma</span> (the Cholesky factor), draw independent <span class="tex" data-s="z" data-y="z	independent normal values">z</span>, and use <span class="tex" data-s="L times z" data-y="L	a triangular matrix with $LL^\top = \Sigma$
+z	independent normal values">Lz</span>. Its covariance is <span class="tex" data-s="L times I times L transposed equals Sigma" data-y="L	a triangular matrix with $LL^\top = \Sigma$
+I	the identity matrix: changes nothing
+A^\top	transpose: turn rows into columns
+\Sigma	the covariance matrix">L\,I\,L^\top = \Sigma</span>. For two variables: <span class="tex" data-s="x equals z 1" data-y="x	a vector, or an input
+z	independent normal values">x = z_1</span> and <span class="tex" data-s="y equals rho times z 1 plus the square root of (1 minus rho squared) times z 2" data-y="y	the outcomes, as one long arrow
+\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)
+z	independent normal values">y = \rho z_1 + \sqrt{1 - \rho^2}\,z_2</span>.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="3"><summary><span>Regress <span class="tex" data-s="y" data-y="y	the outcomes, as one long arrow">y</span> on <span class="tex" data-s="x 1" data-y="x	a vector, or an input">x_1</span> and <span class="tex" data-s="x 2" data-y="x	a vector, or an input">x_2</span> together. Can both t-statistics be small while the F-test is very strong?</span></summary>
+<div>
+<p>Yes, if <span class="tex" data-s="x 1" data-y="x	a vector, or an input">x_1</span> and <span class="tex" data-s="x 2" data-y="x	a vector, or an input">x_2</span> are nearly the same. Together they explain <span class="tex" data-s="y" data-y="y	the outcomes, as one long arrow">y</span> well, so <span class="tex" data-s="F" data-y="F	the test that all coefficients are zero">F</span> is large. Neither adds much once the other is present, so each t is small. Geometrically: the plane is well placed, but it is unclear how to divide the shadow between two almost parallel directions.</p></div></details>
+<details class="qa" data-topic="Linear algebra" data-level="3"><summary><span>What does ridge regression do to the eigenvalues of <span class="tex" data-s="X transposed times X" data-y="X	the data table: one row per case
+A^\top	transpose: turn rows into columns">X^\top X</span>?</span></summary>
+<div>
+<p>It adds <span class="tex" data-s="lambda" data-y="\lambda	an eigenvalue: how much a direction is stretched">\lambda</span> to each one. In the direction with eigenvalue <span class="tex" data-s="d" data-y="d	an eigenvalue of the data table">d</span>, the coefficient is multiplied by <span class="tex" data-s="d divided by (d plus lambda)" data-y="d	an eigenvalue of the data table
+\lambda	an eigenvalue: how much a direction is stretched">\frac{d}{d + \lambda}</span>. Directions with a lot of data are hardly touched, and those with little are shrunk almost to zero. And the smallest eigenvalue is now at least <span class="tex" data-s="lambda" data-y="\lambda	an eigenvalue: how much a direction is stretched">\lambda</span>, so the inverse always exists.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Regression is a projection. The residual is perpendicular to the columns.</li>
+<li>Trace is the sum of the eigenvalues, and the determinant their product.</li>
+<li>A covariance matrix has no negative eigenvalue. Equal correlations: <span class="tex" data-s="rho is at least minus 1 divided by (n minus 1)" data-y="\rho	the correlation, from -1 to 1 (rho, say &quot;row&quot;)
+n	number of rows, or of assets">\rho \ge -\frac{1}{n-1}</span>.</li>
+<li>More columns than rows: some portfolios look free of risk, and are not. Shrink.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Aced. <a href="https://www.aced.io/blog/quant-researcher-interview-guide">Quant researcher interview guide</a>. Lists linear algebra questions by firm, including least squares written as an optimisation with constraints.</li>
+<li>NumPy. <a href="https://numpy.org/doc/stable/reference/routines.linalg.html">Linear algebra</a>. The functions used above.</li>
+</ol>

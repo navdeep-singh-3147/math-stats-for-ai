@@ -98,8 +98,8 @@ Formats differ by team and change every year, so treat this as a guide to emphas
 | Product data scientist (big tech) | Probability and statistics inside a product story, A/B tests, metric cases. A 2025 Meta loop reported on Glassdoor had a statistics round with a z-score computed by hand, and a separate product case round [[1]] | [Testing](#testing), [A/B testing](#ab-testing), [Scenarios](#scenarios) |
 | ML engineer or applied scientist | Bias and variance, likelihood, metrics, calibration, regression assumptions, drift | [Estimation](#estimation), [Regression](#regression), [ML statistics](#ml-stats) |
 | Applied AI or LLM engineer | Evaluating with noise, judge agreement, sampling and temperature, pass rates across repeated runs | [LLM statistics](#llm-stats), [Intervals](#intervals) |
-| Quant trader | Expected value, betting and market-making games, fast mental arithmetic [[2]] | [Puzzles](#puzzles), [Betting games](#quant-games) |
-| Quant researcher | All of probability, regression in depth, research judgement such as overfitting a signal [[3]] | [Processes](#processes), [Regression](#regression), [Time series](#time-series) |
+| Quant trader | Expected value, betting and market-making games, fast mental arithmetic [[2]] | [Trading firms section](#trading-guide), [Puzzles](#puzzles) |
+| Quant researcher | All of probability, regression in depth, research judgement such as overfitting a signal [[3]] | [Signals](#alpha-research), [Linear algebra](#linear-algebra), [Regression](#regression) |
 
 Jane Street publishes its own guide to the probability, expected value and market-making ideas it asks about [[4]]. If you are interviewing there, read it.
 

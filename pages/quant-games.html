@@ -1,5 +1,5 @@
 <header class="ph">
-<div class="eb">Interviews · 3 of 5</div><h1>Betting and market-making games</h1>
+<div class="eb">Trading firms · 3 of 12</div><h1>Betting games and expected value</h1>
 <p class="lead">Trading interviews are played, not answered. You will quote prices, size bets and change your mind as information arrives. This page covers the four skills being scored and lets you practise each.</p>
 <div class="meta"><span>1 runnable program</span><span>1 simulator</span></div></header>
 <details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
@@ -91,6 +91,7 @@ Fair value: 2 x 5.5 = 11.
 "The second is lower than it."   lower cards are 1..7, average 4:  12
 Say each step: "Given the 8, the rest average 47 over 9, about 5.2."</code></pre>
 <h3>Classic games</h3>
+<p>For the theory behind these, see <a href="#game-theory">Game theory</a>.</p>
 <ul>
 <li><strong>Guess 2/3 of the average.</strong> Everyone picks 0 to 100, and the closest to two thirds of the average wins. The only equilibrium is 0, but people do not reason that far. Choose around 15 to 25 against a normal group, and explain why.</li>
 <li><strong>Winner's curse auction.</strong> A company is worth between 0 and 100 to its owner, uniformly, and 1.5 times that to you. The owner knows its value and accepts any bid at or above it. You bid 60. If accepted, its value averages 30, and is worth 45 to you, so you lose 15. For <em>any</em> bid <span class="tex" data-s="b" data-y="b	the odds: profit for each ₹1 bet">b</span> you get <span class="tex" data-s="0.75 times b" data-y="b	the odds: profit for each ₹1 bet">0.75b</span> for <span class="tex" data-s="b" data-y="b	the odds: profit for each ₹1 bet">b</span>. Bid zero.</li>
@@ -98,12 +99,14 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."</code></pre
 </ul>
 <div class="say"><h4>Say it in the interview: when they trade against you</h4>
 <p>"You bought at 7.2, so either you like the high side or you have seen something. I'll move my fair value up a little, to about 7.3, and I'm now short one, so I'd rather buy than sell. My new market is 7.1 at 7.5. If you buy again, I'll assume you're informed and move further."</p></div>
+<p>Next: <a href="#market-game">the full routine and a playable game</a>.</p>
 <h2>Mental arithmetic that comes up</h2>
 <ul>
 <li><span class="tex">37 \times 43 = 40^2 - 3^2 = 1591</span>. Use differences of squares.</li>
 <li><span class="tex">1/7 = 0.142857</span>, <span class="tex">1/6 = 0.1667</span>, <span class="tex">1/9 = 0.111</span>, <span class="tex">1/11 = 0.0909</span>, <span class="tex">1/13 = 0.0769</span>.</li>
 <li><span class="tex" data-s="the square root of n" data-y="n	number of bets">\sqrt{n}</span> near a square: <span class="tex">\sqrt{50} \approx 7 + 1/14 = 7.071</span>.</li>
 <li><span class="tex" data-s="e to the power minus 1 equals 0.368" data-y="e	the fixed number 2.718...">e^{-1} = 0.368</span>, <span class="tex" data-s="e to the power minus 2 equals 0.135" data-y="e	the fixed number 2.718...">e^{-2} = 0.135</span>, <span class="tex" data-s="e to the power minus 3 equals 0.050" data-y="e	the fixed number 2.718...">e^{-3} = 0.050</span>, <span class="tex" data-s="the natural log of 2 equals 0.693" data-y="\ln	the natural log: which power of e gives this number?">\ln 2 = 0.693</span>.</li>
+<li>More, with a timed trainer: <a href="#mental-math">Mental maths</a>.</li>
 <li><strong>Rule of 72:</strong> at <span class="tex" data-s="r" data-y="r	number of red cards">r</span>% growth, doubling takes about <span class="tex" data-s="72 divided by r" data-y="r	number of red cards">72/r</span> periods.</li>
 </ul>
 <h2>Traps</h2>

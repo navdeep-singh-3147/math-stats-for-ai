@@ -1,0 +1,221 @@
+<header class="ph">
+<div class="eb">Trading firms · 9 of 12</div><h1>Signals, backtests and portfolios</h1>
+<p class="lead">The research case decides many researcher offers. You are given an idea or a dataset, and asked whether it makes money. This page covers how to test a signal, the many ways a backtest lies, and how to turn a prediction into positions after costs.</p>
+<div class="meta"><span>3 runnable programs</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">\rho</span><span>the correlation of two strategies or signals</span></li>
+<li><span class="tex">R</span><span><span class="tex">R^2</span> is the share of variation explained</span></li>
+<li><span class="tex">\mu</span><span>expected returns</span></li>
+<li><span class="tex">w</span><span>how much of each asset to hold</span></li>
+<li><span class="tex">\propto</span><span>is proportional to: equal after multiplying by a constant</span></li>
+<li><span class="tex">\Sigma</span><span>the covariance matrix of returns</span></li>
+<li><span class="tex">\sigma</span><span>the daily volatility</span></li></ul></details>
+<h2>The question behind this page</h2>
+<p>"Here is a signal. In the backtest it has a Sharpe ratio of 3. Would you trade it?" The right first reaction is suspicion. Interviewers are reported to judge how you check a result about as closely as the model itself<span class="cite" data-r="1"></span>.</p>
+<p>If you come from machine learning, you know validation. What changes here: the signal is tiny, the data moves in time, and other people are trying to take the same profit.</p>
+<h2>Words you need</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Signal, or alpha</strong></td>
+<td>A number for each stock and day that should predict its later return</td>
+</tr>
+<tr>
+<td><strong>Information coefficient (IC)</strong></td>
+<td>The correlation between the signal and the return that followed. 0.03 is useful, and 0.10 is suspicious</td>
+</tr>
+<tr>
+<td><strong>Sharpe ratio</strong></td>
+<td>Average return divided by its standard deviation, per year. Daily value times <span class="tex">\sqrt{252}</span>, about 16</td>
+</tr>
+<tr>
+<td><strong>Turnover</strong></td>
+<td>How much of the portfolio you replace each day. It decides your costs</td>
+</tr>
+<tr>
+<td><strong>Basis point</strong></td>
+<td>One hundredth of a percent</td>
+</tr>
+<tr>
+<td><strong>Drawdown</strong></td>
+<td>The fall from the highest point so far</td>
+</tr>
+</tbody>
+</table>
+<h2>Why a tiny edge can be enough</h2>
+<p>A coin that wins 51% of the time is worthless once and a fortune a million times. The rule of thumb is the <strong>fundamental law</strong>:</p>
+<div class="texd">\text{IR} \approx \text{IC} \times \sqrt{\text{number of independent bets}}</div>
+<div class="rd">
+<p><b>In words</b> The quality of a strategy is the quality of one bet, times the square root of how many independent bets you make in a year.</p>
+<p><b>Example</b> 0.02 x sqrt(6,000) = 1.5.</p></div>
+<p>Here IR is the yearly Sharpe ratio before costs.</p>
+<pre data-lang="text" data-file="IC of 0.02"><code>One stock, one bet a month           0.02 x sqrt(12)          = 0.07      hopeless
+500 stocks, one bet a month          0.02 x sqrt(6,000)       = 1.5       a business
+500 stocks that move in 30 groups    0.02 x sqrt(360)         = 0.4       the honest version</code></pre>
+<p>The last line is where candidates stop too early. Bets on 500 banks and oil companies are not 500 independent bets.</p>
+<pre data-lang="python" data-file="breadth.py"><code>import numpy as np
+rng = np.random.default_rng(227); days, stocks, ic = 252 * 40, 200, 0.02
+def sharpe(common):
+    market = rng.normal(size=(days, 1)); r = common**.5 * market + (1 - common)**.5 * rng.normal(size=(days, stocks))
+    noise = common**.5 * rng.normal(size=(days, 1)) + (1 - common)**.5 * rng.normal(size=(days, stocks))
+    signal = ic * r + (1 - ic**2)**.5 * noise                               # correlation with the return = ic
+    pnl = (signal * r).mean(1); neutral = ((signal - signal.mean(1, keepdims=True)) * r).mean(1)
+    return [x.mean() / x.std() * 252**.5 for x in (pnl, neutral)]
+print(f"rule of thumb, 200 independent bets a day: {ic * (200 * 252)**.5:.1f}")
+for c in (0.0, 0.3):
+    a, b = sharpe(c); print(f"returns and signals share {c:.0%} of their variance: Sharpe {a:.1f}, after removing the market bet {b:.1f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>rule of thumb, 200 independent bets a day: 4.5
+returns and signals share 0% of their variance: Sharpe 4.6, after removing the market bet 4.6
+returns and signals share 30% of their variance: Sharpe 1.1, after removing the market bet 4.3</code></pre>
+<p>If all your signals rise and fall together, and so do the stocks, your 200 small bets become one big bet on the market. The quality collapses. Subtracting the average signal each day removes that bet and brings the quality back. That is why most stock portfolios are <strong>market neutral</strong>.</p>
+<h2>Eight ways a backtest lies</h2>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 745 118" style="width:745px" role="img" aria-label="Check a signal in this order. Most ideas should die on the way. Click a box."><defs><marker id="mkalpharesearch1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M141.4 59.0H160.4" marker-end="url(#mkalpharesearch1)"/><path class="ed" d="M299.2 59.0H318.2" marker-end="url(#mkalpharesearch1)"/><path class="ed" d="M448.1 59.0H467.1" marker-end="url(#mkalpharesearch1)"/><path class="ed" d="M594.0 59.0C603.5 59.0 603.5 27.5 613.0 27.5" marker-end="url(#mkalpharesearch1)"/><path class="ed" d="M594.0 59.0C603.5 59.0 603.5 90.5 613.0 90.5" marker-end="url(#mkalpharesearch1)"/><g class="nd n-b" data-t="1. Reason" data-d="Who is on the other side, and why do they accept to lose? Without a reason, demand much stronger evidence."><rect x="2.0" y="33.5" width="137.4" height="51.0" rx="9"/><text class="nt" x="70.7" y="55.5" text-anchor="middle">1. Reason</text><text class="ns" x="70.7" y="70.5" text-anchor="middle">why should it work?</text></g><g class="nd n-r" data-t="2. Timing" data-d="Shift the signal by one step. If the profit disappears, you were using the future."><rect x="163.4" y="33.5" width="133.8" height="51.0" rx="9"/><text class="nt" x="230.3" y="55.5" text-anchor="middle">2. Timing</text><text class="ns" x="230.3" y="70.5" text-anchor="middle">known at the time?</text></g><g class="nd n-a" data-t="3. Universe" data-d="Use the list of stocks as it was on each day, with the ones that later failed."><rect x="321.2" y="33.5" width="124.9" height="51.0" rx="9"/><text class="nt" x="383.6" y="55.5" text-anchor="middle">3. Universe</text><text class="ns" x="383.6" y="70.5" text-anchor="middle">dead stocks too?</text></g><g class="nd n-a" data-t="4. Luck" data-d="Count all variants that you or your colleagues tested."><rect x="470.1" y="33.5" width="121.9" height="51.0" rx="9"/><text class="nt" x="531.0" y="55.5" text-anchor="middle">4. Luck</text><text class="ns" x="531.0" y="70.5" text-anchor="middle">how many tries?</text></g><g class="nd n-t" data-t="5. Costs" data-d="Spread, fees, and your own effect on the price."><rect x="616.0" y="2.0" width="126.7" height="51.0" rx="9"/><text class="nt" x="679.3" y="24.0" text-anchor="middle">5. Costs</text><text class="ns" x="679.3" y="39.0" text-anchor="middle">after trading?</text></g><g class="nd n-t" data-t="6. New data" data-d="Look at it once."><rect x="616.0" y="65.0" width="126.7" height="51.0" rx="9"/><text class="nt" x="679.3" y="87.0" text-anchor="middle">6. New data</text><text class="ns" x="679.3" y="102.0" text-anchor="middle">untouched period</text></g></svg></div><figcaption>Check a signal in this order. Most ideas should die on the way. Click a box.</figcaption></figure>
+<ol>
+<li><strong>Look-ahead.</strong> The signal uses something that was not known yet: a closing price to trade at that same close, or an earnings figure on the quarter's last day, although it was published five weeks later.</li>
+<li><strong>Survivorship.</strong> You test on companies that exist today. The ones that failed are missing.</li>
+<li><strong>Revised data.</strong> Economic figures are corrected months later. Use the first version.</li>
+<li><strong>Many tries.</strong> The best of 100 useless signals looks excellent.</li>
+<li><strong>Overlapping returns.</strong> Five-day returns that are measured every day share four days. Your t-statistic is far too large.</li>
+<li><strong>One lucky period.</strong> All the profit comes from March 2020.</li>
+<li><strong>Costs left out.</strong> Fast signals suffer most.</li>
+<li><strong>A hidden simple bet.</strong> Your "new" signal is mostly momentum, size, or the market. Regress it on known factors, and look at what is left.</li>
+</ol>
+<pre data-lang="python" data-file="leak.py"><code>import numpy as np
+rng = np.random.default_rng(229); T, N = 252 * 5, 300
+r = rng.normal(0, 0.02, (T, N))                                             # pure noise: nothing can work
+sharpe = lambda x: x.mean() / x.std() * 252**.5
+def test(signal, ret): z = signal - signal.mean(1, keepdims=True); return sharpe((z * ret).mean(1))
+avg3 = (r[2:] + r[1:-1] + r[:-2]) / 3                                       # three-day average that ends today
+print(f"trade tomorrow's return with today's average : Sharpe {test(avg3[:-1], r[3:]):6.1f}")
+print(f"off by one row: trade TODAY's return with it : Sharpe {test(avg3, r[2:]):6.1f}")
+
+tries = [test(rng.normal(size=(T, N)), r) for _ in range(300)]
+print(f"best of 300 random signals over 5 years      : Sharpe {max(tries):6.1f}")
+
+alive = r.sum(0) &gt; np.quantile(r.sum(0), 0.2)                               # drop the worst 20% of companies
+print(f"buy everything that 'still exists today'     : Sharpe {sharpe(r[:, alive].mean(1)):6.1f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>trade tomorrow's return with today's average : Sharpe    0.0
+off by one row: trade TODAY's return with it : Sharpe  137.2
+best of 300 random signals over 5 years      : Sharpe    1.4
+buy everything that 'still exists today'     : Sharpe    2.2</code></pre>
+<p>There is nothing to find in this data. Three common mistakes still "found" something.</p>
+<h2>How sure is a Sharpe ratio?</h2>
+<div class="texd">\text{standard error} \approx \frac{1}{\sqrt{\text{years}}}</div>
+<div class="rd">
+<p><b>In words</b> A Sharpe ratio is uncertain by about one, divided by the square root of the number of years.</p>
+<p><b>Example</b> 4 years: 1/2 = 0.5.</p></div>
+<pre data-lang="text" data-file="A Sharpe of 1.0, measured over 4 years"><code>Standard error   1/sqrt(4) = 0.5        95% range: 0 to 2
+To be sure that 1.0 is above zero (t = 2) you need 4 years. For 0.5, you need 16 years.
+The best of 50 useless ideas over 4 years:  about 2.25 standard errors = Sharpe 1.1
+So "1.1, the best of the 50 that I tried" is exactly what luck looks like.</code></pre>
+<p><strong>What to do about it.</strong> Keep a list of everything you tried. Prefer ideas with a reason. Raise the bar with the number of tries. Keep one period that nobody touches. And check that nearby settings work too: a signal that works with 20 days but not with 18 or 22 is noise.</p>
+<h3>Cross-validation for time series</h3>
+<p>Random folds leak, because neighbouring days share information. Train on the past, and test on the next period. If your target covers five days, leave a gap of at least five days between training and test. This is called <strong>purging</strong>.</p>
+<pre data-lang="text" data-file="Walk forward, with a gap"><code>Train 2015-2018 | gap | test 2019
+Train 2015-2019 | gap | test 2020
+Train 2015-2020 | gap | test 2021</code></pre>
+<h2>From a prediction to a position</h2>
+<p><strong>Size by edge and risk.</strong> For independent assets, the best position is proportional to expected return divided by variance. In general it is <span class="tex" data-s="w is proportional to Sigma inverse times mu" data-y="w	how much of each asset to hold
+\propto	is proportional to: equal after multiplying by a constant
+\Sigma	the covariance matrix of returns
+\mu	expected returns">w \propto \Sigma^{-1}\mu</span>: take more of what pays, less of what is risky, and offset what moves together.</p>
+<pre data-lang="text" data-file="Two ideas"><code>A: expected 2%, sd 10%       2 / 100 = 0.020
+B: expected 2%, sd 20%       2 / 400 = 0.005
+Hold four times as much of A as of B, although the expected return is the same.</code></pre>
+<p>In practice <span class="tex" data-s="mu" data-y="\mu	expected returns">\mu</span> is so noisy that this formula produces wild positions. People shrink the predictions, simplify the covariance matrix (see <a href="#linear-algebra">Linear algebra</a>), and put limits on each position.</p>
+<p><strong>Combining signals.</strong> Two signals with IC 0.03 each, which are unrelated, give <span class="tex">0.03 \times \sqrt2 = 0.042</span> together. If their correlation is 0.8, you get only 0.032. So a weak but <em>different</em> signal is worth more than another copy of a good one.</p>
+<h2>Costs decide which signals live</h2>
+<pre data-lang="python" data-file="costs.py"><code>import numpy as np
+print("A signal earns this many basis points per unit held, and fades over time. Each trade costs 10 bp.")
+print("half-life   gross a day   replaced a day   cost a day   net a day")
+for hl, gross in ((0.5, 6.0), (2, 3.0), (10, 1.5), (40, 0.6)):
+    turnover = 1 - 0.5 ** (1 / hl); cost = 10 * turnover
+    print(f"{hl:6} days {gross:10.1f} {turnover:15.0%} {cost:12.2f} {gross - cost:11.2f}")</code></pre>
+<pre data-lang="text" data-file="output"><code>A signal earns this many basis points per unit held, and fades over time. Each trade costs 10 bp.
+half-life   gross a day   replaced a day   cost a day   net a day
+   0.5 days        6.0             75%         7.50       -1.50
+     2 days        3.0             29%         2.93        0.07
+    10 days        1.5              7%         0.67        0.83
+    40 days        0.6              2%         0.17        0.43</code></pre>
+<p>The signal with the highest gross profit loses money, because it replaces most of the portfolio every day. A slow and boring one wins. The best answer for the first signal is often to trade it <em>partially</em>: move only some of the way to the new target, or use it to time trades that you wanted to make anyway.</p>
+<p><strong>Your own trades move the price.</strong> A common rule is that this <strong>impact</strong> grows with the square root of size: <span class="tex" data-s="impact is about sigma times the square root of (your volume over daily volume)" data-y="\sigma	the daily volatility">\text{impact} \approx \sigma\sqrt{\frac{\text{your volume}}{\text{daily volume}}}</span>. With a daily volatility of 2%, trading 1% of the day's volume costs about 0.2%. So each strategy has a <strong>capacity</strong>: the amount of money at which costs eat the profit.</p>
+<h2>The order book in five minutes</h2>
+<p>The <strong>order book</strong> lists what people are willing to buy and sell.</p>
+<pre data-lang="text" data-file="A small order book"><code>        Bids (buyers)              Asks (sellers)
+        99.98   x 300              100.00  x 200
+        99.97   x 500              100.01  x 900
+        99.96   x 800              100.02  x 400
+Spread 0.02.    Middle 99.99.
+Buy 500 now:    200 at 100.00 and 300 at 100.01    average 100.006.    You paid 0.016 above the middle.</code></pre>
+<ul>
+<li><strong>A market order</strong> trades now, and pays the spread.</li>
+<li><strong>A limit order</strong> waits, and may earn the spread. But it is filled most often when the price is about to move against you. That is adverse selection again.</li>
+<li><strong>Imbalance.</strong> More buyers than sellers near the top suggests that the next move is up. Weight the middle by it: <span class="tex">\frac{300 \times 100.00 + 200 \times 99.98}{500} = 99.992</span>, a little above the simple middle.</li>
+<li><strong>Position in the queue</strong> matters, because orders at the same price are filled in order of arrival.</li>
+</ul>
+<h2>A research case, answered</h2>
+<div class="dlg">
+<p><strong>Interviewer:</strong> You have daily prices for 3,000 stocks over ten years, and a dataset that counts how often each company is mentioned in the news. Is there a signal?</p>
+<p><strong>Candidate:</strong> First a reason. More attention may push prices up for a few days as people buy, and then they fall back. So I expect a rise and then a reversal, stronger in small companies.</p>
+<p>Then the data. When was each mention available? I need the publication time, not the date in the article. Did the source cover the same companies in all ten years, or were they added after they became famous? I'd plot the number of companies covered per month.</p>
+<p>The signal: mentions today compared with that company's own usual level, because big companies are always mentioned. Then I rank stocks each day, so that outliers don't matter, and make it neutral to sector and size.</p>
+<p><strong>Interviewer:</strong> You find an IC of 0.015 for the next day.</p>
+<p><strong>Candidate:</strong> With 2,500 days, the standard error of the average daily IC matters. If daily ICs vary by 0.05, it's 0.05/50 = 0.001, so t is 15. That's very high for this kind of idea, so I would suspect a leak first. I'd delay the signal by one more day. If it falls to zero, either it is very fast or the timestamps are wrong.</p>
+<p><strong>Interviewer:</strong> It falls to 0.005.</p>
+<p><strong>Candidate:</strong> So part of it is fast, or leaks. I'd check the articles by hour: do they come <em>after</em> the price move? News often reports moves that have already happened. I'd test only articles published before the open, and trade at the open.</p>
+<p>Then costs. At one day of holding, turnover is large. An IC of 0.005 with a daily spread between stocks of 2% is 1 basis point per unit of signal. The cost is several. So it isn't tradable alone. I might use it to decide <em>when</em> to do trades from slower signals.</p>
+<p><strong>Interviewer:</strong> So was it a waste of time?</p>
+<p><strong>Candidate:</strong> No. I'd write down what I tried, so that it counts in the number of tests. And I'd check the reversal over the following weeks, which was my original idea and would have much lower turnover. But I'd say in advance that this is my second test on the same data.</p></div>
+<div class="say"><h4>Say it in the interview: "your signal has a Sharpe of 3. What next?"</h4>
+<p>"I'd try to kill it. First timing: I delay it by one step and see whether it survives. Then the universe: does it include companies that no longer exist? Then I ask how many versions were tried before this one. Then I subtract realistic costs, look at the profit per year and per sector, and regress it on known factors. If it's still alive, I look once at a period that nobody has touched. I expect maybe half of the backtest's Sharpe in real trading, so I'd size it for that."</p></div>
+<h2>Traps</h2>
+<ul>
+<li><strong>Reporting <span class="tex" data-s="R squared" data-y="R	$R^2$ is the share of variation explained">R^2</span> and stopping.</strong> An <span class="tex" data-s="R squared" data-y="R	$R^2$ is the share of variation explained">R^2</span> of 0.1% can be a fortune, and 5% is almost certainly a mistake.</li>
+<li><strong>Tuning on the final period</strong>, even once. Then it is training data.</li>
+<li><strong>Predicting prices and not returns.</strong> Prices are close to a random walk, so any model looks brilliant: tomorrow is close to today.</li>
+<li><strong>Machine learning first.</strong> Begin with a ranked signal and a straight line. Add complexity only if it wins on later data.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Alpha research" data-level="1"><summary><span>A strategy earns 0.04% a day on average, with a daily standard deviation of 0.8%. What is the Sharpe ratio, and how long until you are fairly sure that it is real?</span></summary>
+<div>
+<p><span class="tex">0.05</span> a day, times 15.9, is 0.79 a year. For a t-value of 2 you need <span class="tex">(2/0.79)^2 = 6.4</span> years.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="1"><summary><span>Why does a model that predicts tomorrow's <em>price</em> reach <span class="tex" data-s="R squared equals 0.99" data-y="R	$R^2$ is the share of variation explained">R^2 = 0.99</span>?</span></summary>
+<div>
+<p>Because tomorrow's price is almost today's price. Predicting "no change" reaches the same. Look at the <span class="tex" data-s="R squared" data-y="R	$R^2$ is the share of variation explained">R^2</span> for <em>returns</em>, and compare with the no-change forecast.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="2"><summary><span>You measure five-day returns every day and get a t-statistic of 4. What is wrong?</span></summary>
+<div>
+<p>Neighbouring returns share four of five days, so you have about one fifth as many independent observations. The t-value is too large by about <span class="tex">\sqrt5 = 2.2</span>, so the honest one is near 1.8. Use every fifth day, or Newey-West errors with at least four lags.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="2"><summary><span>Signal A has an IC of 0.03. Signal B has 0.02, and its correlation with A is 0.8. Should you add B?</span></summary>
+<div>
+<p>Hardly. The best combination has <span class="tex" data-s="I times C squared equals (0.03 squared plus 0.02 squared minus 2 times (0.8) times (0.03) times (0.02)) divided by (1 minus 0.64) equals 0.00094">IC^2 = \frac{0.03^2 + 0.02^2 - 2(0.8)(0.03)(0.02)}{1 - 0.64} = 0.00094</span>, so 0.031. What matters is the part of B that A does not contain: <span class="tex">0.02 - 0.8 \times 0.03 = -0.004</span>, slightly negative. B only helps as a small hedge.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="2"><summary><span>You doubled the money in a strategy, and profits rose by only 20%. Explain.</span></summary>
+<div>
+<p>Impact. Trading costs per unit grow with the square root of size, so total cost grows with the power 1.5, while the gross profit only doubles. Near capacity, more money adds little. Trade more slowly, spread the trades over the day, or stop growing.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="3"><summary><span>A 25-factor model and a 100-factor model. The second one performs 25% better in the backtest. Which one do you use?</span></summary>
+<div>
+<p>First ask: in which data? In the training period, more factors always win. On later data, I would test the difference itself: daily profit of one minus the other, with a standard error. A gain from a Sharpe of 1.0 to 1.25 cannot be seen in a few years. Then stability: do the 75 extra factors keep their signs from year to year? And costs, because more factors usually trade more. Without strong evidence I would keep 25, or shrink the 100 heavily. A question like this is reported from AQR<span class="cite" data-r="1"></span>.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="3"><summary><span>Two strategies each have a Sharpe of 1, and their correlation is <span class="tex" data-s="rho" data-y="\rho	the correlation of two strategies or signals">\rho</span>. What is the Sharpe of an equal mix? When does adding a strategy with Sharpe 0.5 help?</span></summary>
+<div>
+<p>Return 2, sd <span class="tex" data-s="the square root of (2 plus 2 times rho)" data-y="\rho	the correlation of two strategies or signals">\sqrt{2 + 2\rho}</span>: Sharpe <span class="tex" data-s="2 divided by (the square root of (2 plus 2 times rho))" data-y="\rho	the correlation of two strategies or signals">\frac{2}{\sqrt{2+2\rho}}</span>. Unrelated: 1.41. With <span class="tex" data-s="rho equals 0.5" data-y="\rho	the correlation of two strategies or signals">\rho = 0.5</span>: 1.15. A new strategy helps if its Sharpe is above <span class="tex" data-s="rho" data-y="\rho	the correlation of two strategies or signals">\rho</span> times the existing one. So one with 0.5 helps if its correlation with the first is below 0.5.</p></div></details>
+<details class="qa" data-topic="Alpha research" data-level="3"><summary><span>How would you test whether a trader is skilled or lucky?</span></summary>
+<div>
+<p>Compare with a sensible base: subtract the return that you would get from the same market and factor exposure. Then the t-value is the Sharpe of the rest times <span class="tex" data-s="the square root of years">\sqrt{\text{years}}</span>. Correct for selection: you are asking because the results were good, and the best of 100 traders without skill looks excellent. Better evidence comes from many small bets: does the price move in their favour after each trade, more often than after random trades at the same times?</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Try to kill the signal: timing, universe, number of tries, costs, new data.</li>
+<li>Quality is IC times the root of <em>independent</em> bets.</li>
+<li>A Sharpe ratio has an error of about one over the root of the years.</li>
+<li>A weak, different signal beats another copy of a good one.</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>Aced. <a href="https://www.aced.io/blog/quant-researcher-interview-guide">Quant researcher interview guide</a>. Says that checking for overfitting, leakage and false discoveries carries the most weight in research cases, with reported questions from ten firms.</li>
+</ol>

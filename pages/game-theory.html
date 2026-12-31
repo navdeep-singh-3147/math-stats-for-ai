@@ -1,0 +1,166 @@
+<header class="ph">
+<div class="eb">Trading firms · 5 of 12</div><h1>Game theory, auctions and bluffing</h1>
+<p class="lead">In probability questions the world does not care what you do. In game theory another person does, and is trying to win. This page covers equilibrium, mixed strategies, auctions and bluffing, with games small enough to solve by hand.</p>
+<div class="meta"><span>1 runnable program</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">B</span><span>size of the bet</span></li>
+<li><span class="tex">P</span><span>size of the pot</span></li>
+<li><span class="tex">p</span><span>the chance that you choose the first option</span></li>
+<li><span class="tex">a</span><span>the number above which you double</span></li>
+<li><span class="tex">c</span><span>the number above which I call</span></li>
+<li><span class="tex">n</span><span>number of bidders</span></li>
+<li><span class="tex">E</span><span>the long-run average</span></li>
+<li><span class="tex">w</span><span>your chance of winning</span></li>
+<li><span class="tex">b</span><span>what you bid</span></li>
+<li><span class="tex">v</span><span>what the item is worth to you</span></li></ul></details>
+<h2>The question behind this page</h2>
+<p>"We each write down 1, 2 or 3. If we match, I pay you that number. If not, you pay me 1. How do you play?" If you always choose 3, I will never choose 3. If I know that you know that, I may choose it after all. You need a way to stop this circle.</p>
+<h2>Two ideas that solve most games</h2>
+<h3>1. Remove bad choices</h3>
+<p>A choice is <strong>dominated</strong> if another one is at least as good against everything the opponent can do. Cross it out. Then look again: the opponent has fewer good answers too.</p>
+<pre data-lang="text" data-file="Two shops choose a price. Profits shown as (yours, theirs)"><code>                 They: low      They: high
+You: low          5, 5            9, 2
+You: high         2, 9            7, 7
+Against low, you prefer low (5 &gt; 2). Against high, you prefer low (9 &gt; 7).
+"High" is dominated. The same holds for them. Both end at 5, 5, although 7, 7 was possible.</code></pre>
+<p>This is the <strong>prisoner's dilemma</strong>. Good choices for each person can lead to a bad result for both.</p>
+<h3>2. Equilibrium: nobody wants to change</h3>
+<p>A <strong>Nash equilibrium</strong> is a pair of strategies where neither player gains by changing alone. In the table, low-low is one. High-high is not, because each would like to cut the price.</p>
+<h2>Mixed strategies: when you must be unpredictable</h2>
+<p>In penalty kicks and rock-paper-scissors, any fixed choice loses. You must choose at random, with the right chances.</p>
+<p><strong>The trick:</strong> choose your chances so that your <em>opponent</em> does not care what they do. If they did care, they would have a best answer, and you would be exploitable.</p>
+<pre data-lang="text" data-file="Matching coins with uneven payments"><code>Both show heads: you win 3.   Both show tails: you win 1.   Different: you lose 2.
+You show heads with chance p.
+If they show heads, you get:   3p - 2(1-p) = 5p - 2
+If they show tails, you get:  -2p + 1(1-p) = 1 - 3p
+Make them equal:               5p - 2 = 1 - 3p     -&gt;   p = 3/8
+Value of the game:             5 x 3/8 - 2         =   -1/8
+You lose 1/8 a round, however well you play. Ask for a fee of at least 1/8, or do not play.</code></pre>
+<p>Notice that you show heads <em>less</em> often than tails, although heads pays you more. If you showed it often, they would simply stop showing heads.</p>
+<figure class="ix flow">
+<div class="fs"><svg viewBox="0 0 692 118" style="width:692px" role="img" aria-label="How to solve a two-person game. Click a box."><defs><marker id="mkgametheory1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" class="ah"/></marker></defs><path class="ed" d="M132.5 59.0H167.5" marker-end="url(#mkgametheory1)"/><path class="ed" d="M305.8 59.0H340.8" marker-end="url(#mkgametheory1)"/><path class="ed" d="M484.9 59.0C512.8 59.0 512.8 27.5 540.6 27.5" marker-end="url(#mkgametheory1)"/><path class="ed" d="M484.9 59.0C512.8 59.0 512.8 90.5 540.6 90.5" marker-end="url(#mkgametheory1)"/><text class="el" x="512.8" y="46.8" text-anchor="middle">yes</text><text class="el" x="512.8" y="78.2" text-anchor="middle">no</text><g class="nd n-b" data-t="Write the table" data-d="Rows are your choices, columns are theirs."><rect x="2.0" y="33.5" width="128.5" height="51.0" rx="9"/><text class="nt" x="66.3" y="55.5" text-anchor="middle">Write the table</text><text class="ns" x="66.3" y="70.5" text-anchor="middle">your payoff</text></g><g class="nd n-b" data-t="Cross out" data-d="Repeat until nothing more can be removed."><rect x="170.5" y="33.5" width="133.2" height="51.0" rx="9"/><text class="nt" x="237.2" y="55.5" text-anchor="middle">Cross out</text><text class="ns" x="237.2" y="70.5" text-anchor="middle">dominated choices</text></g><g class="nd n-a" data-t="Stable cell?" data-d="Look for a cell that is best in its column for you and best in its row for them."><rect x="343.8" y="33.5" width="139.2" height="51.0" rx="9"/><text class="nt" x="413.3" y="55.5" text-anchor="middle">Stable cell?</text><text class="ns" x="413.3" y="70.5" text-anchor="middle">nobody would move</text></g><g class="nd n-t" data-t="Pure equilibrium" data-d="Play it every time."><rect x="543.6" y="2.0" width="146.7" height="51.0" rx="9"/><text class="nt" x="616.9" y="24.0" text-anchor="middle">Pure equilibrium</text><text class="ns" x="616.9" y="39.0" text-anchor="middle">done</text></g><g class="nd n-t" data-t="Mix" data-d="Choose chances so that every choice of theirs gives the same result."><rect x="543.6" y="65.0" width="146.7" height="51.0" rx="9"/><text class="nt" x="616.9" y="87.0" text-anchor="middle">Mix</text><text class="ns" x="616.9" y="102.0" text-anchor="middle">make them indifferent</text></g></svg></div><figcaption>How to solve a two-person game. Click a box.</figcaption></figure>
+<p>A computer solves any such game as a small optimisation problem.</p>
+<pre data-lang="python" data-file="solve_game.py"><code>import numpy as np
+from scipy.optimize import linprog
+def solve(A):
+    """A[i][j] = what the row player wins. Returns the row player's mix and the value of the game."""
+    A = np.array(A, float); m, n = A.shape
+    # maximise v so that the mix earns at least v against every column
+    r = linprog(np.r_[np.zeros(m), -1], A_ub=np.c_[-A.T, np.ones(n)], b_ub=np.zeros(n),
+                A_eq=[np.r_[np.ones(m), 0]], b_eq=[1], bounds=[(0, 1)] * m + [(None, None)])
+    return r.x[:m].round(3), round(r.x[-1], 3)
+
+print("uneven coins           ", *solve([[3, -2], [-2, 1]]))
+print("rock paper scissors    ", *solve([[0, -1, 1], [1, 0, -1], [-1, 1, 0]]))
+print("match 1, 2, 3 or pay 1 ", *solve([[1, -1, -1], [-1, 2, -1], [-1, -1, 3]]))</code></pre>
+<pre data-lang="text" data-file="output"><code>uneven coins            [0.375 0.625] -0.125
+rock paper scissors     [0.333 0.333 0.333] -0.0
+match 1, 2, 3 or pay 1  [0.462 0.308 0.231] -0.077</code></pre>
+<p>The last line answers the opening question. You choose 1 most often and 3 least often, and the game loses a little on average.</p>
+<h2>Bluffing, in one small poker game</h2>
+<p>You get either an ace or a queen, with equal chance. The opponent has a king. There are 2 chips in the pot. You may bet 2 or give up the hand. If you bet, they may call or fold.</p>
+<p>An ace always bets. How often should a queen bet?</p>
+<ol class="walk">
+<li><strong>Make them indifferent to calling.</strong> They pay 2 to win 4 (the pot plus your bet). Calling breaks even if they win one time in three.</li>
+<li><strong>So one third of your bets must be bluffs.</strong> You bet every ace. For every two aces, bluff with one queen: bet half of your queens.</li>
+<li><strong>Make yourself indifferent to bluffing.</strong> A bluff wins 2 if they fold and loses 2 if they call. So they must call half the time.</li>
+<li><strong>Result.</strong> Neither side can improve.</li>
+</ol>
+<pre data-lang="text" data-file="What the bluff is worth to you"><code>Without bluffing     they fold every time you bet. You win the pot of 2 half the time       = 1.00
+With perfect bluffs  ace (1/2):   called half the time: 4, otherwise 2, average 3           = 1.50
+                     queen (1/2): 0 on average, by step 3                                   = 0.00
+                     total                                                                  = 1.50
+Bluffing makes your good hands more valuable, because people must pay to see them.</code></pre>
+<p><strong>General rule.</strong> For a bet of size <span class="tex" data-s="B" data-y="B	size of the bet">B</span> into a pot of size <span class="tex" data-s="P" data-y="P	size of the pot">P</span>, bluffs should be <span class="tex" data-s="B divided by (P plus 2 times B)" data-y="B	size of the bet
+P	size of the pot">\frac{B}{P + 2B}</span> of your bets, and the other side should call <span class="tex" data-s="P divided by (P plus B)" data-y="P	size of the pot
+B	size of the bet">\frac{P}{P + B}</span> of the time.</p>
+<p><strong>Pot odds.</strong> If it costs 2 to win 4, you need to win more than <span class="tex">\frac{2}{2 + 4} = 33\%</span> of the time. Every trading decision has this form: what do I risk, what can I win, how often?</p>
+<h2>Auctions</h2>
+<h3>Second price: bid the truth</h3>
+<p>The highest bid wins but pays the <em>second</em> highest bid. Bid exactly your value. If you bid lower, you may lose something you wanted, at a price you liked. If you bid higher, you may win at a price above your value. Your bid only decides <em>whether</em> you win, and not what you pay.</p>
+<h3>First price: shade your bid</h3>
+<p>The highest bid wins and pays its own bid. If you bid your value, you never gain anything. So bid less, and accept that you will sometimes lose.</p>
+<pre data-lang="text" data-file="Two bidders, values uniform from 0 to 100. Your value is 60."><code>Suppose the other person bids half of their value. Their bid is then uniform from 0 to 50.
+You bid b:      chance to win = b/50        gain = 60 - b
+Average gain    = b(60 - b)/50              highest at b = 30, half your value
+So "bid half" is the best answer to "bid half": an equilibrium.
+With n bidders: bid (n - 1)/n of your value. Five bidders, value 60: bid 48.</code></pre>
+<div class="texd">b(v) = \frac{n-1}{n}\,v</div>
+<div class="rd">
+<p><b>In words</b> Bid your value, multiplied by the number of other bidders and divided by the number of all bidders.</p>
+<ul>
+<li><span class="tex">b</span> what you bid</li>
+<li><span class="tex">v</span> what the item is worth to you</li>
+<li><span class="tex">n</span> number of bidders</li></ul>
+<p><b>Example</b> Five bidders, value 60: 4/5 x 60 = 48.</p></div>
+<p><strong>Which auction earns more for the seller?</strong> With these assumptions, the same. For two bidders, both give one third of the maximum on average: <span class="tex" data-s="the average of second highest value equals 33.3" data-y="E	the long-run average">E[\text{second highest value}] = 33.3</span>, and <span class="tex" data-s="(the average of highest value) divided by 2 equals 33.3" data-y="E	the long-run average">E[\text{highest value}]/2 = 33.3</span>. This is called <strong>revenue equivalence</strong>.</p>
+<h3>Common value: the winner's curse</h3>
+<p>Now everyone bids for the <em>same</em> thing, such as a jar of coins, and each has their own estimate. Whoever wins had the <em>highest</em> estimate, which is probably too high.</p>
+<pre data-lang="text" data-file="A jar holds ₹100. Ten people estimate, each with an error of about ₹20."><code>Average of all ten estimates         about ₹100
+Highest of the ten                   about ₹131      (1.54 standard deviations above)
+Bid your own estimate, and winning costs you ₹31 on average.</code></pre>
+<p>So ask before you bid: "If I win, what does that tell me?" It is the same thought as adverse selection in <a href="#market-game">Market making</a>.</p>
+<h2>Games in turns: start from the end</h2>
+<p>If players move one after another, solve the last move first, then the one before.</p>
+<h3>Pirates</h3>
+<p>Five pirates share 100 coins. The oldest proposes a split. If at least half agree, it happens. Otherwise he is thrown overboard and the next one proposes. Each wants to live first, and then coins.</p>
+<pre data-lang="text" data-file="Backwards, from two pirates to five. Pirates are named by age: 1 is the youngest."><code>2 left:   pirate 2 needs one vote of two: his own.           2 keeps 100, 1 gets 0
+3 left:   pirate 3 needs one more vote. Pirate 1 would get 0 later: give him 1.     99, 0, 1
+4 left:   pirate 4 needs one more. Pirate 2 would get 0 later: give him 1.          99, 0, 1, 0
+5 left:   pirate 5 needs two more. Pirates 3 and 1 would get 0: give each 1.        98, 0, 1, 0, 1</code></pre>
+<h3>Take-away games</h3>
+<p>There are 21 stones. Each player takes 1, 2 or 3. Whoever takes the last one wins. Find the <strong>losing positions</strong> from the end: 0 stones, then 4, 8, 12, 16, 20. From 21 you take 1 and leave 20. After that, whatever they take, complete it to 4.</p>
+<h2>When the other person is not perfect</h2>
+<p>Equilibrium protects you. It does not win the most against a weak player.</p>
+<pre data-lang="text" data-file="Rock paper scissors against someone who plays rock half the time (paper 1/4, scissors 1/4)"><code>Equilibrium (1/3 each)      average 0
+Always paper                wins 1/2, loses 1/4                    average +0.25
+But once you always play paper, you can be exploited too. Move a little and watch.</code></pre>
+<p>In an interview, say both: "In equilibrium I'd do this. Against you, after three rounds of heads, I'd shift a little towards the best answer."</p>
+<div class="say"><h4>Say it in the interview: any two-player game</h4>
+<p>"First I'd check whether any choice is dominated. Then whether there is a stable pair, where neither of us wants to change. If not, we have to mix, and I choose my chances so that you're indifferent between your options. That gives me a guaranteed average, whatever you do. If I see that you're not playing that way, I can do better by moving towards the best reply, but then I'm open to being exploited, so I'd move gradually."</p></div>
+<h2>Traps</h2>
+<ul>
+<li><strong>Making yourself indifferent.</strong> You choose your chances so that <em>they</em> are indifferent.</li>
+<li><strong>Assuming a perfect opponent</strong> in "guess two thirds of the average". Real people do not reach zero.</li>
+<li><strong>Forgetting the information in the other person's move.</strong> Why are they offering this?</li>
+<li><strong>Confusing the two auctions.</strong> Truth in second price, less than the truth in first price.</li>
+</ul>
+<h2>Practice</h2>
+<details class="qa" data-topic="Game theory" data-level="1"><summary><span>In a sealed second-price auction your value is 80. You learn that a rival will bid 100. What do you bid?</span></summary>
+<div>
+<p>Still 80. You lose, and that is right: winning would cost 100 for something worth 80.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="1"><summary><span>100 stones, take 1 to 6 each time, the last stone wins. You go first. What is your first move?</span></summary>
+<div>
+<p>Losing positions are multiples of 7. <span class="tex">100 = 14 \times 7 + 2</span>, so take 2. After that, complete every move to 7.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="2"><summary><span>We each show 1 or 2 fingers. If the total is odd I pay you the total. If it is even you pay me the total. Is the game fair?</span></summary>
+<div>
+<p>Your payoffs: (1,1) −2, (1,2) +3, (2,1) +3, (2,2) −4. You show 1 with chance <span class="tex" data-s="p" data-y="p	the chance that you choose the first option">p</span>: against 1 you get <span class="tex" data-s="minus 2 times p plus 3 times (1 minus p) equals 3 minus 5 times p" data-y="p	the chance that you choose the first option">-2p + 3(1-p) = 3 - 5p</span>, against 2 you get <span class="tex" data-s="3 times p minus 4 times (1 minus p) equals 7 times p minus 4" data-y="p	the chance that you choose the first option">3p - 4(1-p) = 7p - 4</span>. Equal at <span class="tex" data-s="p equals 7 divided by 12" data-y="p	the chance that you choose the first option">p = 7/12</span>, and the value is <span class="tex">3 - 35/12 = +1/12</span>. The game is slightly in your favour.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="2"><summary><span>Two people split ₹100. Each secretly names an amount. If the total is at most 100, each gets what they named. Otherwise nobody gets anything. What are the equilibria?</span></summary>
+<div>
+<p>Every pair that adds up to exactly 100 is one: neither can ask for more without losing everything, or for less without giving money away. Also both asking for 100. With so many equilibria, people choose the obvious one, 50 and 50. This is called a <strong>focal point</strong>.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="2"><summary><span>I bet 10 into a pot of 20. How often must you win to call? How often should I be bluffing?</span></summary>
+<div>
+<p>You pay 10 to win 30, so you need <span class="tex">10/40 = 25\%</span>. For you to be indifferent, a quarter of my bets should be bluffs. The rule gives the same: <span class="tex">\frac{10}{20 + 20} = 25\%</span>.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="3"><summary><span>Three people in a first-price auction have values uniform from 0 to 1. What does the seller earn on average, and what would a second-price auction earn?</span></summary>
+<div>
+<p>Each bids <span class="tex">\frac23</span> of the value. The highest of three values averages <span class="tex">\frac34</span>, so the seller gets <span class="tex">\frac23 \times \frac34 = \frac12</span>. In a second-price auction the seller gets the second highest value, which averages <span class="tex">\frac24 = \frac12</span>. The same, as revenue equivalence says.</p></div></details>
+<details class="qa" data-topic="Game theory" data-level="3"><summary><span>You and I each get a private number, uniform from 0 to 1. The higher one wins ₹1 from the other. Before showing, you may say "double", and I may then fold and pay ₹1, or call and play for ₹2. When should you double?</span></summary>
+<div>
+<p>I call only when I win often enough. Calling risks 2 instead of a sure loss of 1, so I need <span class="tex" data-s="2 times w minus 2 times (1 minus w) is at least minus 1" data-y="w	your chance of winning">2w - 2(1-w) \ge -1</span>, which means a winning chance of at least <span class="tex">\frac14</span>. If you double with numbers above <span class="tex" data-s="a" data-y="a	the number above which you double">a</span>, I call above <span class="tex" data-s="c" data-y="c	the number above which I call">c</span>, with <span class="tex" data-s="(c minus a) divided by (1 minus a) equals 1 over 4" data-y="c	the number above which I call
+a	the number above which you double">\frac{c-a}{1-a} = \frac14</span> against your good hands. With only strong doubles I would fold weak hands, so you should add some of your <em>worst</em> hands as bluffs, the ones that would lose anyway. The structure to say aloud is: double the best and some of the worst, and simply play the middle.</p></div></details>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>Remove dominated choices, look for a stable pair, otherwise mix.</li>
+<li>Mix so that the opponent is indifferent.</li>
+<li>Bluffs are <span class="tex" data-s="B divided by (P plus 2 times B)" data-y="B	size of the bet
+P	size of the pot">B/(P+2B)</span> of your bets. Calls are <span class="tex" data-s="P divided by (P plus B)" data-y="P	size of the pot
+B	size of the bet">P/(P+B)</span>.</li>
+<li>Second price: bid the truth. First price: <span class="tex" data-s="(n minus 1) divided by n" data-y="n	number of bidders">(n-1)/n</span> of it.</li>
+<li>If I win, what does that tell me?</li>
+</ul></div>
+<h2>References</h2>
+<ol class="refs">
+<li>OphyAI. <a href="https://ophyai.com/blog/company-guides/susquehanna-interview-guide">Susquehanna interview guide</a>. Reports that the firm uses poker and strategy games to teach decisions under uncertainty, and that interviewers grade the reasoning.</li>
+<li>SciPy. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html">linprog</a>. The optimiser used to solve the games above.</li>
+</ol>

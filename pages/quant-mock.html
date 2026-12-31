@@ -1,0 +1,172 @@
+<header class="ph">
+<div class="eb">Trading firms · 12 of 12</div><h1>Mock interviews for trading firms</h1>
+<p class="lead">Three complete interviews written out: a trader round, a researcher round and a fit round. Cover the candidate's part, answer aloud, and compare. The comments show what was scored.</p>
+<div class="meta"><span>3 mock interviews</span><span>Score sheet</span></div></header>
+<details class="syp"><summary>Symbols on this page<small>Click any formula in the text to see it in words</small></summary>
+<ul>
+<li><span class="tex">x</span><span>the input</span></li>
+<li><span class="tex">y</span><span>the outcome</span></li>
+<li><span class="tex">\pi</span><span>3.14159..., the circle number</span></li></ul></details>
+<h2>How to use these</h2>
+<p>Read only the interviewer's lines first. Answer each one aloud before you look. Record yourself once: the silences are longer than you think.</p>
+<h2>Interview 1: trader, 30 minutes</h2>
+<p><strong>Topic: one coin game that keeps changing.</strong></p>
+<div class="dlg">
+<p><strong>Interviewer:</strong> I flip a fair coin three times. You get ₹1 for every head. What would you pay?</p>
+<p><strong>Candidate:</strong> The average is 1.5 heads, so up to ₹1.50.</p>
+<p><strong>Interviewer:</strong> Now you may re-flip <em>one</em> coin after you see all three.</p>
+<p><strong>Candidate:</strong> I re-flip a tail if there is one, and that adds half a head. There is a tail unless I got three heads, so with chance 7/8. The value is 1.5 + 7/16, about 1.94.</p>
+<p><strong>Interviewer:</strong> Now I also have three coins, and one re-flip. Whoever has more heads wins ₹10. A tie pays nothing. I flip first, and you see my final result. What is the game worth to you?</p>
+<p><strong>Candidate:</strong> I'd expect it to be good for me, because I act last, but only slightly. Let me find your result first. You re-flip a tail if you have one. You end with three heads if you got three at once, 1/8, or two and then a head, 3/8 times 1/2. Together 5/16. Two heads: two and a failed re-flip, 3/16, or one and a success, 3/16: 6/16. One head: one and a failure, 3/16, or none and a success, 1/16: 4/16. None: 1/16. They add up to 1.</p>
+<p>I'd always re-flip a tail as well, because a head never hurts me. So my result has the same distribution as yours. So by symmetry the game is worth zero. I said that acting last would help, but here I have no use for the information.</p>
+<p><strong>Interviewer:</strong> When would you have a use for it?</p>
+<p><strong>Candidate:</strong> If the re-flip could make me worse. For example if I had to re-flip <em>all</em> coins. Then I'd do it only when I'm behind.</p>
+<p><strong>Interviewer:</strong> Good. Let's trade. Make me a market on the total number of heads in our six coins, after both re-flips. One wide.</p>
+<p><strong>Candidate:</strong> Each of us averages 1.94, so 3.875 together. I'll say 3.4 at 4.4.</p>
+<p><strong>Interviewer:</strong> I buy at 4.4.</p>
+<p><strong>Candidate:</strong> I'm short one at 4.4. You see your own coins, so you may have three heads. If you do, the fair value is 3 + 1.94 = 4.94, and I've lost half a rupee. If you're guessing, it is still 3.9. I'll go to 4.5 as fair, and I'm short, so I lean up: 4.1 at 5.1.</p>
+<p><strong>Interviewer:</strong> I sell at 4.1.</p>
+<p><strong>Candidate:</strong> So I'm flat, and earned 0.3. You bought and then sold lower, so I think you didn't have a strong view. My fair value goes back towards 4.</p></div>
+<div class="note"><h4>What was scored</h4>
+<p><strong>Correcting your own guess.</strong> "I said acting last would help, but here I have no use for the information" is the best sentence in the interview. <strong>Checking that chances add up to 1.</strong> <strong>Moving in the right direction</strong> after the trade, with a reason and the position said aloud. A wrong first instinct cost nothing.</p></div>
+<h2>Interview 2: researcher, 45 minutes</h2>
+<p><strong>Topic: regression, then a signal, then a fast calculation.</strong></p>
+<div class="dlg">
+<p><strong>Interviewer:</strong> You regress <span class="tex" data-s="y" data-y="y	the outcome">y</span> on <span class="tex" data-s="x" data-y="x	the input">x</span> and get a slope of 2 with a standard error of 0.5. I give you the same data twice, so every row appears two times. What changes?</p>
+<p><strong>Candidate:</strong> The slope stays at 2, because the averages are the same. The software thinks it has twice the data, so the standard error falls by about <span class="tex">\sqrt2</span>, to 0.35. That is false precision. Clustering by the original row would repair it.</p>
+<p><strong>Interviewer:</strong> Now I add noise to <span class="tex" data-s="x" data-y="x	the input">x</span>.</p>
+<p><strong>Candidate:</strong> The slope shrinks towards zero. It is multiplied by the variance of the real <span class="tex" data-s="x" data-y="x	the input">x</span> over the total variance. If the noise is as large as the signal, the slope goes to 1. Noise in <span class="tex" data-s="y" data-y="y	the outcome">y</span> would not bias it. It would only make it less certain.</p>
+<p><strong>Interviewer:</strong> You have 200 signals and 1,000 days. How do you combine them to predict tomorrow's return?</p>
+<p><strong>Candidate:</strong> With 200 columns, 1,000 rows and returns that are nearly all noise, ordinary least squares would mostly fit noise. I'd start with something almost stupid: standardise each signal, give it the sign that its economic reason suggests, and average. That is my base. Then ridge, with the penalty chosen by walking forward in time, not by random folds. I'd compare them on later data, with the uncertainty of the difference.</p>
+<p><strong>Interviewer:</strong> Ridge beats the average by 0.1 in Sharpe over two years. Do you use it?</p>
+<p><strong>Candidate:</strong> The error of a Sharpe ratio over two years is about 0.7. The error of the <em>difference</em> is smaller, because both strategies make similar bets. If their correlation is 0.9, it is about <span class="tex">0.7 \times \sqrt{2 \times 0.1} = 0.3</span>. So 0.1 tells me nothing. I'd take the simpler one, or mix the two.</p>
+<p><strong>Interviewer:</strong> Different subject. Two independent normals with mean 0 and variance 1. What is the average of the larger one?</p>
+<p><strong>Candidate:</strong> Larger = (sum + absolute difference) / 2. The sum averages 0. The difference is normal with sd <span class="tex">\sqrt2</span>, and the average size of a normal is 0.8 sd. So <span class="tex">0.8 \times 1.414 / 2 = 0.56</span>. Exactly, it is <span class="tex" data-s="1 divided by the square root of pi equals 0.564" data-y="\pi	3.14159..., the circle number">1/\sqrt\pi = 0.564</span>.</p>
+<p><strong>Interviewer:</strong> And of a hundred of them?</p>
+<p><strong>Candidate:</strong> I'd estimate it. The largest of 100 sits where about 1 in 100 lies above, which is 2.33. The average is a bit higher, because the tail is stretched out: 2.5.</p>
+<p><strong>Interviewer:</strong> Tell me about a project where you were wrong.</p>
+<p><strong>Candidate:</strong> <em>(One real story, two minutes: what you believed, what the data showed, how you found the mistake, and what you do differently now.)</em></p></div>
+<div class="note"><h4>What was scored</h4>
+<p><strong>"0.1 tells me nothing", with a number behind it.</strong> Many candidates choose the higher Sharpe. <strong>Starting with a simple base.</strong> <strong>Estimating the last question</strong> and not freezing, because there is no neat formula. And a real mistake, told without excuses.</p></div>
+<h2>Interview 3: fit, 20 minutes</h2>
+<p>They want to know if you will still like this job after a bad month, and whether others can work with you.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Question</th>
+<th>What they want to hear</th>
+<th>Weak answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Why trading?</strong></td>
+<td>A real reason tied to the work: quick feedback, clear scores, hard problems with other people</td>
+<td>"I'm passionate about markets", without an example. Or only the money</td>
+</tr>
+<tr>
+<td><strong>Why this firm?</strong></td>
+<td>One specific fact about how they work, and why it suits you</td>
+<td>Something true for all of them</td>
+</tr>
+<tr>
+<td><strong>Why leave your current field?</strong></td>
+<td>What you want more of. Never a complaint</td>
+<td>"My job is boring"</td>
+</tr>
+<tr>
+<td><strong>Tell me about a bet or a decision that lost.</strong></td>
+<td>Good decision or bad decision? You can tell the difference</td>
+<td>"I should have known"</td>
+</tr>
+<tr>
+<td><strong>How do you react when a colleague shows that you are wrong?</strong></td>
+<td>An example, with the result</td>
+<td>"I'm open to feedback"</td>
+</tr>
+<tr>
+<td><strong>What would you do with a strategy that has lost for three months?</strong></td>
+<td>Compare the loss with what the backtest said was normal. Decide on limits before, not during</td>
+<td>"Switch it off" or "believe in it"</td>
+</tr>
+</tbody>
+</table>
+<pre data-lang="text" data-file="Good decision, bad result: how to tell the story"><code>What I knew         "The test showed +2% with a range from +0.5% to +3.5%."
+What I decided      "We launched, with a limit: switch off if returns rise above 9%."
+What happened       "Returns hit 9.4% after three weeks. We switched off."
+What I judge        "The launch was right with what we knew, and the limit saved us.
+                     The mistake was that I tested on too few heavy buyers. I now check that first."</code></pre>
+<p>If you come from data science or machine learning, prepare the question "what do you do that we need?". Good material: you design honest tests, you have put models into production, and you know how a system behaves when the data changes. Say it with one example, and then say plainly what you are still learning.</p>
+<h2>Score yourself</h2>
+<p>Give 0, 1 or 2 for each line. <strong>Below 8:</strong> repeat the topic pages. <strong>8 to 11:</strong> one mock a day for two weeks. <strong>12 or more:</strong> apply.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Skill</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rough answer first</td>
+<td>never</td>
+<td>sometimes</td>
+<td>every time</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td>needs paper</td>
+<td>slow, but right</td>
+<td>while talking</td>
+</tr>
+<tr>
+<td>Checks the result</td>
+<td>no</td>
+<td>if asked</td>
+<td>alone</td>
+</tr>
+<tr>
+<td>Reacts to a trade</td>
+<td>wrong way</td>
+<td>right way, no reason</td>
+<td>right way, with reason and position</td>
+</tr>
+<tr>
+<td>Reacts to a hint</td>
+<td>ignores it</td>
+<td>uses it</td>
+<td>says what it changes</td>
+</tr>
+<tr>
+<td>Doubts a good result</td>
+<td>no</td>
+<td>names one risk</td>
+<td>names the risk and a test for it</td>
+</tr>
+<tr>
+<td>Talks while thinking</td>
+<td>silent</td>
+<td>in bursts</td>
+<td>all the time, clearly</td>
+</tr>
+</tbody>
+</table>
+<h2>Practising with another person</h2>
+<ol class="walk">
+<li><strong>Find a partner</strong>, not necessarily a mathematician. Give them the questions and the answers.</li>
+<li><strong>They must interrupt.</strong> After every answer, right or wrong: "Are you sure?" Your reaction should be the same both times: check it, and say why.</li>
+<li><strong>They change the rules</strong> in the middle: "Now the die has eight sides."</li>
+<li><strong>Play the market game</strong> with cards. They may look at one card in secret.</li>
+<li><strong>Five minutes at the end:</strong> one thing that was good, and one to change.</li>
+</ol>
+<div class="tip"><h4>The day before</h4>
+<p>No new topics. Ten minutes of arithmetic, your project story once aloud, two questions for them, and sleep. A tired mind loses more points than an unread page.</p></div>
+<div class="keys"><h4>Key takeaways</h4>
+<ul>
+<li>A wrong first guess is fine. Correcting it aloud is worth more than being right.</li>
+<li>Use the size of the uncertainty to answer "is it better?".</li>
+<li>Judge decisions by what was known, not by the result.</li>
+<li>Practise with somebody who interrupts.</li>
+</ul></div>

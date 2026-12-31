@@ -78,7 +78,7 @@ class Page:
             h=n
         return h
 def panel(p):
-    if p.id in('bank','mock','formula-sheet','glossary','intro','answer-method','scenarios','study-plan','drill','notation'):return ''
+    if p.id in('bank','mock','formula-sheet','glossary','intro','answer-method','scenarios','study-plan','drill','notation','trading-guide'):return ''
     from collections import Counter
     c=Counter(k for k,_ in p.sy);d=dict(p.sy);ks=sorted(d,key=lambda k:-c[k])
     if len(ks)<2:return ''
@@ -107,7 +107,7 @@ if __name__=='__main__':
         n=build(f);tot+=n
         if f.stem in sel or not sel:print(f'{f.stem:18}{n:7}')
     if any(f.stem=='bank' for f in (ROOT/'src').glob('*.md')):
-        ORDER=['Math basics','Counting','Bayes','Expectation','Distributions','Joint','Limit theorems','Processes','Puzzles','Sampling','Estimation','Intervals','Testing','Choosing tests','ANOVA and design','Bayesian','Multivariate','Regression','Count models','Time series','A/B testing','A/B advanced','Bandits','Causal','ML statistics','LLM statistics','Simulation','Cases','Betting games']
+        ORDER=['Math basics','Counting','Bayes','Expectation','Distributions','Joint','Limit theorems','Processes','Puzzles','Sampling','Estimation','Intervals','Testing','Choosing tests','ANOVA and design','Bayesian','Multivariate','Regression','Count models','Time series','A/B testing','A/B advanced','Bandits','Causal','ML statistics','LLM statistics','Simulation','Cases','Betting games','Mental maths','Market making','Game theory','Options','Linear algebra','Stochastic calculus','Alpha research','Quant coding','Hard problems']
         assert {b['t'] for b in BANK}<=set(ORDER),{b['t'] for b in BANK}-set(ORDER)
         h=(OUT/'bank.html').read_text();head=h[:h.index('<h2>Questions</h2>')]
         for t in ORDER:

@@ -443,6 +443,73 @@ b	a fixed number">p - \frac{1-p}{b}</span></td>
 </tr>
 </tbody>
 </table>
+<h2>Trading</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Put-call parity</td>
+<td><span class="tex" data-s="C minus P equals S minus K times e to the power (minus r times T)" data-y="P	the probability of what is in the brackets
+S	the sample space or a share still active
+e	the fixed number 2.718...
+T	a time or a treatment">C - P = S - Ke^{-rT}</span></td>
+</tr>
+<tr>
+<td>Call at the money, no interest</td>
+<td><span class="tex" data-s="0.4 times S times sigma times the square root of T" data-y="S	the sample space or a share still active
+\sigma	the true standard deviation (sigma); $\sigma^2$ is the variance
+T	a time or a treatment">0.4\,S\,\sigma\sqrt T</span></td>
+</tr>
+<tr>
+<td>One-day volatility</td>
+<td>yearly ÷ 16</td>
+</tr>
+<tr>
+<td>Sharpe from daily returns</td>
+<td><span class="tex" data-s="16 times mean over sd">16 \times \frac{\text{mean}}{\text{sd}}</span></td>
+</tr>
+<tr>
+<td>Error of a Sharpe ratio</td>
+<td><span class="tex" data-s="1 divided by the square root of years">1/\sqrt{\text{years}}</span></td>
+</tr>
+<tr>
+<td>Quality of many bets</td>
+<td><span class="tex" data-s="I times C times the square root of independent bets">IC \times \sqrt{\text{independent bets}}</span></td>
+</tr>
+<tr>
+<td>Best weights</td>
+<td><span class="tex" data-s="w is proportional to Sigma inverse times mu" data-y="\propto	is proportional to: equal after multiplying by a constant
+\mu	the true average (say &quot;mew&quot;)">w \propto \Sigma^{-1}\mu</span></td>
+</tr>
+<tr>
+<td>Fair walk, <span class="tex" data-s="plus a" data-y="a	a fixed number">+a</span> before <span class="tex" data-s="minus b" data-y="b	a fixed number">-b</span></td>
+<td>chance <span class="tex" data-s="b divided by (a plus b)" data-y="b	a fixed number
+a	a fixed number">\frac{b}{a+b}</span>, average time <span class="tex" data-s="a times b" data-y="a	a fixed number
+b	a fixed number">ab</span></td>
+</tr>
+<tr>
+<td>Highest point of a path</td>
+<td><span class="tex" data-s="(the probability of the largest is at least a) equals 2 times the probability of W sub t is at least a" data-y="P	the probability of what is in the brackets
+\max	the largest of
+a	a fixed number
+t	a time, or a test result">P(\max \ge a) = 2P(W_t \ge a)</span></td>
+</tr>
+<tr>
+<td>First-price auction</td>
+<td>bid <span class="tex" data-s="(n minus 1) divided by n" data-y="n	sample size or number of tries">\frac{n-1}{n}</span> of your value</td>
+</tr>
+<tr>
+<td>Bluffs, as a share of bets</td>
+<td><span class="tex" data-s="B divided by (P plus 2 times B)" data-y="B	another event
+P	the probability of what is in the brackets">\frac{B}{P + 2B}</span></td>
+</tr>
+</tbody>
+</table>
 <h2>Quick mental checks</h2>
 <ul>
 <li><span class="tex" data-s="1 divided by the square root of n" data-y="n	sample size or number of tries">1/\sqrt n</span> is the margin of a poll near 50%.</li>

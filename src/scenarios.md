@@ -1,4 +1,4 @@
-eb: Interviews · 1 of 5
+eb: Interviews · 1 of 4
 title: Scenarios with full answers
 lead: Twelve open cases of the kind senior interviews are built from. Each has the prompt, a full answer in the order you would say it, and the follow-ups that usually come next. Read the prompt, talk for five minutes, then compare.
 meta: 12 cases

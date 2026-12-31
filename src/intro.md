@@ -14,18 +14,21 @@ Interviewers ask about statistics in four different ways, and most people prepar
 
 Every topic page here covers all four. The Interviews section then lets you rehearse them.
 
-:::flow The six sections and how they build on each other. Click a box.
+:::flow The seven sections and how they build on each other. Click a box.
 n a b 20 90 110 70 | Get started | 4 pages | How to read the notation, the maths you need first, how to structure an answer out loud, and what each type of company tests.
 n b t 165 20 130 70 | Probability | 8 pages | Counting, Bayes, random variables, distributions, limit theorems, random processes and puzzles. Everything a quant or ML screen asks.
 n c t 165 160 130 70 | Statistics | 11 pages | Sampling, estimation, intervals, tests, ANOVA, Bayesian inference, several variables at once, regression, count models, time series. Going from data back to the truth.
 n d a 330 90 120 70 | Applied | 7 pages | A/B testing, bandits, causal inference, statistics for ML and LLM systems, simulation. Where senior interviews spend most of their time.
-n e r 485 90 120 70 | Interviews | 5 pages | Scenarios with full answers, mock interviews with follow-ups, betting games, the question bank and the drill.
+n g r 485 20 120 70 | Trading firms | 12 pages | For quant trader and researcher roles: mental maths, betting and market-making games, options, linear algebra, stochastic calculus, signals, coding, hard problems and mocks. Skip it for other roles.
+n e r 485 160 120 70 | Interviews | 4 pages | Scenarios with full answers, mock interviews with follow-ups, the question bank and the drill.
 n f bx 640 90 105 70 | Practice | 3 pages | Study plan, formula sheet, glossary.
 e a b
 e a c
 e b d
 e c d
+e d g
 e d e
+e g f
 e e f
 :::
 
@@ -52,7 +55,7 @@ The statistics answer is a probability calculation, run on an assumed truth. Thi
 | Regression | Expectation, covariance, conditional expectation |
 | Clustered errors in A/B tests | Law of total variance |
 
-You do not need *all* of probability first. Counting, Bayes, random variables, distributions and limit theorems are enough to begin statistics. Random walks, Markov chains and the puzzles can wait, unless you are interviewing for quant roles, where they come early.
+You do not need *all* of probability first. Counting, Bayes, random variables, distributions and limit theorems are enough to begin statistics. Random walks, Markov chains and the puzzles can wait, unless you are interviewing for quant roles, where they come early. For those, start with [How trading firms interview](#trading-guide).
 
 ## How each topic page is built
 

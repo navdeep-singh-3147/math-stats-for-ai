@@ -1,5 +1,5 @@
-eb: Interviews · 3 of 5
-title: Betting and market-making games
+eb: Trading firms · 3 of 12
+title: Betting games and expected value
 lead: Trading interviews are played, not answered. You will quote prices, size bets and change your mind as information arrives. This page covers the four skills being scored and lets you practise each.
 meta: Runnable: market.py | 1 simulator
 ---
@@ -107,6 +107,8 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."
 
 ### Classic games
 
+For the theory behind these, see [Game theory](#game-theory).
+
 - **Guess 2/3 of the average.** Everyone picks 0 to 100, and the closest to two thirds of the average wins. The only equilibrium is 0, but people do not reason that far. Choose around 15 to 25 against a normal group, and explain why.
 - **Winner's curse auction.** A company is worth between 0 and 100 to its owner, uniformly, and 1.5 times that to you. The owner knows its value and accepts any bid at or above it. You bid 60. If accepted, its value averages 30, and is worth 45 to you, so you lose 15. For *any* bid $b$ you get $0.75b$ for $b$. Bid zero.
 - **Paying to look.** You may pay to see information before betting. The most it is worth is (expected value with it) − (expected value without). If it would never change your action, it is worth nothing.
@@ -115,12 +117,15 @@ Say each step: "Given the 8, the rest average 47 over 9, about 5.2."
 "You bought at 7.2, so either you like the high side or you have seen something. I'll move my fair value up a little, to about 7.3, and I'm now short one, so I'd rather buy than sell. My new market is 7.1 at 7.5. If you buy again, I'll assume you're informed and move further."
 :::
 
+Next: [the full routine and a playable game](#market-game).
+
 ## Mental arithmetic that comes up
 
 - $37 \times 43 = 40^2 - 3^2 = 1591$. Use differences of squares.
 - $1/7 = 0.142857$, $1/6 = 0.1667$, $1/9 = 0.111$, $1/11 = 0.0909$, $1/13 = 0.0769$.
 - $\sqrt{n}$ near a square: $\sqrt{50} \approx 7 + 1/14 = 7.071$.
 - $e^{-1} = 0.368$, $e^{-2} = 0.135$, $e^{-3} = 0.050$, $\ln 2 = 0.693$.
+- More, with a timed trainer: [Mental maths](#mental-math).
 - **Rule of 72:** at $r$% growth, doubling takes about $72/r$ periods.
 
 ## Traps

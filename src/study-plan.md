@@ -42,7 +42,7 @@ About 60 to 75 minutes a day, five days a week. If the symbols are unfamiliar, s
 | 5 | [A/B testing](#ab-testing), [Hard parts](#ab-advanced), [Bandits](#bandits), [Causal](#causal) | Design a test for a product you use, and write it on one page | Defend unit, metric, size, and what you would do if SRM fails |
 | 6 | [ML](#ml-stats), [LLM](#llm-stats), [Simulation](#monte-carlo), [Scenarios](#scenarios), [Mocks](#mock) | One mock interview aloud each day | Finish a case in 15 minutes with a decision |
 
-For quant roles, swap week 6's ML and LLM pages for [Processes](#processes), [Puzzles](#puzzles) and [Betting games](#quant-games). Do ten minutes of puzzles daily from week 1.
+For trading firms, use the [eight-week plan in the Trading firms section](#trading-guide) instead of this one.
 
 ## Twelve-day track
 

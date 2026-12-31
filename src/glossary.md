@@ -7,8 +7,10 @@ meta: A to Z
 |---|---|
 | **A/A test** | An experiment in which both groups get the same product, used to check the machinery. [A/B testing](#ab-testing) |
 | **ANOVA** | Tests whether several group averages differ by more than the noise inside the groups. [ANOVA](#anova) |
+| **Arbitrage** | A profit without any risk, from prices that do not fit together. [Options](#options) |
 | **AUC** | The chance that a random positive is scored above a random negative. [ML](#ml-stats) |
 | **Autocorrelation** | How strongly a series relates to its own past. [Time series](#time-series) |
+| **Backtest** | Trying a trading rule on past data. [Signals](#alpha-research) |
 | **Bandit** | An algorithm that learns which option is best while already favouring it. [Bandits](#bandits) |
 | **Base rate** | How common something is before you see any evidence. Same as the prior. [Conditional](#conditional) |
 | **Benjamini-Hochberg** | A way to limit the share of false findings among many tests. [Testing](#testing) |
@@ -37,6 +39,7 @@ meta: A to Z
 | **Indicator variable** | 1 if something happens, 0 if not. Its average is a probability. [Random variables](#random-variables) |
 | **Instrument** | Something that shifts the treatment and affects the outcome in no other way. [Causal](#causal) |
 | **Interaction** | The effect of one change depends on another. [ANOVA](#anova) |
+| **Information coefficient** | The correlation between a signal and the return that followed. [Signals](#alpha-research) |
 | **Intention to treat** | Comparing people by what they were assigned, not by what they did. [Hard parts](#ab-advanced) |
 | **KL divergence** | The extra cost of believing one distribution when another is true. [ML](#ml-stats) |
 | **Likelihood** | How well a parameter value explains the data you saw. [Estimation](#estimation) |
@@ -49,9 +52,11 @@ meta: A to Z
 | **MLE** | The parameter that makes the observed data most probable. [Estimation](#estimation) |
 | **Multicollinearity** | Predictors that overlap, making their separate effects unstable. [Regression](#regression) |
 | **Null hypothesis** | The "nothing is going on" explanation you test against. [Testing](#testing) |
+| **Nash equilibrium** | A pair of strategies that neither player wants to change alone. [Game theory](#game-theory) |
 | **Offset** | An adjustment that turns a model of counts into a model of rates. [Counts](#glm) |
 | **Overdispersion** | Counts vary more than a Poisson allows. [Distributions](#distributions) |
 | **p-value** | If nothing were going on, how often you would see a result at least this extreme. [Testing](#testing) |
+| **Option** | The right, but not the duty, to buy or sell at a fixed price. [Options](#options) |
 | **PCA** | Replaces many columns with a few that keep most of the variation. [Several variables](#multivariate) |
 | **Permutation test** | Shuffling the labels to see what chance alone produces. [Which test](#which-test) |
 | **Posterior** | Your belief about a parameter after seeing the data. [Bayesian](#bayesian) |
@@ -61,6 +66,7 @@ meta: A to Z
 | **Regret** | The reward lost by not always choosing the best option. [Bandits](#bandits) |
 | **Regression to the mean** | Extreme results tend to be followed by more ordinary ones. [Joint](#joint) |
 | **Sample ratio mismatch** | The split of users differs from the one you set. A sign of a broken test. [A/B testing](#ab-testing) |
+| **Sharpe ratio** | Average return divided by its standard deviation, per year. [Signals](#alpha-research) |
 | **Shrinkage** | Pulling noisy estimates toward a common value. [Bayesian](#bayesian) |
 | **Simpson's paradox** | A trend that reverses when groups are combined. [Sampling](#sampling) |
 | **Standard error** | How much an estimate would vary between repeated samples. [Limit theorems](#limit-theorems) |

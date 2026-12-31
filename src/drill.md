@@ -1,4 +1,4 @@
-eb: Interviews · 5 of 5
+eb: Interviews · 4 of 4
 title: Drill mode
 lead: One question at a time, with a timer, drawn from every page. Say your answer aloud, then reveal and mark yourself honestly. Missed questions come back until you know them.
 meta: 1 drill
