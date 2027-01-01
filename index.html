@@ -115,8 +115,8 @@ const PAGES=NAV.flatMap(([g,ps])=>ps.flatMap(([id,t,k])=>[{id,t,g},...(k||[]).ma
 const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l4 4 4-4"/></svg>';
 (function(){const R=document.documentElement,M=document.querySelector('.thm'),set=t=>{if(t==='system')delete R.dataset.theme;else R.dataset.theme=t;try{localStorage.setItem('st-theme',t)}catch(e){}M.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))};let cur='system';try{cur=localStorage.getItem('st-theme')||'system'}catch(e){}set(cur);M.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.th)})})();
 const li=([id,t,k])=>k?`<li class="hk shut"><div class="hrow"><a href="#${id}" data-id="${id}">${esc(t)}</a><button type="button" class="tg" aria-expanded="false" aria-label="Show ${esc(t)} pages">${chev}</button></div><ol>${k.map(([c,ct])=>`<li><a href="#${c}" data-id="${c}">${esc(ct)}</a></li>`).join('')}</ol></li>`:`<li><a href="#${id}" data-id="${id}">${esc(t)}</a></li>`;
-{let part='',o='';for(const [g,ps] of NAV){const [p,sub]=g.includes(': ')?g.split(': '):[g,''];if(p!==part){part=p;o+=`<div class="part p-${p.split(' ')[0].toLowerCase()}">${esc(p)}</div>`}
-o+=sub?`<div class="grp sub" data-g="${esc(g)}"><button type="button" aria-expanded="true">${esc(sub[0].toUpperCase()+sub.slice(1))}${chev}</button><ol>${ps.map(li).join('')}</ol></div>`:`<div class="grp flat" data-g="${esc(g)}"><ol>${ps.map(li).join('')}</ol></div>`}$('nav').innerHTML=o}
+{let part='',o='';for(const [g,ps] of NAV){const [p,sub]=g.includes(': ')?g.split(': '):[g,''];if(p!==part){part=p;o+=`<div class="part c-${p.split(' ')[0].toLowerCase()}">${esc(p)}</div>`}
+o+=sub?`<div class="grp sub c-${part.split(' ')[0].toLowerCase()}" data-g="${esc(g)}"><button type="button" aria-expanded="true">${esc(sub[0].toUpperCase()+sub.slice(1))}${chev}</button><ol>${ps.map(li).join('')}</ol></div>`:`<div class="grp flat c-${part.split(' ')[0].toLowerCase()}" data-g="${esc(g)}"><ol>${ps.map(li).join('')}</ol></div>`}$('nav').innerHTML=o}
 $('nav').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){const l=t.closest('.hk');l.classList.toggle('shut');t.setAttribute('aria-expanded',!l.classList.contains('shut'))}});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('.grp>button');if(b){const g=b.parentElement;g.classList.toggle('shut');b.setAttribute('aria-expanded',!g.classList.contains('shut'))}if(e.target.closest('a')&&innerWidth<1024)setNav(false)});
 let HEADS=null,jump=null;$('search').addEventListener('input',async e=>{const q=e.target.value.trim().toLowerCase();if(!HEADS){try{HEADS=await(await fetch('pages/heads.json')).json()}catch(x){HEADS={}}}
@@ -289,5 +289,24 @@ details.qa[hidden],h2[hidden]{display:none!important}details.qa>summary{display:
 .part.p-get,.part.p-trading{color:light-dark(#B04F2D,#E58B69)}.part.p-probability,.part.p-interviews{color:light-dark(#1F6BB8,#7DB8F2)}.part.p-statistics,.part.p-practice{color:light-dark(#137A58,#5FD0A5)}.part.p-applied{color:light-dark(#8F5A08,#F2B857)}
 </style>
 <script>(()=>{const f=()=>setTimeout(()=>{const b=document.querySelector('.sidein'),a=document.querySelector('#nav a.act');if(!b||!a)return;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.top<q.top+60||r.bottom>q.bottom-40)b.scrollTop+=r.top-q.top-q.height/2},250);addEventListener('hashchange',f);addEventListener('load',f)})()</script>
+<style>
+/* colours and panels, the same as in Coding interview docs: code, tables, diagrams and discussions share one panel colour */
+.art pre,.art .tbl,.art figure,.art .dlg{background:var(--card);border:1px solid var(--rule)}
+.art pre{border-radius:12px}.art .tbl,.art figure,.art .dlg{border-radius:14px}
+.ch{background:var(--paper)}.ch button{border:0;background:none}.ch button:hover{background:var(--rule);color:var(--ink)}
+.art :not(pre)>code{border:0;background:var(--paper)}
+.art .note,.art .tip,.art .warn,.art .say,.art .keys{border:0;border-radius:12px}.art .say{background:var(--bW)}.art .say h4{color:var(--bT)}
+.art .w{border:1px solid var(--rule);border-radius:14px}.art .w>header{background:none;border-bottom:1px solid var(--rule);color:var(--ink)}
+.btn{border-color:var(--rule2);background:transparent;color:var(--ink)}.btn:hover{background:var(--paper);border-color:var(--rule2)}.btn.on{background:var(--bA);border-color:var(--bA);color:#fff}.btn.on:hover{background:#2b78c4;border-color:#2b78c4}
+.art details.qa{border:0;border-top:1px solid var(--rule);border-radius:0;margin:0;background:none}.art details.qa[open]>summary{border:0}.art details.qa>summary::before{color:var(--bA)}
+.art .rd{border-radius:0 12px 12px 0}
+.pn a{border:0;background:var(--side)}.pn a:hover{background:var(--paper)}
+/* sidebar: the open page and the hover take the colour of their section */
+#nav{--g:light-dark(#B04F2D,#E58B69);--gw:light-dark(#F9E9E1,#3A2A23)}
+#nav .c-probability,#nav .c-interviews{--g:light-dark(#185FA5,#85B7EB);--gw:light-dark(#E6F1FB,#1C2A38)}
+#nav .c-statistics,#nav .c-practice{--g:light-dark(#0F6E56,#5DCAA5);--gw:light-dark(#E1F5EE,#16302A)}
+#nav .c-applied{--g:light-dark(#854F0B,#EFB454);--gw:light-dark(#FAEEDA,#33291A)}
+#nav .part{color:var(--g)}#nav .grp a:hover{background:var(--gw)}#nav .grp a.act{background:var(--gw);color:var(--g)}
+</style>
 </body>
 </html>
