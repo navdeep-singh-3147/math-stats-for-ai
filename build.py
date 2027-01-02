@@ -121,5 +121,5 @@ if __name__=='__main__':
             S.add(k)
         from collections import Counter;print(Counter(b['t'] for b in BANK),Counter(b['l'] for b in BANK))
     cachef.write_text(json.dumps(RC));(OUT/'bank.json').write_text('[\n'+',\n'.join(json.dumps(b,ensure_ascii=False) for b in BANK)+'\n]')
-    (OUT/'heads.json').write_text(json.dumps(HEADS,ensure_ascii=False,indent=0))
+    import searchindex;searchindex.build(OUT,ROOT/'src',WARN)
     print('total',tot,'questions',len(BANK),'formulas',len(MATH));print('\n'.join(WARN))

@@ -53,6 +53,8 @@ pages/        built pages served by the site, plus question and search data
 build.py      builds src/ into pages/ and inserts each program's real output
 speak.py      turns a formula into plain words
 notation.py   what each symbol means on each page, and notes for the main formulas
+searchindex.py  builds pages/search.json, the index behind the search box
+aliases.py    other names people search for, such as Gaussian for normal
 flow.py       draws the flow diagrams, sizing each box to its text
 ```
 

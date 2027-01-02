@@ -52,7 +52,7 @@ body.collapsed .side{border-right:0}
 </header>
 <div class="scrim" id="scrim"></div>
 <div class="wrap">
-<aside class="side" id="side" aria-label="Documentation"><div class="sidein"><input class="search" id="search" type="search" placeholder="Search pages and headings" aria-label="Search pages and headings"><div id="hits"></div><nav id="nav"></nav></div></aside>
+<aside class="side" id="side" aria-label="Documentation"><div class="sidein"><input class="search" id="search" type="search" placeholder="Search topics, questions, terms" aria-label="Search topics, questions, simulators and terms. Shortcut: slash"><div id="hits"></div><nav id="nav"></nav></div></aside>
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:0 max(18px,3.5vw)}
 @media(min-width:1280px){.main{grid-template-columns:minmax(0,1fr) 210px}}
@@ -119,11 +119,49 @@ const li=([id,t,k])=>k?`<li class="hk shut"><div class="hrow"><a href="#${id}" d
 o+=sub?`<div class="grp sub c-${part.split(' ')[0].toLowerCase()}" data-g="${esc(g)}"><button type="button" aria-expanded="true">${esc(sub[0].toUpperCase()+sub.slice(1))}${chev}</button><ol>${ps.map(li).join('')}</ol></div>`:`<div class="grp flat c-${part.split(' ')[0].toLowerCase()}" data-g="${esc(g)}"><ol>${ps.map(li).join('')}</ol></div>`}$('nav').innerHTML=o}
 $('nav').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){const l=t.closest('.hk');l.classList.toggle('shut');t.setAttribute('aria-expanded',!l.classList.contains('shut'))}});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('.grp>button');if(b){const g=b.parentElement;g.classList.toggle('shut');b.setAttribute('aria-expanded',!g.classList.contains('shut'))}if(e.target.closest('a')&&innerWidth<1024)setNav(false)});
-let HEADS=null,jump=null;$('search').addEventListener('input',async e=>{const q=e.target.value.trim().toLowerCase();if(!HEADS){try{HEADS=await(await fetch('pages/heads.json')).json()}catch(x){HEADS={}}}
-const H=q.length>1?PAGES.flatMap(p=>[...(p.t.toLowerCase().includes(q)?[[p,'']]:[]),...(HEADS[p.id]||[]).filter(h=>h.toLowerCase().includes(q)).map(h=>[p,h])]).slice(0,24):[];
-$('nav').hidden=q.length>1;$('hits').innerHTML=q.length>1?(H.length?H.map(([p,h])=>`<a href="#${p.id}" data-h="${esc(h)}">${esc(h||p.t)}${h?`<small>${esc(p.t)}</small>`:''}</a>`).join(''):'<p>No page title or heading matches.</p>'):''});
-$('hits').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;jump=a.dataset.h||null;if(innerWidth<1024)setNav(false);if(location.hash===a.getAttribute('href')){e.preventDefault();land()}});
-const land=()=>{if(!jump)return;const h=[...document.querySelectorAll('#art h2,#art h3')].find(x=>x.dataset.src===jump);jump=null;if(h)h.scrollIntoView()};
+/* ================= search: pages, sections, questions, simulators, terms, other names, page text; small typing mistakes are allowed ================= */
+let IX=null,ixP=null,jump=null,sQ=0;
+const GK={α:'alpha',β:'beta',γ:'gamma',δ:'delta',ε:'epsilon',ζ:'zeta',η:'eta',θ:'theta',κ:'kappa',λ:'lambda',μ:'mu',ν:'nu',ξ:'xi',π:'pi',ρ:'rho',σ:'sigma',τ:'tau',φ:'phi',χ:'chi',ψ:'psi',ω:'omega',Δ:'delta',Σ:'sigma',Φ:'phi',Λ:'lambda',Θ:'theta',Ω:'omega'};
+const sSame={squared:'square',neighbor:'neighbour',center:'centre'};
+const sRaw=s=>s.replace(/χ²/g,' chi square ').replace(/²/g,' square ').replace(/√/g,' sqrt ').replace(/[Α-Ωα-ω]/g,c=>GK[c]?` ${GK[c]} `:c).toLowerCase().replace(/\ba\/b\b/g,'ab').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/([a-z])['’](?=s\b)/g,'$1').replace(/\btype ii\b/g,'type 2').replace(/\btype i\b/g,'type 1').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const sW=w=>{if(w.length>6)w=w.replace(/iz(e[sdr]?|ing|ations?)$/,'is$1');w=sSame[w]||w;return w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w},sTok=s=>sRaw(s).map(sW);
+const sRoot=w=>{const r=w.replace(/(ings?|ed|ation|ical|al|ity|ly|e)$/,'');return r.length>3?r:w};
+const SSTOP=new Set('a an and are as at be by can do does explain for from give how i if in is it know me my of on or should tell that the to what when where which why with you'.split(' '));
+const sLoad=()=>IX?Promise.resolve(IX):ixP=ixP||fetch('pages/search.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const V=new Map(),add=t=>sRaw(t).forEach(x=>{const w=sW(x);if(!V.has(w))V.set(w,x)}),B=new Set(),PT={};
+d.forEach(([k,p,t,,also])=>{if(k===0)PT[p]=sTok(t+' '+also.filter(x=>x[0]!=='+').join(' '));add(t);also.forEach(add)});
+const E=d.map(([k,p,t,j,also,body,def])=>{const pg=PAGES.find(x=>x.id===p),T=sTok(t),A=also.map(x=>({t:x.replace(/^\+/,''),in:x[0]==='+',w:sTok(x)}));A.forEach(x=>x.n=x.w.join(' '));const aw=[...new Set(A.flatMap(x=>x.w))],b=body?body.split(' '):[];b.forEach(w=>B.add(w));
+return {k,p,t,j,def,pg,T,A,aw,b,n:T.join(' '),g:T.join(''),bs:new Set(b),rt:new Set([...T,...aw].map(sRoot)),ctx:new Set([...sTok(pg.t+' '+pg.g),...(PT[p]||[]),...(k===3?['simulator','simulation','game','interactive']:k===2?['question']:[])])}});
+E.forEach(e=>e.ctx.forEach(w=>{if(!V.has(w))V.set(w,w)}));return IX={E,V,K:[...V.keys()],B,BL:[...B]}}).catch(()=>{ixP=null;return null});
+/* edits between two words: a swap of two letters counts as one */
+const sDist=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let p2=null,p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1)}p2=p;p=c}return p[b.length]};
+const sWord=(e,w)=>{if(e.T.includes(w))return 10;if(e.aw.includes(w))return 8.5;if(w.length>1&&e.T.some(x=>x.startsWith(w)))return 7;if(w.length>3&&e.rt.has(sRoot(w)))return 6;if(w.length>1&&e.aw.some(x=>x.startsWith(w)))return 5.5;if(e.ctx.has(w))return 3;if(e.bs.has(w))return 1.5;return w.length>3&&e.b.some(x=>x.startsWith(w))?.8:0};
+const sFind=(ix,q)=>{let R=sRaw(q);const C=R.filter(w=>!SSTOP.has(w));if(C.length)R=C;if(!R.length)return {H:[],W:[],fix:''};let W=R.map(sW),fix=false;const g=W.join('');
+const known=w=>ix.K.some(x=>x.startsWith(w))||ix.B.has(w)||(w.length>3&&ix.BL.some(x=>x.startsWith(w)))||ix.E.some(e=>e.g.startsWith(g)||e.A.some(x=>x.w.join('').startsWith(g)));
+W=W.map((w,i)=>{if(w.length<4||/^\d+$/.test(w)||known(w))return w;const m=w.length>5?2:1;let b=null,bd=99;const near=W.filter((_,k)=>k!==i),L=near.length?ix.E.filter(e=>near.some(x=>e.T.includes(x)||e.aw.includes(x))):[];for(const x of ix.K){const d=sDist(w,x,m);if(d>m)continue;const s=d-(x[0]===w[0]?.3:0)-(L.some(e=>e.T.includes(x)||e.aw.includes(x))?.8:0);if(s<bd){bd=s;b=x}}if(b){fix=true;R[i]=ix.V.get(b)||b;return b}return w});
+const fq=W.join(' '),fg=W.join('');
+const run=miss=>ix.E.map(e=>{let s=0,z=0,low=99;const whole=fg.length>2&&(e.g===fg||e.A.some(x=>x.w.join('')===fg)),part=!whole&&fg.length>3&&(e.g.startsWith(fg)||e.A.some(x=>x.w.join('').startsWith(fg)));
+for(const w of W){const v=whole||part?Math.max(6,sWord(e,w)):sWord(e,w);if(!v)z++;s+=v;if(v)low=Math.min(low,v)}if(z>miss)return null;s/=W.length;const txt=low<2;
+if(e.g===fg)s+=14;else if(whole)s+=11;else if(e.n.startsWith(fq+' '))s+=7;else if(fq.length>2&&e.n.startsWith(fq))s+=6;else if((' '+e.n+' ').includes(' '+fq+' '))s+=5;else if(W.length>1&&e.A.some(x=>x.n.includes(fq)))s+=4;
+s+=[5,1,-.5,.8,2.5][e.k]-(/^(notation|formula-sheet|study-plan|trading-guide)$/.test(e.p)&&!(whole&&e.g!==fg)?10:0)-Math.min(e.T.length,14)*.08-z*4;if(e.k===4&&whole)s+=6;return {e,s,txt,z}}).filter(Boolean).sort((a,b)=>a.z-b.z||a.txt-b.txt||b.s-a.s);
+let H=run(0),near=false;if(!H.length&&W.length>1){H=run(Math.ceil(W.length/2));near=true}
+return {H,W,fix:fix?R.join(' '):'',near}};
+const sMark=(t,W)=>{const L=[...new Set(W)].filter(w=>w.length>1&&!SSTOP.has(w)).sort((a,b)=>b.length-a.length);if(!L.length)return esc(t);const re=new RegExp(`(^|[^A-Za-z0-9])(${L.join('|')})`,'gi');let o='',i=0;t.replace(re,(m,a,b,at)=>{const k=at+a.length;if(k<i)return m;o+=esc(t.slice(i,k))+`<mark>${esc(b)}</mark>`;i=k+b.length;return m});return o+esc(t.slice(i))};
+const KN=['','','Question','Simulator',''];let sAll=false;
+const sDraw=async()=>{const q=$('search').value.trim(),my=++sQ;if(q.length<2&&!/[Α-Ωα-ω]/.test(q)){$('nav').hidden=false;$('hits').innerHTML='';return}$('nav').hidden=true;const ix=await sLoad();if(my!==sQ)return;
+if(!ix){$('hits').innerHTML='<p>The search could not be loaded. Reload the page to try again.</p>';return}
+const {H,W,fix,near}=sFind(ix,q),nT=H.filter(h=>!h.txt).length;let sep=false;
+const row=({e,txt})=>{let h='';if(txt&&!sep){sep=true;h='<p class="sx">In the text</p>'}const at=`href="#${e.p}" data-j="${e.j}"`;
+if(e.k===4)return h+`<a class="sdef" ${at}><b>${sMark(e.t,W)}</b><span>${esc(e.def)}</span><small>Read more: ${esc(e.pg.t)}</small></a>`;
+const via=!txt&&!W.every(w=>e.T.some(x=>x.startsWith(w)))&&(e.A.find(x=>W.every(w=>x.w.some(y=>y.startsWith(w))))||e.A.find(x=>x.w.join('').startsWith(W.join(''))));
+return h+`<a ${at}>${sMark(e.t,W)}<small>${via?(via.in||e.k===3?'Covers: ':'Also called: ')+esc(via.t)+' · ':''}${KN[e.k]?KN[e.k]+' · ':''}${esc(e.k===0?e.pg.g.replace(': ',' · '):e.pg.t)}</small></a>`};
+$('hits').innerHTML=(fix?`<p>Showing results for <b>${esc(fix)}</b></p>`:near&&H.length?'<p>Nothing has all of these words. Closest matches:</p>':'')+(H.length?H.slice(0,sAll?200:30).map(row).join('')+(H.length>30&&!sAll?`<button type="button" class="more">Show ${Math.min(H.length,200)-30} more</button>`:''):`<p>Nothing found for “${esc(q)}”. Try a shorter word, such as “variance” or “p-value”.</p>`);if(!sAll)$('side').firstElementChild.scrollTop=0};
+$('search').addEventListener('input',()=>{sAll=false;sDraw()});$('search').addEventListener('focus',()=>{sLoad()},{once:true});
+$('search').addEventListener('keydown',e=>{const a=$('hits').querySelector('a');if(e.key==='Enter'){e.preventDefault();sDraw().then(()=>$('hits').querySelector('a')?.click())}else if(e.key==='ArrowDown'&&a){e.preventDefault();a.focus()}else if(e.key==='Escape'&&$('search').value){e.stopPropagation();$('search').value='';sDraw()}});
+$('hits').addEventListener('keydown',e=>{const L=[...$('hits').querySelectorAll('a,.more')],i=L.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();(L[i+1]||L[0]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?L[i-1]:$('search')).focus()}});
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!typing||(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setNav(true);$('search').focus({preventScroll:true});$('search').select()}});
+$('hits').addEventListener('click',e=>{if(e.target.closest('.more')){const n=$('hits').querySelectorAll('a').length;sAll=true;sDraw().then(()=>$('hits').querySelectorAll('a')[n]?.focus());return}const a=e.target.closest('a');if(!a)return;jump=a.dataset.j||null;if(innerWidth<1024)setNav(false);if(location.hash===a.getAttribute('href')){e.preventDefault();if(jump)land();else scrollTo({top:0})}});
+/* go to the place that was found, open it if it is a closed question, and mark it for a moment */
+const land=()=>{if(!jump)return;const t=$('art').querySelector(`[data-j="${jump}"]`);jump=null;if(!t)return;t.hidden=false;if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView();t.classList.add('found');setTimeout(()=>t.classList.remove('found'),2200)};
 /* sidebar: collapse on desktop, drawer on mobile */
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 if(store.get('st-collapsed')==='1')document.body.classList.add('collapsed');
@@ -138,7 +176,7 @@ const hl=(src,lang)=>{const re=lang==='json'?/("(?:[^"\\]|\\.)*")(\s*:)?|(\b-?\d
 
 const cache={};let obs=[];
 const typeset=root=>{root.querySelectorAll('.stack').forEach(t=>{if(t.dataset.lb)return;t.dataset.lb=1;const H=[...t.rows[0].cells].map(c=>c.textContent.replace(/_0/g,'₀'));t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=H[i]||''))});if(!window.katex)return;root.querySelectorAll('.tex,.texd').forEach(e=>{if(e.dataset.k)return;const t=e.textContent;e.dataset.k=1;e.dataset.t=t;try{katex.render(t,e,{displayMode:e.classList.contains('texd'),throwOnError:false})}catch(x){}})};
-const enhance=art=>{art.querySelectorAll('h2,h3').forEach(h=>h.dataset.src=h.textContent);
+const enhance=art=>{for(const [k,q] of [['h','h2,h3'],['q','details.qa'],['w','.w']])art.querySelectorAll(q).forEach((h,i)=>h.dataset.j=k+i);
 art.querySelectorAll('pre').forEach(pre=>{const code=pre.querySelector('code');if(!code)return;const lang=pre.dataset.lang||'text',raw=code.textContent;if(lang==='python'||lang==='json'||lang==='toml'||lang==='bash')code.innerHTML=hl(raw,lang==='json'?'json':'python');const h=document.createElement('div');h.className='ch';h.innerHTML=`<span>${esc(pre.dataset.file||lang)}</span><button type="button">Copy</button>`;pre.prepend(h);h.querySelector('button').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(raw);ev.target.textContent='Copied';ev.target.classList.add('ok')}catch(e){ev.target.textContent='Select and copy'}setTimeout(()=>{ev.target.textContent='Copy';ev.target.classList.remove('ok')},1600)})});
 art.querySelectorAll('table').forEach(t=>{t.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.cells[0];if(c)c.classList.add(c.textContent.trim().length<=32?'nw':'lw')});if(!t.parentElement.classList.contains('tbl')){const d=document.createElement('div');d.className='tbl';t.before(d);d.append(t)}});
 const refs=[...art.querySelectorAll('.refs li')];
@@ -307,6 +345,10 @@ details.qa[hidden],h2[hidden]{display:none!important}details.qa>summary{display:
 #nav .c-statistics,#nav .c-practice{--g:light-dark(#0F6E56,#5DCAA5);--gw:light-dark(#E1F5EE,#16302A)}
 #nav .c-applied{--g:light-dark(#854F0B,#EFB454);--gw:light-dark(#FAEEDA,#33291A)}
 #nav .part{color:var(--g)}#nav .grp a:hover{background:var(--gw)}#nav .grp a.act{background:var(--gw);color:var(--g)}
+/* search results */
+#hits mark{background:none;padding:0;color:inherit;font-weight:650}#hits .sx{margin:12px 0 2px;padding:0 10px;font:600 12px var(--ui);color:var(--muted)}#hits a.sdef{padding:9px 11px;margin:3px 0 6px;border-radius:8px;background:var(--aW);font-size:13px;line-height:1.5}#hits a.sdef:hover{box-shadow:inset 0 0 0 1px var(--aB)}#hits .sdef b,#hits .sdef span{display:block}#hits .sdef small{margin-top:3px}#hits a:focus-visible{outline:2px solid var(--bA);outline-offset:-2px}
+#hits .more{width:100%;border:0;background:none;color:var(--acc);font:600 13px var(--ui);text-align:left;padding:10px;border-radius:7px;cursor:pointer}#hits .more:hover{background:var(--paper)}
+.art .found{animation:found 2.2s ease-out}@keyframes found{0%,55%{background:var(--aW);box-shadow:0 0 0 6px var(--aW)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 </style>
 </body>
 </html>
